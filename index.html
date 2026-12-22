@@ -2767,7 +2767,7 @@ textarea,input,select,[contenteditable]{user-select:text;-webkit-user-select:tex
   color:#fdf3d8;border:1px solid rgba(255,233,176,.65);border-radius:10px;
   padding:.55cqw .9cqw;font-size:1.12cqw;cursor:pointer;white-space:nowrap}
 /* 編集C案 */
-.deck53-edit-head{position:absolute;left:2%;right:2%;top:1.5%;height:7%;
+.deck53-edit-head{position:absolute;left:2%;right:2%;top:1%;height:5.2%;
   display:flex;align-items:center;gap:.8cqw;z-index:10}
 .deck53-edit-head>*{min-height:0;height:100%}
 .deck53-head-btn{background:rgba(20,16,50,.85);color:#fdf3d8;
@@ -2778,7 +2778,7 @@ textarea,input,select,[contenteditable]{user-select:text;-webkit-user-select:tex
   background:rgba(16,12,38,.85);color:#fdf3d8;font-size:1.15cqw;
   font-weight:800;font-family:inherit;box-sizing:border-box}
 .deck53-count{flex:none}
-.deck53-filter-bar{position:absolute;left:2%;right:2%;top:9.5%;height:6.5%;
+.deck53-filter-bar{position:absolute;left:2%;right:2%;top:6.8%;height:4.9%;
   display:flex;gap:.45cqw;z-index:10}
 .deck53-filter-bar>*{min-height:0;height:100%;min-width:0;box-sizing:border-box;
   padding:.3cqh .4cqw;border-radius:8px;
@@ -2786,7 +2786,7 @@ textarea,input,select,[contenteditable]{user-select:text;-webkit-user-select:tex
   color:#fdf3d8;font-size:.92cqw;font-family:inherit}
 .deck53-filter-bar input[type=search]{flex:1.7}
 .deck53-filter-bar select{flex:1}
-.deck53-owned-grid{position:absolute;left:2%;right:2%;top:17%;height:52%;
+.deck53-owned-grid{position:absolute;left:2%;right:2%;top:12.4%;height:47.2%;
   overflow-y:auto;scrollbar-width:thin;z-index:5;
   display:grid;grid-template-columns:repeat(7,1fr);gap:1.2cqh .8cqw;
   align-content:start;padding:.6cqh .4cqw;box-sizing:border-box;
@@ -2804,7 +2804,7 @@ textarea,input,select,[contenteditable]{user-select:text;-webkit-user-select:tex
 .card.sb-card.deck53-owned-face{flex:none;width:6.3cqw}
 .deck53-owned-meta{font-size:.88cqw;color:#e8dcbc;white-space:nowrap}
 .deck53-owned-ops,.deck53-strip-ops{display:flex;gap:.35cqw}
-.deck53-detail{position:absolute;right:2%;top:17%;width:16.5%;z-index:30;
+.deck53-detail{position:absolute;right:2%;top:12.4%;width:16.5%;z-index:30;
   display:flex;flex-direction:column;align-items:center;gap:.7cqh;
   padding:1cqh .8cqw;border-radius:14px;color:#fdf3d8;
   background:rgba(26,19,58,.97);border:1px solid rgba(255,220,150,.75);
@@ -2813,7 +2813,7 @@ textarea,input,select,[contenteditable]{user-select:text;-webkit-user-select:tex
 .deck53-detail .card.sb-card{width:78%;flex:none;flex-basis:auto}
 .deck53-detail-text{font-size:.95cqw;line-height:1.45;text-align:center}
 .deck53-detail-tags{font-size:.88cqw;color:#cfc4ee;text-align:center}
-.deck53-strip{position:absolute;left:2%;right:2%;top:70.5%;height:28%;
+.deck53-strip{position:absolute;left:2%;right:2%;top:60.4%;height:38.8%;
   z-index:5;display:flex;flex-direction:column;gap:.6cqh;
   padding:.7cqh .8cqw;box-sizing:border-box;border-radius:14px;
   background:rgba(20,16,50,.58);border:1px solid rgba(233,201,140,.4)}
@@ -2822,11 +2822,11 @@ textarea,input,select,[contenteditable]{user-select:text;-webkit-user-select:tex
 .deck53-warnings{flex:1;min-width:0;font-size:.95cqw;white-space:nowrap;
   overflow:hidden;text-overflow:ellipsis}
 .deck53-strip-list{flex:1;display:flex;gap:.8cqw;overflow-x:auto;
-  overflow-y:hidden;scrollbar-width:thin;align-items:flex-start;
+  overflow-y:hidden;scrollbar-width:thin;align-items:center;
   padding-bottom:.4cqh}
 .deck53-strip-item{flex:none;display:flex;flex-direction:column;
   align-items:center;gap:.4cqh;cursor:pointer;user-select:none}
-.card.sb-card.deck53-strip-face{flex:none;width:4.4cqw}
+.card.sb-card.deck53-strip-face{flex:none;width:6.6cqw}
 .deck53-strip-empty{align-self:center}
 .deck53-analysis{top:10%;width:38%;max-height:76%}
 .deck53-auto-row{display:flex;justify-content:space-between;gap:.8cqw;
@@ -2870,7 +2870,10 @@ textarea,input,select,[contenteditable]{user-select:text;-webkit-user-select:tex
   margin:1cqh 0;font-size:.95cqw}
 .deck53-code-error{min-height:1.2em}
 body.kb-active .deck53-slot.kb-selected,
-body.kb-active .deck53-owned-item.kb-selected{transform:scale(1.03)}
+body.kb-active .deck53-owned-item.kb-selected,
+body.kb-active .deck53-strip-item.kb-selected{transform:scale(1.03);
+  outline:3px solid #fff;outline-offset:2px;border-radius:11px;
+  box-shadow:0 0 0 5px rgba(255,255,255,.35),0 0 24px rgba(255,255,255,.85)}
 @media (max-height:480px){
   .deck53-footer{padding-left:150px}
   .deck53-slot-name{font-size:1.5cqw}
@@ -2878,7 +2881,7 @@ body.kb-active .deck53-owned-item.kb-selected{transform:scale(1.03)}
 }
 .deck53-stage[data-mode="edit"] .deck-room-title{display:none}
 @media (max-height:480px){
-  .card.sb-card.deck53-strip-face{width:3.3cqw}
+  .card.sb-card.deck53-strip-face{width:6.2cqw}
   .deck53-strip-head button{min-height:0;padding:2px 7px;font-size:11px}
   .deck53-warnings{font-size:10px}
   .deck53-strip-item .count-badge{font-size:9px;padding:0 4px;bottom:2px;right:2px}
@@ -3031,6 +3034,8 @@ body[data-screen="map"] #game{overflow:hidden;scrollbar-gutter:auto}
   .map-screen .constellation-info [data-testid="constellation-rewards"]{display:none}
   .map-screen .constellation-info-body{flex:none}
 }
+
+.deck53-owned-item,.deck53-strip-item{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 </style></head>
 <body><div id="app">
 <header><div><h1>🚂 境界列車と幻想の絵本</h1>
@@ -20093,6 +20098,30 @@ function renderCarriage(root) {
         .forEach(n => n.classList.remove('drop-target'));
     });
   }
+  // Phase 05.7: 右クリック／長押しで詳細、矢印キー選択（共通kb基盤の候補化）
+  function wireCardDetail(node, cardId, label) {
+    node.setAttribute('role', 'button');
+    node.tabIndex = 0;
+    node.setAttribute('aria-label', label);
+    const openDetail = () => {
+      deckSuppressClickUntil = Date.now() + 350;
+      st.detailCardId = cardId;
+      refreshDetail();
+    };
+    node.addEventListener('contextmenu', ev => {
+      ev.preventDefault(); ev.stopPropagation(); openDetail();
+    });
+    let pressTimer = null;
+    const clearPress = () => { if (pressTimer) clearTimeout(pressTimer); pressTimer = null; };
+    node.addEventListener('pointerdown', ev => {
+      if (ev.pointerType === 'mouse') return;
+      if (ev.target.closest('button')) return;
+      clearPress();
+      pressTimer = setTimeout(openDetail, 550);
+    });
+    for (const t of ['pointerup', 'pointercancel', 'pointerleave'])
+      node.addEventListener(t, clearPress);
+  }
   for (const [board, target] of [[ownedList, 'owned'], [strip, 'deck']]) {
     board.addEventListener('dragover', ev => {
       if (!deckDragInfo) return;
@@ -20147,7 +20176,7 @@ function renderCarriage(root) {
         (entry.inDeck ? ' in-deck' : ''));
       item.dataset.testid = 'deck-owned-card';
       item.dataset.cardId = entry.cardId;
-      item.title = 'クリック／ドラッグでデッキへ追加';
+      item.title = 'クリックで1枚追加／右クリック・長押しで詳細';
       const face = cardEl(entry.cardId,
         { cls: 'deck53-owned-face', def });
       face.dataset.testid = 'deck-owned-face';
@@ -20174,8 +20203,11 @@ function renderCarriage(root) {
       addBtn.dataset.cardId = entry.cardId;
       addBtn.disabled = !canAdd;
       addBtn.setAttribute('aria-label', `${def.name}を追加`);
+      for (const b of [minus, detailBtn, addBtn]) b.dataset.kbSkip = '';
       ops.append(minus, detailBtn, addBtn);
       item.append(face, meta, ops);
+      wireCardDetail(item, entry.cardId,
+        `${def.name}。Enterで1枚追加、右クリック・長押しで詳細`);
       item.addEventListener('click', () => {
         if (!clickSuppressed()) tryAdd(entry.cardId);
       });
@@ -20198,7 +20230,7 @@ function renderCarriage(root) {
       item.dataset.testid = 'deck-card';
       item.dataset.cardId = entry.cardId;
       item.dataset.count = String(entry.count);
-      item.title = 'クリック／ドラッグで1枚外す';
+      item.title = 'クリックで1枚削除／右クリック・長押しで詳細';
       const face = cardEl(entry.cardId,
         { cls: 'deck53-strip-face', def: entry.def });
       face.append(el('div', 'count-badge', `×${entry.count}`));
@@ -20214,8 +20246,11 @@ function renderCarriage(root) {
       }, 'deck-mini-btn add');
       plus.dataset.cardId = entry.cardId;
       plus.disabled = !canAddToDeck(profile, st.counts, entry.cardId, editDeckSize).ok;
+      for (const b of [minus, plus]) b.dataset.kbSkip = '';
       ops.append(minus, plus);
       item.append(face, ops);
+      wireCardDetail(item, entry.cardId,
+        `${entry.def.name}。Enterで1枚削除、右クリック・長押しで詳細`);
       item.addEventListener('click', () => {
         if (!clickSuppressed()) tryRemove(entry.cardId);
       });
@@ -24560,7 +24595,7 @@ function kbInitialSelector() {
   if (screen === 'exchange')
     return '[data-testid="exchange-edit-deck"], [data-testid="exchange-skip"]';
   if (screen === 'rundeck')
-    return '[data-testid="deck-add-btn"]:not(:disabled), [data-testid="deck-save"]';
+    return '[data-testid="deck-owned-card"], [data-testid="deck-save"]';
   if (screen === 'bossprep') return '[data-testid="bossprep-start"]';
   if (screen === 'event')
     return '[data-testid="event-confirm"], [data-testid="event-choice"], [data-testid="temp-target"]';
@@ -24575,7 +24610,7 @@ function kbInitialSelector() {
     if (facility === 'workshop') return workshopView === 'detail' ? '[data-testid="workshop-upgrade"]:not(:disabled), [data-testid="workshop-back-list"]' : '[data-testid="workshop-card"]';
     if (facility === 'carriage')
       return deckRoomState?.mode === 'edit'
-        ? '[data-testid="deck-add-btn"]:not(:disabled), [data-testid="deck-save"]'
+        ? '[data-testid="deck-owned-card"], [data-testid="deck-save"]'
         : '[data-testid="deck-slot"], [data-testid="deck-slot-empty"]';
     if (facility === 'restroom') return '[data-testid^="rest-furniture-"]';
     if (facility === 'tickets') return '[data-testid^="ticket-area-"]';
