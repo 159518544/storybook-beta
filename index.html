@@ -2657,6 +2657,66 @@ textarea,input,select,[contenteditable]{user-select:text;-webkit-user-select:tex
 .audio-volume-value{flex:0 0 48px;text-align:right;font-variant-numeric:tabular-nums}
 .audio-dialog{max-width:520px}
 .deck-bottom,.workshop-bottom{justify-content:flex-start}
+
+/* ===== Phase 05.2 戦闘画面UI領域分離 =====
+   根本原因: 左下情報欄（battle-bottom内）が内容量で上方向へ伸び、
+   絶対配置のリーダープレート（HP・技能）と重なっていた。
+   対策は座標の微調整ではなく領域の責務分離:
+   - リーダー欄: 立ち絵→HP（足元）→技能ボタン（HP直下）の縦積みのみ
+   - 左下欄: 高さ固定（マナ／山札・墓地／情報ボタン行の3段のみ）
+   - 条件情報・ラン効果・技能説明: レイアウトを押し広げない
+     ポップオーバー（開いたときだけ重なる）へ集約
+   設計座標1600x900: リーダープレート下端728、左下欄上端760以降。 */
+.battle-left-info{height:calc(var(--px)*100);display:flex;flex-direction:column;
+ justify-content:flex-end;gap:calc(var(--px)*4);overflow:visible;min-width:0}
+.battle-left-info .mana-crystals{flex-wrap:nowrap;margin:0;min-height:calc(var(--px)*30)}
+.battle-left-info .mana-crystal{flex:0 1 calc(var(--px)*22)}
+.battle-deck-line{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+ line-height:1.3}
+.battle-info-row{display:flex;gap:calc(var(--px)*16);align-items:center;
+ min-height:calc(var(--px)*24);white-space:nowrap}
+.battle-info-details{position:relative}
+.battle-info-details summary,.battle-info-row .graveyard-details summary{
+ cursor:pointer;color:#ffe9be;text-shadow:0 1px 4px rgba(0,0,0,.8);
+ list-style:none;font-size:calc(var(--px)*14)}
+.battle-info-details summary::-webkit-details-marker,
+.battle-info-row .graveyard-details summary::-webkit-details-marker{display:none}
+.battle-info-pop{display:none}
+.battle-info-details[open] .battle-info-pop{display:block;position:absolute;
+ left:0;bottom:calc(var(--px)*34);z-index:72;width:calc(var(--px)*340);
+ max-height:calc(var(--px)*420);overflow-y:auto;
+ background:rgba(255,250,238,.97);color:#3d2c1e;border:2px solid #a97c46;
+ border-radius:calc(var(--px)*14);padding:calc(var(--px)*10) calc(var(--px)*12);
+ box-shadow:0 calc(var(--px)*8) calc(var(--px)*24) rgba(0,0,0,.5);
+ white-space:normal}
+.battle-info-pop .battle-condition-status{margin:0;padding:0;border:none;
+ background:none;color:#3d2c1e;font-size:calc(var(--px)*14);line-height:1.55}
+.battle-info-head{font-weight:bold;margin-bottom:calc(var(--px)*4)}
+.battle-info-pop .battle-effects{margin-top:calc(var(--px)*8);
+ border-top:1px solid #d8bd8d;padding-top:calc(var(--px)*6)}
+.battle-info-pop .chips-row .meta{color:#725339;text-shadow:none}
+/* 技能説明: ボタン右側ポップオーバー。ホバー/フォーカス/選択中のみ表示し
+   ボタンを隠さない。長い説明は折り返してポップオーバー内で完結する。 */
+.leader-skill-wrap{position:relative}
+.leader-skill-desc{display:none;position:absolute;left:calc(100% + var(--px)*10);
+ bottom:0;z-index:74;width:calc(var(--px)*300);pointer-events:none;
+ background:rgba(255,250,238,.97);color:#3d2c1e;border:2px solid #a97c46;
+ border-radius:calc(var(--px)*14);padding:calc(var(--px)*10) calc(var(--px)*12);
+ box-shadow:0 calc(var(--px)*8) calc(var(--px)*24) rgba(0,0,0,.5);
+ font-size:calc(var(--px)*14);line-height:1.55;text-align:left;
+ overflow-wrap:anywhere}
+.leader-skill-desc-head{font-weight:bold;margin-bottom:calc(var(--px)*4)}
+.leader-skill-desc .meta{color:#725339;font-size:calc(var(--px)*12.5);
+ margin-top:calc(var(--px)*6)}
+.leader-skill-wrap:hover .leader-skill-desc,
+.leader-skill-wrap:focus-within .leader-skill-desc,
+.leader-skill-wrap.is-selected .leader-skill-desc{display:block}
+.leader-plate button{white-space:pre-line;line-height:1.3}
+/* 条件付きカード詳細内の関連条件行 */
+.detail-condition{margin-top:calc(var(--px)*5);padding:calc(var(--px)*4) calc(var(--px)*8);
+ border:1px solid #a97c46;border-radius:calc(var(--px)*8);
+ background:rgba(255,243,208,.9);color:#3d2c1e;
+ font-size:calc(var(--px)*12);line-height:1.4}
 </style></head>
 <body><div id="app">
 <header><div><h1>🚂 境界列車と幻想の絵本</h1>
@@ -20781,7 +20841,10 @@ function leaderStandeeEl(side) {
   }
   if (side === 0 && L.active) {
     const skillActions = legalNow().filter(a => a.type === 'leaderSkill');
-    const skill = btn(`技能「${L.active.name}」`, 'leader-skill', () => {
+    const costLabel = L.active.gaugeCost
+      ? `ゲージ${L.active.gaugeCost}` : `${L.active.cost ?? 0}マナ`;
+    const skillLabel = `「${L.active.name}」 ${costLabel}`;
+    const skill = btn(skillLabel.length >= 13 ? `「${L.active.name}」\n${costLabel}` : skillLabel, 'leader-skill', () => {
       if (skillActions.length === 1 && !skillActions[0].target) act(skillActions[0]);
       else if (skillActions.some(a => a.target?.graveyardUid !== undefined)) {
         selection = selection?.kind === 'skill' ? null : { kind: 'skill' }; render();
@@ -20789,8 +20852,26 @@ function leaderStandeeEl(side) {
     }, 'small');
     skill.id = 'leader-skill';
     skill.disabled = !skillActions.length;
-    skill.title = `${L.active.text || ''}${battle.skillUsed?.[0] ? '（このターンは使用済み）' : ''}`;
-    plate.append(skill);
+    // 説明はボタン右側のポップオーバーに出し、ボタン自体を隠さない。
+    // ホバー・フォーカス・スキル選択中のみ表示（常時表示しない）。
+    const wrap = el('div', 'leader-skill-wrap' +
+      (selection?.kind === 'skill' ? ' is-selected' : ''));
+    const desc = el('div', 'leader-skill-desc');
+    desc.dataset.testid = 'leader-skill-desc';
+    desc.id = 'leader-skill-desc';
+    desc.setAttribute('role', 'tooltip');
+    desc.append(el('div', 'leader-skill-desc-head',
+      `技能「${L.active.name}」（${costLabel}・1ターン1回）`));
+    desc.append(el('div', '', L.active.text || ''));
+    if (L.passive?.text)
+      desc.append(el('div', 'meta', `常時能力：${L.passive.text}`));
+    if (battle.skillUsed?.[0])
+      desc.append(el('div', 'meta', 'このターンは使用済みです'));
+    else if (!skillActions.length)
+      desc.append(el('div', 'meta', '現在は使用できません'));
+    skill.setAttribute('aria-describedby', desc.id);
+    wrap.append(skill, desc);
+    plate.append(wrap);
   }
   if (awakened || awakeningReserved) {
     const chip = el('div', 'boss-awakening-chip' + (awakened ? ' awakened' : ' reserved'),
@@ -20819,7 +20900,7 @@ const GLOSSARY = {
   '登場時': '登場時：このユニットが盤面に出たときに発動する。',
 };
 function showDetail(cardId, unit = null, cost = null, side = 0) {
-  detailCard = { cardId, atk: unit?.atk, hp: unit?.hp, cost,
+  detailCard = { cardId, atk: unit?.atk, hp: unit?.hp, cost, side,
     level: unit?.level ?? (side === 0 ? displayLevel(cardId) : 1) };
   const box = document.querySelector('[data-testid="card-detail"]');
   if (box) fillDetail(box);
@@ -20848,6 +20929,17 @@ function fillDetail(box) {
     (c.kind === 'unit' ? `・攻撃 ${detailCard.atk ?? c.atk} / HP ${detailCard.hp ?? c.hp}` : '') +
     (isTokenCard(c, detailCard.cardId) ? '・トークン' : '')));
   info.append(el('div', 'detail-text', c.text || '（効果なし）'));
+  // 条件付きカードの選択・ホバー時は関連条件の現在値だけを追加表示する。
+  if (battle && detailCard.side !== 1) {
+    const conds = [...new Set((c.effects || []).map(e => e.condition).filter(Boolean))];
+    for (const cond of conds) {
+      const text = conditionStatusText(cond);
+      if (!text) continue;
+      const line = el('div', 'detail-condition', `条件：${text}`);
+      line.dataset.testid = 'detail-condition-status';
+      info.append(line);
+    }
+  }
   for (const [term, desc] of Object.entries(GLOSSARY))
     if ((c.text || '').includes(term) || (c.keywords || []).some(k =>
       (k === 'guard' && term === '防壁') || (k === 'rush' && term === '即時攻撃')))
@@ -20858,6 +20950,78 @@ function fillDetail(box) {
       : art.file ? 'イラスト：仮素材' : 'イラスト：制作待ち（仮アイコン）'));
   wrap.append(info);
   box.append(wrap);
+}
+// ---------- 戦闘条件ステータス（Phase 05.2） ----------
+// 条件情報は常時表示せず「戦闘情報」ポップオーバーと、条件付きカードの
+// 詳細表示でのみ出す。表示文の生成はここに一本化し、達成済みを明示する。
+const CONDITION_LABELS = {
+  destroyedCount: '味方累計破壊数', summonsThisTurn: 'このターンの召喚数',
+  spellsThisTurn: 'このターンのスペル使用数', allyCount: '味方盤面',
+  boardCount: '味方盤面', handCount: '手札',
+};
+function conditionValues() {
+  return {
+    destroyedCount: battle?.destroyedCount?.[0] ?? 0,
+    summonsThisTurn: battle?.turnStats?.[0]?.summons ?? 0,
+    spellsThisTurn: battle?.turnStats?.[0]?.spells ?? 0,
+    allyCount: battle?.board?.[0]?.length ?? 0,
+    boardCount: battle?.board?.[0]?.length ?? 0,
+    handCount: battle?.hand?.[0]?.length ?? 0,
+  };
+}
+// 1条件分の表示文。例: 「味方累計破壊数 4体（5体以上で達成：あと1体）」
+// 達成時は「味方累計破壊数 5体（達成済み）」とし「残り0体」とは書かない。
+function conditionStatusText(condition) {
+  const m = /^(allyCount|handCount|summonsThisTurn|spellsThisTurn|destroyedCount|boardCount)(>=|<=)(\d+)$/
+    .exec(condition || '');
+  if (!m) return null;
+  const [, key, op, num] = m;
+  const need = Number(num), value = conditionValues()[key];
+  const unit = key === 'handCount' ? '枚' : key === 'spellsThisTurn' ? '回' : '体';
+  const label = CONDITION_LABELS[key];
+  const met = op === '>=' ? value >= need : value <= need;
+  if (met) return `${label} ${value}${unit}（達成済み）`;
+  return op === '>='
+    ? `${label} ${value}${unit}（${need}${unit}以上で達成：あと${need - value}${unit}）`
+    : `${label} ${value}${unit}（${need}${unit}以下で達成：あと${value - need}${unit}減らす）`;
+}
+function battleInfoEl() {
+  const details = el('details', 'battle-info-details');
+  const summary = el('summary', '', '戦闘情報');
+  summary.dataset.testid = 'battle-info-toggle';
+  const pop = el('div', 'battle-info-pop');
+  const cond = el('div', 'battle-condition-status');
+  cond.dataset.testid = 'battle-condition-status';
+  cond.dataset.destroyedAlly = String(battle?.destroyedCount?.[0] ?? 0);
+  cond.dataset.destroyedEnemy = String(battle?.destroyedCount?.[1] ?? 0);
+  cond.append(
+    el('div', 'battle-info-head', '戦闘情報'),
+    el('div', '', conditionStatusText('destroyedCount>=5')),
+    el('div', '', `敵累計破壊数 ${battle?.destroyedCount?.[1] ?? 0}体`),
+    el('div', '', conditionStatusText('summonsThisTurn>=2')),
+    el('div', '', `このターンのスペル使用数 ${battle?.turnStats?.[0]?.spells ?? 0}回`),
+    el('div', '', conditionStatusText('allyCount>=3')),
+    el('div', '', conditionStatusText('handCount<=2')),
+  );
+  pop.append(cond);
+  if (run && !battleCtx?.debug) {
+    const fx = runEffects();
+    const lawId = pick(run, ['lawId'], profLawId());
+    const rows = [
+      chipsRow('祝福', fx.blessings, 'blessing'),
+      chipsRow('呪い', fx.curses, 'curse'),
+      chipsRow('一時強化', fx.tempBuffs, 'temp'),
+      lawId ? chipsRow('法則', [{ name: lawName(lawId), text: lawText(lawId) }], 'law') : null,
+    ].filter(Boolean);
+    if (rows.length) {
+      const box = el('div', 'battle-effects');
+      box.dataset.testid = 'run-effects';
+      rows.forEach(r => box.append(r));
+      pop.append(box);
+    }
+  }
+  details.append(summary, pop);
+  return details;
 }
 function detailPanelEl() {
   const box = el('aside', 'card-detail');
@@ -21648,41 +21812,15 @@ function renderBattle(root) {
   }
   manaBox.append(el('span', 'mana-count', `${battle.mana[0]}/${battle.maxMana[0]}`));
   leftInfo.append(manaBox);
-  leftInfo.append(el('div', 'meta',
+  const deckLine = el('div', 'meta battle-deck-line',
     `山札 ${battle.deck?.[0]?.length ?? '?'}枚・墓地 ${battle.graveyard?.[0]?.length ?? battle.graveyardInstances?.[0]?.length ?? 0}枚` +
-    (battle.fatigue ? `・疲労 ${battle.fatigue[0]}` : '')));
-  {
-    const destroyed = battle.destroyedCount || [0, 0];
-    const stats = battle.turnStats?.[0] || { summons: 0, spells: 0 };
-    const allyBoard = battle.board?.[0]?.length ?? 0;
-    const handCount = battle.hand?.[0]?.length ?? 0;
-    const cond = el('div', 'battle-condition-status');
-    cond.dataset.testid = 'battle-condition-status';
-    cond.dataset.destroyedAlly = String(destroyed[0] ?? 0);
-    cond.dataset.destroyedEnemy = String(destroyed[1] ?? 0);
-    cond.append(
-      el('div', '', `累計破壊 味方 ${destroyed[0] ?? 0}体（5体まであと${Math.max(0, 5 - (destroyed[0] ?? 0))}）・敵 ${destroyed[1] ?? 0}体`),
-      el('div', '', `このターン 召喚 ${stats.summons ?? 0}体・スペル ${stats.spells ?? 0}回`),
-      el('div', '', `条件 味方${allyBoard}/3体${allyBoard >= 3 ? '（達成）' : ''}・手札${handCount}枚${handCount <= 2 ? '（2枚以下達成）' : ''}`),
-    );
-    leftInfo.append(cond);
-  }
-  if (run && !battleCtx?.debug) {
-    const fx = runEffects();
-    const lawId = pick(run, ['lawId'], profLawId());
-    const rows = [
-      chipsRow('祝福', fx.blessings, 'blessing'),
-      chipsRow('呪い', fx.curses, 'curse'),
-      chipsRow('一時強化', fx.tempBuffs, 'temp'),
-      lawId ? chipsRow('法則', [{ name: lawName(lawId), text: lawText(lawId) }], 'law') : null,
-    ].filter(Boolean);
-    if (rows.length) {
-      const box = el('div', 'battle-effects');
-      box.dataset.testid = 'run-effects';
-      rows.forEach(r => box.append(r));
-      leftInfo.append(box);
-    }
-  }
+    ((battle.fatigue?.[0] ?? 0) > 0 ? `・疲労 ${battle.fatigue[0]}` : ''));
+  deckLine.dataset.testid = 'deck-graveyard-line';
+  leftInfo.append(deckLine);
+  // 条件情報・ラン効果は常時表示せず「戦闘情報」ポップオーバーへ集約する。
+  // 左下欄の高さを固定し、内容量で上方向へ伸びてリーダー欄へ重ならない。
+  const infoRow = el('div', 'battle-info-row');
+  infoRow.append(battleInfoEl());
   const graveDetails = el('details', 'graveyard-details');
   const graveSummary = el('summary', '', '墓地を見る');
   const gravePop = el('div', 'graveyard-pop');
@@ -21691,7 +21829,8 @@ function renderBattle(root) {
   if (selection?.kind === 'skill' ||
       candidateTargetActions().some(a => a.target?.graveyardUid !== undefined))
     graveDetails.open = true;
-  leftInfo.append(graveDetails);
+  infoRow.append(graveDetails);
+  leftInfo.append(infoRow);
   bottom.append(leftInfo);
   // 扇状手札
   const handWrap = el('div', 'fan-hand-wrap');
