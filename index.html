@@ -16522,6 +16522,8 @@ let workshopBusy = false, workshopFxTimer = null, workshopLastResult = null;
 let workshopListScroll = 0; // Phase 05.1 施設間移動でスクロール位置を保持
 // Phase 03.2 星座マップ表示状態（カメラ・選択・演出。ゲーム状態には影響しない）
 let mapCam = null, mapCamKey = '', mapSelectedNodeId = null, mapMoving = false;
+// Phase 05.6 攻略画面/全体マップ切替と到着時初期選択（未宣言だとrenderMapが例外で空白になる）
+let mapViewMode = 'focus', mapLastPosition = undefined;
 let pendingStarFx = null, pendingConstellationComplete = null;
 const debugAllowed = params.get('debug') === '1' &&
   !(typeof window !== 'undefined' && window.__STORYBOOK_PUBLIC__);
@@ -16962,7 +16964,7 @@ function adoptResume(resume) {
   eventNode = null; pendingTempChoice = null; restNode = null; deckEdit = null;
   bossPrepNode = null; confirmArm = ''; facility = null;
   deckRoomState = null; ticketState = null;
-  mapCam = null; mapCamKey = ''; mapSelectedNodeId = null; mapViewMode = 'focus';
+  mapCam = null; mapCamKey = ''; mapSelectedNodeId = null; mapViewMode = 'focus'; mapLastPosition = undefined;
   pendingStarFx = null; pendingConstellationComplete = null;
   profile = resume.profile;
   run = resume.run;
@@ -21240,7 +21242,7 @@ function departNow(fixedSeed = null) {
   } catch (e) {
     notice = `出発できません：${e.message}`; renderMessage(); return;
   }
-  mapCam = null; mapCamKey = ''; mapSelectedNodeId = null; mapViewMode = 'focus';
+  mapCam = null; mapCamKey = ''; mapSelectedNodeId = null; mapViewMode = 'focus'; mapLastPosition = undefined;
   pendingStarFx = null; pendingConstellationComplete = null;
   runClock = analytics.enabled ? clockStart('run', run.seed) : null;
   saveCheckpoint('出発');
