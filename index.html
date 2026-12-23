@@ -6337,6 +6337,10 @@ const TUTORIAL_ASSETS = {
     status: 'provisional', label: '行き先選択背景',
     sha256: 'ee509750db0336880b745355ed064426bd2e6830d1f2a7fec151e90ee5ebc4d3',
     source: 'ユーザー提供画像（2026-12-24、provisional。原本は assets/tutorial/reference/destination_select_source_20261224.png、WebP化のみ）' },
+  'tutorial.island-icon': { file: 'assets/tutorial/beginning_island_icon.webp',
+    status: 'provisional', label: 'はじまりの島アイコン',
+    sha256: 'd06a7aa2e558f3cf687188e65c2d7497b7e50227a8864965f0bd8bb4e6123aad',
+    source: 'ユーザー提供画像（2026-12-24、provisional。原本は assets/tutorial/reference/beginning_island_icon_source_20261224.png、透過維持・640pxへリサイズ＋WebP化のみ）' },
   'tutorial.battle-bg': { file: null, status: 'pending',
     label: 'はじまりの島 戦闘背景（未提供・既存絵本背景で仮実装）' },
 };
@@ -29015,10 +29019,12 @@ function renderTickets(root) {
 // 島進行・デッキ確定・完了=進行停止型。保存成功前に次画面へ進めない。
 let tutorialModeChoice = 'basic';
 let tutorialInfoOpen = false;
+let tutorialWorldTab = 'info'; // Phase 09.3 行き先画面（航路室UI）のタブ
 const tut = () => (profile ? ensureTutorial(profile) : null);
 const tutorialActive = () => tut()?.status === 'active';
-const tutorialGuided = () => tutorialActive() &&
-  tut().mode === 'basic' && !tut().battleSkipped;
+// Phase 09.3: 途中のスキップ導線を削除（開始時の案内方法選択のみ）。
+// 旧セーブの battleSkipped は互換のため保持するが案内判定には使わない。
+const tutorialGuided = () => tutorialActive() && tut().mode === 'basic';
 function commitTutorial(reason, applyFn, { kind = 'stop', processId = null,
     onCommit = null } = {}) {
   const res = commitSave(reason, applyFn, { kind, processId, onCommit });
@@ -29071,30 +29077,6 @@ function startTutorialMode(mode, { fromSettings = false } = {}) {
     render();
   }
   return res;
-}
-function skipTutorial() {
-  const t = tut(); if (!t || t.status !== 'active') return;
-  if (screen === 'battle' && battleCtx?.tutorial &&
-      battle?.phase !== 'finished') {
-    // 戦闘途中スキップは説明・制限のみ解除し戦闘を継続する
-    const res = commitTutorial('チュートリアル戦闘スキップ', () => {
-      tut().battleSkipped = true;
-    }, { kind: 'restore' });
-    if (res.ok) { notice = '案内を終了しました。戦闘はそのまま続けられます。'; render(); }
-    return;
-  }
-  const res = commitTutorial('チュートリアルスキップ', () => {
-    const tt = tut();
-    grantTutorialReward(profile, 'skip-support');
-    tt.status = 'skipped'; tt.stage = 'done'; tt.battleState = null;
-    tt.completedAt = new Date().toISOString();
-  }, { kind: 'hold', processId: tut().rewardGranted ? null : TUTORIAL_REWARD.processId });
-  if (res.ok) {
-    battle = null; battleCtx = null; deckRoomState = null;
-    facility = null; screen = 'station';
-    notice = 'チュートリアルをスキップしました。';
-    render();
-  }
 }
 function completeTutorial() {
   const res = commitTutorial('チュートリアル完了', () => {
@@ -29216,7 +29198,6 @@ function currentTutorialStep() {
     return byId('deck-save');
   }
   if (screen === 'battle' && battleCtx?.tutorial && battle) {
-    if (t.battleSkipped) return null;
     if (!basic)
       return t.ackSteps.includes('feat-battle') ? null : byId('feat-battle');
     if (battle.phase === 'mulligan') {
@@ -29258,7 +29239,8 @@ function currentTutorialStep() {
   return null;
 }
 // 案内中の操作制限（基本モードのみ）。対象外クリックは止めるが、
-// スキップ・説明の「次へ」・選択取消は常時可能で進行不能にしない。
+// 説明の「次へ」・選択取消・行き先画面から駅へ戻る操作は常時可能で
+// 進行不能にしない（Phase 09.3で途中スキップは削除）。
 function tutorialClickAllowed(targetEl) {
   const t = tut();
   if (!t) return true;
@@ -29273,7 +29255,8 @@ function tutorialClickAllowed(targetEl) {
   const cardId = el?.dataset?.cardId;
   switch (step.id) {
     case 'station-train': return tid === 'facility-train';
-    case 'destination-depart': return tid === 'tutorial-depart';
+    case 'destination-depart':
+      return tid === 'tutorial-depart' || tid === 'tutorial-back';
     case 'map-to-battle': return tid === 'tutorial-node-battle';
     case 'final-node': return tid === 'tutorial-node-final';
     case 'mulligan-select':
@@ -29366,8 +29349,7 @@ function tutorialGuideEl(step) {
       saveCheckpoint('チュートリアル案内', { minor: true });
       render();
     }, 'primary small'));
-  ops.append(btn('スキップ', 'tutorial-skip', () => skipTutorial(), 'small'));
-  panel.append(ops);
+  if (ops.childNodes.length) panel.append(ops);
   wrap.append(panel);
   requestAnimationFrame(() => positionTutorialGuide(step));
   return wrap;
@@ -29417,28 +29399,190 @@ function positionTutorialGuide(step) {
     panel.classList.toggle('tutorial-guide-top', r.y > innerHeight * 0.55);
   }
 }
+// Phase 09.3: 行き先選択は通常の時空航路室（renderWorldSelect）と同じ
+// 見た目・構成にする。窓内には「はじまりの島」が1つだけ浮いており
+// 選択できる。未公開の国は表示せず、Hard・オート攻略・回想の旅は
+// 通常画面同様ロック／未解放表示（操作不可）とする。出発は通常攻略
+// ボタン（tutorial-depart）から行い、切符消費・世界法則・オートはない。
 function renderTutorialDestination(root) {
-  const section = el('section', 'tutorial-stage');
+  const still = fxSpeed === 'skip';
+  const section = el('section', 'panel world-room');
   section.dataset.testid = 'tutorial-destination';
-  const bg = tutorialFile('tutorial.destination-bg');
-  if (bg) section.style.backgroundImage = `url("${bg}")`;
-  const panel = el('div', 'tutorial-destination-panel');
-  panel.append(el('h2', '', '行き先を選ぶ'));
-  const card = el('div', 'tutorial-island-card');
-  card.dataset.testid = 'tutorial-island';
-  card.append(el('div', 'tutorial-island-name', 'はじまりの島'),
-    el('p', '', '冒険の基本を学ぶための島です。切符は消費しません。'),
-    el('p', 'meta',
-      '絵本の旅人・初期デッキ／世界法則なし／オートなし／何度でも練習できます'));
-  panel.append(card);
-  panel.append(btn('はじまりの島へ出発する', 'tutorial-depart', () => {
+  section.append(resourcesRow());
+  const stage = el('div', 'world-stage' + (still ? ' fx-still' : ''));
+  stage.dataset.testid = 'tutorial-world-select';
+  stage.append(imgEl(assetFile('bg.route-room'), 'world-bg', '時空航路室'));
+  // 左の大きな窓: 島は1つだけ
+  const win = el('div', 'world-window');
+  win.dataset.testid = 'world-window';
+  const wd = WORLD_SELECT_DEFS.window;
+  Object.assign(win.style, { left: `${wd.left}%`, top: `${wd.top}%`,
+    width: `${wd.width}%`, height: `${wd.height}%` });
+  const starLayer = el('div', 'world-stars');
+  const starCount = fxSpeed === 'short'
+    ? WORLD_SELECT_DEFS.stars.shortCount : WORLD_SELECT_DEFS.stars.count;
+  for (let i = 0; i < starCount; i++) {
+    const st = el('span', 'world-star');
+    st.style.left = `${(i * 37.7 + 11) % 97}%`;
+    st.style.top = `${(i * 23.3 + 7) % 92}%`;
+    st.style.animationDelay = `${(i % 9) * 0.37}s`;
+    st.style.animationDuration = `${2.4 + (i % 5) * 0.55}s`;
+    starLayer.append(st);
+  }
+  win.append(starLayer);
+  const NS = 'http://www.w3.org/2000/svg';
+  const routeSvg = document.createElementNS(NS, 'svg');
+  routeSvg.setAttribute('viewBox', '0 0 100 100');
+  routeSvg.setAttribute('preserveAspectRatio', 'none');
+  routeSvg.classList.add('world-route');
+  for (const cls of ['world-route-base', 'world-route-light']) {
+    const line = document.createElementNS(NS, 'polyline');
+    line.setAttribute('points', '4,82 30,64 50,50 74,36 99,20');
+    line.classList.add(cls);
+    routeSvg.append(line);
+  }
+  win.append(routeSvg);
+  const islands = el('div', 'world-islands');
+  islands.dataset.testid = 'world-islands';
+  const island = btn('', 'tutorial-island', () => {
+    notice = 'はじまりの島を選択中です。「通常攻略」で出発しましょう。';
+    renderMessage();
+  }, 'world-island selected tutorial-island-single');
+  island.dataset.countryId = 'tutorial-island';
+  Object.assign(island.style,
+    { left: '50%', top: '47%', width: '36%' });
+  island.setAttribute('aria-label', 'はじまりの島（選択中）');
+  island.append(imgEl(tutorialFile('tutorial.island-icon'),
+    'world-island-img', 'はじまりの島'));
+  island.append(el('span', 'world-island-name', 'はじまりの島'));
+  islands.append(island);
+  win.append(islands);
+  const train = imgEl(worldSelectFile('icon.train'), 'world-train', '列車');
+  train.dataset.testid = 'world-train';
+  win.append(train);
+  stage.append(win);
+  for (const [lx, ly] of [[3.6, 25], [93.5, 72]]) {
+    const glow = el('div', 'world-lantern-glow');
+    glow.style.left = `${lx}%`; glow.style.top = `${ly}%`;
+    stage.append(glow);
+  }
+  // 右の情報掲示板（国の情報／報酬タブ）
+  const board = el('div', 'world-board');
+  board.dataset.testid = 'world-board';
+  const bd = WORLD_SELECT_DEFS.board;
+  Object.assign(board.style, { left: `${bd.left}%`, top: `${bd.top}%`,
+    width: `${bd.width}%`, height: `${bd.height}%` });
+  const tabs = el('div', 'world-tabs');
+  const tabInfo = btn('国の情報', 'tutorial-tab-info',
+    () => { tutorialWorldTab = 'info'; render(); }, 'world-tab' +
+      (tutorialWorldTab === 'info' ? ' selected' : ''));
+  const tabRewards = btn('報酬', 'tutorial-tab-rewards',
+    () => { tutorialWorldTab = 'rewards'; render(); }, 'world-tab' +
+      (tutorialWorldTab === 'rewards' ? ' selected' : ''));
+  tabs.append(tabInfo, tabRewards);
+  const boardBody = el('div', 'world-board-body');
+  boardBody.dataset.testid = 'world-board-body';
+  if (tutorialWorldTab === 'info') {
+    boardBody.append(el('h4', '', 'はじまりの島'),
+      el('p', 'world-country-desc',
+        '冒険の基本を学ぶための島です。列車はこの島にだけ停まります。' +
+        '戦闘・報酬・デッキ編成の流れを、実際に操作しながら確認できます。'));
+    const feat = el('p', 'world-feature');
+    feat.append(el('span', 'world-feature-label', '戦術的特徴'));
+    for (const kw of ['基本操作', '冒険', '編成'])
+      feat.append(el('span', 'world-feature-chip', kw));
+    boardBody.append(feat,
+      el('p', 'meta world-boss-brief',
+        '練習相手「迷子の紙兵」：基本操作の練習に付き合ってくれる紙の兵士。'),
+      el('p', 'meta',
+        '絵本の旅人・初期デッキ／切符消費なし／世界法則なし／' +
+        '何度でも練習できます'),
+      el('p', 'meta world-record', '未攻略・Normal（練習）'));
+  } else {
+    boardBody.append(el('h4', '', 'はじまりの島の報酬'),
+      el('p', '', '勝利報酬：金貨10枚・絵本の欠片5個・新規カード1枚'),
+      el('p', '', '固定報酬は一度だけ付与されます。'),
+      el('p', '', '通常の国のクリア回数・実績には加算されません。'));
+  }
+  board.append(tabs, boardBody);
+  stage.append(board);
+  // 手前のテーブル: 戻る／ランクダイヤル／切符／出発（通常画面と同じ構成）
+  const table = el('div', 'world-table');
+  const backBtn = btn('← 境界駅へ戻る', 'tutorial-back', () => {
+    const res = commitTutorial('チュートリアル駅へ戻る', () => {
+      tutorialSetStage('station');
+    }, { kind: 'stop' });
+    if (res.ok) { facility = null; screen = 'station'; render();
+      window.scrollTo({ top: 0 }); }
+  }, 'world-back');
+  const rankPrev = btn('◀', 'tutorial-rank-prev', () => {}, 'world-rank-btn');
+  rankPrev.disabled = true;
+  rankPrev.setAttribute('aria-label', '前の世界ランク（チュートリアルでは固定）');
+  const rankNext = btn('▶', 'tutorial-rank-next', () => {}, 'world-rank-btn');
+  rankNext.disabled = true;
+  rankNext.setAttribute('aria-label', '次の世界ランク（チュートリアルでは固定）');
+  const dialWrap = el('div', 'world-dial-wrap');
+  const dial = btn('', 'tutorial-rank-dial', () => {}, 'world-dial');
+  dial.disabled = true;
+  dial.setAttribute('aria-label', '世界ランク切替ダイヤル（チュートリアルでは固定）');
+  dial.append(imgEl(worldSelectFile('ui.rank_dial'), 'world-dial-img',
+    'ランク切替ダイヤル'));
+  const needle = el('span', 'world-dial-needle');
+  needle.dataset.testid = 'rank-needle';
+  needle.style.transform = `rotate(${dialAngleForRank(1)}deg)`;
+  needle.dataset.angle = String(dialAngleForRank(1));
+  const ruby = el('span', 'world-dial-ruby');
+  dial.append(needle, ruby);
+  const rankLabel = el('div', 'world-rank-label', 'Rank I');
+  rankLabel.dataset.testid = 'world-rank-label';
+  dialWrap.append(dial, rankLabel);
+  const tickets = el('div', 'world-tickets');
+  tickets.dataset.testid = 'ticket';
+  for (const diff of DIFFICULTIES) {
+    const b = btn('', `tutorial-difficulty-${diff.difficultyId}`, () => {
+      if (!diff.playable) {
+        notice = 'Hardは未実装のため選択できません。'; renderMessage();
+      }
+    }, `world-ticket ticket-${diff.difficultyId}` +
+      (diff.playable ? ' selected' : ' locked'));
+    b.append(imgEl(worldSelectFile(`ticket.${diff.difficultyId}`),
+      'world-ticket-img', `${diff.name}乗車切符`));
+    const text = el('span', 'world-ticket-text');
+    text.dataset.testid = `ticket-text-${diff.difficultyId}`;
+    text.append(el('span', 'world-ticket-diff',
+      diff.playable ? diff.name : `🔒 ${diff.name}（未実装）`),
+      el('span', 'world-ticket-country', 'はじまりの島'),
+      el('span', 'world-ticket-sub', diff.playable
+        ? '練習・切符消費なし' : 'Normal攻略後に解放予定'));
+    b.append(text);
+    tickets.append(b);
+  }
+  const departBtn = btn('通常攻略', 'tutorial-depart', () => {
     const res = commitTutorial('チュートリアル出発', () => {
       tutorialSetStage('map'); tut().mapPosition = 'arrival';
     }, { kind: 'stop' });
     if (res.ok) { screen = 'tutorial-map'; render(); }
-  }, 'primary big'));
-  section.append(panel);
+  }, 'world-depart primary');
+  departBtn.title = 'はじまりの島へ出発する';
+  const autoBtn = btn('オート攻略（未解放）', 'tutorial-auto-open',
+    () => {}, 'world-depart world-auto');
+  autoBtn.disabled = true;
+  autoBtn.dataset.unlocked = '0';
+  autoBtn.title = 'チュートリアルではオート攻略は使えません';
+  const skipBtn = btn(
+    `回想の旅（未解放・切符 ${profile?.skip?.tickets ?? 0}枚）`,
+    'tutorial-memory-open', () => {}, 'world-depart world-skip');
+  skipBtn.disabled = true;
+  skipBtn.dataset.unlocked = '0';
+  skipBtn.title = 'チュートリアルでは回想の旅は使えません';
+  const departStack = el('div', 'world-depart-stack');
+  departStack.dataset.testid = 'world-depart-row';
+  departStack.append(departBtn, autoBtn, skipBtn);
+  table.append(backBtn, rankPrev, dialWrap, rankNext, tickets, departStack);
+  stage.append(table);
+  section.append(stage);
   root.append(section);
+  renderSaveDebug(root);
 }
 function renderTutorialMap(root) {
   const t = tut();
@@ -33083,8 +33227,6 @@ function renderResult(root) {
       ops.append(btn('再挑戦する', 'tutorial-retry', () => {
         resultData = null; beginTutorialBattle();
       }, 'primary big'));
-    ops.append(btn('チュートリアルをスキップ', 'tutorial-skip-result',
-      () => skipTutorial()));
   } else if (d.debug) {
     ops.append(btn('同じ敵と再戦', 'debug-rematch', () => {
       const ctx = battleCtx;
@@ -34131,12 +34273,12 @@ document.addEventListener('DOMContentLoaded', () => {
       control: run?.control || null,
     }),
   };
-  // Phase 09.1: 案内中の操作制限（キャプチャ段階。スキップは常時可能）
+  // Phase 09.1: 案内中の操作制限（キャプチャ段階）
   document.addEventListener('click', ev => {
     if (!profile || savePanelOpen || pendingSaveFailure) return;
     if (!tutorialClickAllowed(ev.target)) {
       ev.preventDefault(); ev.stopPropagation();
-      notice = '光っている場所を操作してください（スキップもできます）。';
+      notice = '光っている場所を操作してください。';
       renderMessage();
     }
   }, true);
