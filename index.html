@@ -3592,6 +3592,60 @@ button,input,select,textarea{font-family:var(--sb-font-sans)}
 .gallery-view-img{width:100%;aspect-ratio:16/9;object-fit:contain;
  background:#000;border-radius:.5cqw}
 .gallery-view-name{color:#ffe9b0;font-weight:700}
+
+/* Phase 06.7.1 保存失敗共通ダイアログ */
+.save-failure-overlay{position:fixed;inset:0;z-index:1200;display:flex;align-items:center;justify-content:center;background:rgba(8,10,28,.55)}
+.save-failure-dialog{max-width:520px;width:min(92vw,520px);text-align:center}
+
+/* Phase 06.7.2 デッキ編成カード詳細: 右側常設パネル廃止・初期非表示。
+   カード画像クリック／タップ時のみ中央ポップアップ（左=拡大カード、
+   右=レア度・所属・種別・Lv・コスト/攻撃/HP・効果全文・所持/編成枚数、
+   下部=閉じる）。外側クリック・Esc・閉じるボタンで閉じる。 */
+.deck-detail-overlay{position:absolute;inset:0;z-index:55;
+  display:grid;place-items:center;background:rgba(10,8,28,.55)}
+.deck-detail-overlay[hidden]{display:none}
+.deck-detail-overlay .deck53-detail.deck-detail-popup{position:relative;
+  right:auto;top:auto;width:min(64%,1020px);max-height:94%;
+  overflow-y:auto;scrollbar-width:thin;box-sizing:border-box;
+  display:flex;flex-direction:column;align-items:stretch;gap:1.2cqh;
+  padding:1.6cqh 1.6cqw;border-radius:14px;color:#fdf3d8;pointer-events:auto;
+  background:rgba(18,16,42,.98);border:1px solid rgba(216,184,120,.8);
+  box-shadow:0 2cqh 5cqh rgba(0,0,0,.65)}
+.deck-detail-head{display:flex;justify-content:space-between;align-items:center}
+.deck-detail-name{font-family:var(--sb-font-serif,serif);font-weight:700;
+  font-size:max(15px,1.5cqw);color:#ffe9b0}
+.deck-detail-x{background:none;border:none;color:#fdf3d8;cursor:pointer;
+  font-size:max(16px,1.5cqw);line-height:1;padding:.2cqh .5cqw}
+.deck-detail-body{display:flex;gap:1.8cqw;align-items:flex-start}
+.deck-detail-popup .card.sb-card.deck-detail-face{flex:0 0 34%;width:34%}
+.deck-detail-info{flex:1;min-width:0;display:flex;flex-direction:column;
+  gap:.9cqh;text-align:left}
+.deck-detail-info .deck53-detail-meta{text-align:left;
+  font-size:max(11px,1cqw);color:#b9b3d6}
+.deck-detail-lv{font-size:max(16px,1.6cqw);font-weight:800;color:#ffe9b0}
+.deck-detail-stats{font-size:max(12px,1.08cqw);font-weight:700;
+  padding-bottom:.9cqh;border-bottom:1px solid rgba(253,243,216,.22)}
+.deck-detail-effect-label{font-weight:800;font-size:max(13px,1.15cqw)}
+.deck-detail-info .deck53-detail-text{text-align:left;
+  font-size:max(12px,1.05cqw);line-height:1.65;white-space:pre-wrap}
+.deck-detail-info .deck53-detail-tags{text-align:left;
+  font-size:max(11px,.92cqw)}
+.deck-detail-counts{border-top:1px solid rgba(253,243,216,.22);
+  padding-top:.9cqh;display:flex;flex-direction:column;gap:.7cqh}
+.deck-detail-count-row{display:flex;justify-content:space-between;
+  font-size:max(12px,1.08cqw)}
+.deck-detail-upgrade{align-self:flex-start}
+.deck-detail-close-btn{width:100%;padding:1cqh;cursor:pointer;
+  background:linear-gradient(#d9b877,#c3a15e);color:#2a1c08;border:none;
+  border-radius:10px;font-weight:800;font-size:max(13px,1.15cqw);
+  font-family:inherit}
+@media (max-height:480px){
+  .deck-detail-overlay .deck53-detail.deck-detail-popup{width:74%;
+    padding:8px 12px;gap:6px}
+  .deck-detail-popup .card.sb-card.deck-detail-face{flex-basis:29%;width:29%}
+  .deck-detail-info{gap:4px}
+  .deck-detail-close-btn{padding:6px}
+}
 </style></head>
 <body><div id="app">
 <header><div><h1>🚂 境界列車と幻想の絵本</h1>
@@ -19522,40 +19576,401 @@ function createAudioManager(opts = {}) {
 return { AUDIO_SETTINGS_KEY, AUDIO_DEFAULT_SETTINGS, BGM_TRACKS, SE_TRACKS, normalizeAudioSettings, loadAudioSettings, bgmForScene, createAudioManager };
 })());
 
-// ===== src/session/commit.js =====
+// ===== src/session/save-machine.js =====
 Object.assign(__sb_exports, (() => {
 const { PythonRandom, hashSeedString, GAME_ID, GAME_VERSION, RULES_VERSION, SUPPORTED_GAME_VERSIONS, SUPPORTED_RULES_VERSIONS, STATE_SCHEMA, OBS_SCHEMA, ACTION_SCHEMA, SUPPORTED_OBS_SCHEMAS, SUPPORTED_ACTION_SCHEMAS, NEUTRAL_CARDS, TOY_CARDS, TOKEN_CARDS, CARD_TAGS, TAG_LABELS, CARDS, COLLECTIBLE_CARDS, DRAW_POOL_CARDS, CARD_MAP, getCard, PLAYER_DECK, ENEMY_DECK, LEADERS, DOLL_GIRL_LEADER, ENEMY_LEADERS, ALL_LEADERS, LEADER_MAP, getLeader, BLESSINGS, CURSES, LAWS, DECK_SIZE_CONFIG, PLAYER_DECK_SIZE, ENEMY_DECK_SIZE, LIMITS, MATERIAL_NAME, MEMORY_NAME, CARD_MAX_LEVEL, LEADER_MAX_LEVEL, CARD_UPGRADE_COSTS, cardUpgradeCost, cardUpgradeTotalCost, CARD_GROWTH_STEPS, growthStepLabel, nextGrowthLevel, cardTextFor, PERFORMANCE_LEVELS, performanceLevel, nextPerformanceLevel, resolveCard, cardGrowthTable, allCardGrowthTables, LEADER_EXP_TO_NEXT, LEADER_MAX_EXP, LEADER_CUMULATIVE_EXP, leaderLevelFromExp, leaderExpProgress, MEMORY_FRAGMENT_EXP, resolveLeader, leaderGrowthTable, PLAYER_LEADER_IDS, BATTLE_RESOURCE_REWARDS, CHEST_RESOURCE_REWARD, CLEAR_BONUS, FIRST_CLEAR_EXP_BONUS, EVENT_RESOURCE_REWARDS, CONDITION_REWARDS, WORLD_RANKS, COUNTRIES, DIFFICULTIES, ROUTE_GRAPH, isPlayableCountryDifficulty, OUTFITS, outfitDef, SYNERGY_TAGS, SYNERGY_TAG_MAP, SYNERGY_TAG_LABELS, synergyTagsOf, synergyTagsOfCard, synergyRolesOf, DECK_THEMES, DECK_THEME_MAP, CONSTELLATION_WORLD, TOY_CONSTELLATION_POSITIONS, CONSTELLATION_DEFS, constellationDef, MAP_GENERATION_CONFIG, RANDOM_NODE_TYPES, NODE_FACILITY, NODE_STAR_ASSET, CONSTELLATION_REWARDS, ENEMIES, BOSS_PUBLIC_INFO, ENEMY_MAP, getEnemy, NORMAL_ENEMY_IDS, ELITE_ENEMY_IDS, MIDBOSS_ENEMY_ID, FINALBOSS_ENEMY_ID, ENEMY_LEVEL5_PRIORITY, enemyDeckLevels, ENEMY_TACTICS, FUSION_ABILITY_TEXT, CARD_POOL, LIMITED_CARD, LIMITED_CARD_ID, MIDBOSS_REWARD_CARD_ID, TOKEN_IDS, CARD_META, COLLECTIBLE_CARD_IDS, INITIAL_UNLOCKED_CARDS, INITIAL_DECK, BETA02_MIGRATION_GRANT, LEGACY_PLAYER_DECK_SIZE, DUPLICATE_MATERIALS, REWARD_TABLE, CHEST_TABLE, PLAYER_LEADERS, WORLD_LAWS, FINALBOSS_LAW_ID, FINALBOSS_LEADER_ID, TEMP_BUFFS, BLESSING_MAP, CURSE_MAP, TEMP_BUFF_MAP, ALTERNATIVE_COINS, EVENTS, EVENT_MAP, EVENT_IDS, getEvent, ASSET_MANIFEST_VERSION, ASSET_MANIFEST, BATTLE_THEMES, battleTheme, CARD_ART, cardArt, CARD_UI_ASSETS, cardFrameFile, cardUiFile, cardUiArt, VFX_ASSETS, vfxFile, STATION_FX_ASSETS, stationFxFile, WORLD_SELECT_ASSETS, worldSelectFile, CONSTELLATION_ASSETS, constellationFile, WORKSHOP_ASSETS, workshopFile, LIBRARY_ASSETS, libraryFile, DECK_ROOM_ASSETS, deckRoomFile, REST_ROOM_ASSETS, restRoomFile, TICKET_OFFICE_ASSETS, ticketOfficeFile, STORY_ASSETS, storyAssetFile, OUTFIT_ASSET_IDS, outfitAssetFile, CHARACTER_ASSET_IDS, assetFile, characterAssetFile, assetInventory, LIBRARY_BOOKS, libraryBook, LIBRARY_CHAPTERS, LIBRARY_PEOPLE, LIBRARY_STORIES, collectionTargetCards, ALL_COLLECTION_TARGETS, COUNTRY_COLLECTION_REWARDS, TOTAL_COLLECTION_REWARDS, cardObtainMethod, collectionStatusFor, totalCollectionStatus, REST_ROOM_DEFS, REST_ROOM_FURNITURE, REST_ROOM_PROPS, REST_ROOM_ROOMS, CONVERSATION_TRIGGERS, LEVEL_MILESTONES, CONVERSATIONS, CONVERSATION_MAP, conversationsFor, TICKET_OFFICE_CONFIG, ROUTES, SPECIAL_TICKETS, SPECIAL_TICKET_IDS, specialTicketDef, SUMMON_RARITY_RATES, SUMMON_BANNERS, SUMMON_BANNER_IDS, summonBannerDef, CARD_OBTAIN_ROUTES, cardObtainRouteKind, SHOP_PERMANENT_PRODUCTS, SHOP_ROTATING_TEMPLATES, SHOP_ROTATING_SLOTS, SHOP_LIMITED_PRODUCTS, MEMORIAL_TICKETS, MEMORIAL_TICKET_IDS, TICKET_OFFICE_AREAS, SKIP_CONFIG, skipDifficultyConfig, skipBaseReward, AUTO_POLICIES, AUTO_POLICY_LABELS, AUTO_SPEEDS, AUTO_SPEED_LABELS, AUTO_RUN_COUNT_OPTIONS, AUTO_STOP_KEYS, AUTO_STOP_LABELS, AUTO_CONFIG, normalizeAutoSettings, RARITY_ANIMATION, COMMON_ANIMATIONS, CARD_ANIMATION_DEFS, SPELL_VFX_DEFS, spellVfxDefFor, VFX_RECIPES, vfxRecipeFor, ANIMATION_MODES, animationDefFor, rarityAnimation, animationDuration, AFFECTION_CONFIG, AFFECTION_CHARACTERS, GIFTS, GIFT_MAP, GIFT_PREFERENCES, GIFT_DROP_TABLE, FIRST_CLEAR_GIFT, BOND_REWARD_SLOTS, BOND_REWARD_TYPES, SPECIAL_CONVERSATIONS, OUTINGS, CHARACTER_STORIES, STORY_BACKGROUNDS, STORY_CGS, STORY_CG_MAP, STORY_EPISODES, STORY_EPISODE_MAP, DEFAULT_EFFECT_CHAIN_LIMIT, battleTelemetryDetails, Battle, createBattle, nextBattleConfig, emptyAffectionProgress, ensureAffection, isAffectionTarget, affectionUnlocked, pointsForRank, cumulativePointsForRank, affectionRank, syncBondRewardOutfits, characterDisplayName, affectionStatus, addAffection, bondRewardStatus, claimBondReward, giftPointsFor, grantGift, sendGift, grantGiftCommon, rollGiftDrops, rollGiftDrop, completeAffectionEvent, validateAffectionData, validateStoryProgress, buyGift, storyRead, storyEpisodeStatus, canReadStory, markStoryCgSeen, storyCgUnlocked, storyGalleryStatus, saveStoryResume, storyResumeOf, clearStoryResume, completeStory, PROFILE_VERSION, PHASE06_PROFILE_VERSION, BETA02_PROFILE_VERSION, BETA01_PROFILE_VERSION, PHASE033E_PROFILE_VERSION, RUN_VERSION, PHASE06_RUN_VERSION, PREV_PROFILE_VERSION, PHASE033C_PROFILE_VERSION, PHASE033B_PROFILE_VERSION, PHASE032_PROFILE_VERSION, PHASE03_PROFILE_VERSION, PREV_RUN_VERSION, LEGACY_PROFILE_VERSION, LEGACY_RUN_VERSION, CARD_OWNED_MAX, ownedCountOf, ensureOwnedCardCounts, emptyConstellationProgress, emptyLibraryProgress, emptyRestRoomProgress, ensureRestRoom, queueConversation, recordConversationSeen, emptyTicketOfficeProgress, generateRotatingProducts, ensureTicketOffice, ticketConditionSatisfied, syncMemorialTickets, memorialTicketStatus, routeStatus, isRouteUnlocked, purchaseRoute, purchaseSpecialTicket, consumeSpecialTicketForDeparture, shopStatus, refreshShopOnReturn, purchaseShopProduct, buySummonTickets, summonPoolCards, rollSummonRarity, drawSummonCard, summonStatus, performSummon, acknowledgeSummonResult, exchangeSummonPoints, cardObtainRoutes, ticketOfficeStatus, DECK_SLOTS_PER_LEADER, DECK_DISPLAY_MODES, DECK_NAME_MAX_LENGTH, deckCardCounts, expandDeckCards, sameDeckCounts, normalizeDeckName, validateSavedDeckCards, listSavedDecks, getSavedDeck, getSelectedSavedDeck, syncProfileDeckMirror, validateDeckLawId, setSavedDeckLaw, selectedDeckLawId, ensureDeckRoom, validateCoverCardId, setSavedDeckCover, createSavedDeck, duplicateSavedDeck, renameSavedDeck, saveSavedDeck, selectSavedDeck, deleteSavedDeck, selectProfileLeader, setDeckDisplayMode, deckRoomStatus, emptySkipProgress, ensureSkipProgress, applySkipLegacyCompensation, autoUnlockStatus, emptyAutoProgress, normalizeLastDeparture, recordLastDeparture, lastDepartureOf, ensureAutoProgress, emptyRunControl, ensureRunControl, runControlClass, markRunManual, markRunAutoUsed, beginRunBattleControl, battleControlClass, nodeResolvedManually, recordRunControlStats, createProfile, ensureProfileFields, countryStats, cardLevelOf, leaderExpOf, leaderLevelOf, constellationProgress, constellationStatus, recordConstellationStar, syncLibraryCollection, libraryStatus, claimLibraryReward, recordLibraryEncounter, recordLibraryEvent, generateLegacyMap, validateLegacyMap, enumerateRoutes, generateMap, validateConstellationMap, validateMap, planRoute, simulateRunPolicy, createRun, getNode, availableNodes, nodePublicInfo, drawRewards, grantCards, grantLeaderExp, conditionRewardStatus, pendingExchangeOffers, syncRunDeckToSavedDeck, applyExchange, applyExchangeDeckEdit, openBossPrep, closeBossPrep, bossPrepDeckEdit, upgradeCard, upgradeCardTo, useMemoryFragments, selectOutfit, completeBattle, openChest, getEventState, applyEventChoice, validateDeckEdit, restChoice, retreat, finishReturn, buildBattleConfig, applyBeta02Migration, migrateProfileData, migrateRunData, validateProfileRun, serializeProfile, deserializeProfile, serializeRun, deserializeRun, CHECKPOINT_KEY, OLD_PROFILE_KEY, OLD_RUN_KEY, SAVE_SCHEMA_VERSION, GAME_VERSION_LABEL, SAVE_BACKUP_KEY, serializeCheckpoint, deserializeCheckpoint, writeCheckpoint, readCheckpoint, prepareResume, AUTO_DECK_WEIGHTS, AUTO_DECK_CURVE, AUTO_DECK_CONFIG, autoDeckCandidates, buildAutoDeck, buildDeckDraft, DECK_CODE_PREFIX, encodeDeckCode, decodeDeckCode, validateDeckCodeImport, importDeckCode, skipStatus, executeSkip, AI_STYLES, scoreAction, chooseActionLegacy, RuleAgent, buildSimState, simLegalActions, simApply, evaluateSim, searchBestAction, getLastSearchStats, chooseAction, chooseActionWithStats, createAutoBattleAgent, autoBattleAgent, chooseMulligan, chooseRouteNode, chooseEventChoice, autoSpeedTiming, planAnimationSteps, AnimationManager, createDisabledAnimationManager, STATION_FX_DEFS, createStationFx, WORLD_SELECT_DEFS, worldSlotsForRank, clampWorldRank, dialAngleForRank, slotLayoutOverlaps, CONSTELLATION_MAP_DEFS, fitCamera, focusCamera, clampCamera, starAssetForNode, facilityOverlaps, ensureVisibleCamera, frameCamera, overviewCamera, WORKSHOP_DEFS, rarityFx, maxAffordableLevel, planUpgrade, filterWorkshopCards, workshopTargets, upgradeFxTier, upgradeDiff, LIBRARY_DEFS, visibleBooks, spreadPage, personRevealed, DECK_ROOM_DEFS, FACTION_LABELS, KIND_LABELS, RARITY_ORDER, DECK_SORTS, deckTotalCount, ownedCardEntries, filterOwnedCards, sortOwnedCards, deckEntries, canAddToDeck, addToDeckCounts, removeFromDeckCounts, deckWarnings, analyzeDeck, cardRelationTags, LEADER_RELATIONS, leaderRelatedCards, autoCoverCardId, deckCoverCardId, deckAverageLevel, createDeckHistory, pushDeckHistory, undoDeckHistory, redoDeckHistory, KEYWORD_DEFS, KEYWORD_ORDER, cardKeywords, keywordIconSvg, cardShortText, cardFullText, MEMORY_MODES, nextLeaderGrowthLevel, leaderGrowthDiff, planMemoryUse, eligibleTriggers, pickConversation, KB_DIRECTIONS, spatialMove, nextInGroup, isTypingTarget, shouldActivate, kbKeyOf, createKeyboardNav, SAVE_STORE_KEYS, createSaveStore, buildTestReport, ANALYTICS_CONFIG, ANALYTICS_EVENTS, sanitizeParams, createAnalytics, AUDIO_SETTINGS_KEY, AUDIO_DEFAULT_SETTINGS, BGM_TRACKS, SE_TRACKS, normalizeAudioSettings, loadAudioSettings, bgmForScene, createAudioManager } = __sb_exports;
-// Phase 06.7 保存確定処理の共通化。
-// 手順: 変更前退避 → 変更候補作成(apply) → 整合性検証＋セーブ(save)
-//       → 成功時のみ確定(onCommit) → 失敗時は変更前へ復元(restore)。
-// save は検証込みで例外を投げるか false を返すこと。成功演出・通知は
-// onCommit 側で行い、保存失敗時に成功表示を出さない。
-// 同一キーへの再入（二重クリック）は実行中として拒否する。
-const inFlight = new Set();
+// Phase 06.7.1 共通保存ステートマシン基盤。
+// 保存確定処理（commit.js）の状態遷移を一元管理する。状態・許可遷移・
+// 禁止遷移の定義はここが正本で、仕様書 docs/SAVE_STATE_MACHINE.md と一致させる。
+// このモジュール自体は保存・復元などの副作用を持たない（遷移の検証と記録のみ）。
 
-function commitTransaction(key, { snapshot, apply, save, restore, onCommit } = {}) {
-  if (inFlight.has(key)) return { ok: false, busy: true, error: new Error('commit in progress') };
-  inFlight.add(key);
-  let before;
+const SAVE_STATES = Object.freeze([
+  'IDLE',       // 待機（未確定の保存なし）
+  'PREPARING',  // 条件検証 → 退避 → 候補作成
+  'VALIDATING', // 候補の整合性検証
+  'SAVING',     // 保存書込み中
+  'COMMITTED',  // 保存成功が確定（確定後処理の実行前/実行中）
+  'COMPLETED',  // 確定後処理まで完了
+  'FAILED',     // 保存失敗・候補保持中（hold/stop型）
+  'RECOVERY',   // 書込み結果不明・復旧待ち（再確認または再試行）
+  'CONFLICT',   // 他所（別タブ等）の更新と競合・上書き禁止
+]);
+
+// 許可遷移表。ここに無い遷移は SaveTransitionError で例外とする。
+const SAVE_TRANSITIONS = Object.freeze({
+  IDLE: Object.freeze(['PREPARING']),
+  PREPARING: Object.freeze(['VALIDATING', 'FAILED']),
+  VALIDATING: Object.freeze(['SAVING', 'FAILED']),
+  SAVING: Object.freeze(['COMMITTED', 'FAILED', 'RECOVERY', 'CONFLICT']),
+  COMMITTED: Object.freeze(['COMPLETED']),
+  // 次の保存処理は COMPLETED から直接開始できる（IDLE への明示リセットも可）。
+  COMPLETED: Object.freeze(['IDLE', 'PREPARING']),
+  // FAILED/RECOVERY/CONFLICT は未確定状態。保持候補の再試行（SAVING）、
+  // 候補破棄（IDLE）、RECOVERY の再確認で確定済みと判明した場合（COMMITTED）
+  // のみ許可する。新規候補の作成（PREPARING）へは直接進めない
+  // （保持候補を黙って捨てて再抽選・二重取得しないため）。
+  // FAILED -> RECOVERY は復元（restore）自体が失敗し手作業の復旧が要る場合。
+  FAILED: Object.freeze(['SAVING', 'RECOVERY', 'IDLE']),
+  RECOVERY: Object.freeze(['SAVING', 'COMMITTED', 'IDLE']),
+  CONFLICT: Object.freeze(['SAVING', 'IDLE']),
+});
+
+// 未確定（要対応）状態。hasUnresolvedSave() の判定対象。
+const UNRESOLVED_STATES = Object.freeze(['FAILED', 'RECOVERY', 'CONFLICT']);
+
+// 保存処理種別。
+//  restore: 変更復元型。失敗時は変更前へ復元し、再操作でやり直せる。
+//  hold:    結果保持型。失敗時は候補（抽選結果等）を保持し、同一候補のまま再試行する。
+//  stop:    進行停止型。hold に加え進行停止フラグを立て、復旧まで先へ進ませない。
+const SAVE_KINDS = Object.freeze(['restore', 'hold', 'stop']);
+
+class SaveTransitionError extends Error {
+  constructor(from, to, key) {
+    super(`invalid save state transition: ${from} -> ${to}` +
+      (key !== undefined ? ` (key: ${String(key)})` : ''));
+    this.name = 'SaveTransitionError';
+    this.code = 'SAVE_TRANSITION';
+    this.from = from;
+    this.to = to;
+    this.key = key;
+  }
+}
+
+const HISTORY_LIMIT = 64;
+
+class SaveMachine {
+  constructor(key = undefined) {
+    this.key = key;
+    this.state = 'IDLE';
+    this.history = []; // { from, to, at, meta } 直近 HISTORY_LIMIT 件
+  }
+  canTransition(to) {
+    return (SAVE_TRANSITIONS[this.state] ?? []).includes(to);
+  }
+  // 許可遷移のみ実行する。禁止遷移は例外とし、状態は変更しない。
+  transition(to, meta = undefined) {
+    if (!SAVE_STATES.includes(to) || !this.canTransition(to))
+      throw new SaveTransitionError(this.state, to, this.key);
+    const from = this.state;
+    this.state = to;
+    this.history.push({ from, to, at: Date.now(), meta });
+    if (this.history.length > HISTORY_LIMIT)
+      this.history.splice(0, this.history.length - HISTORY_LIMIT);
+    return to;
+  }
+  get unresolved() { return UNRESOLVED_STATES.includes(this.state); }
+  get busy() {
+    return ['PREPARING', 'VALIDATING', 'SAVING', 'COMMITTED'].includes(this.state);
+  }
+}
+
+// キーごとのマシン登録簿。commit.js がキー単位の直列化に使う。
+const machines = new Map();
+
+function saveMachineFor(key) {
+  let machine = machines.get(key);
+  if (!machine) {
+    machine = new SaveMachine(key);
+    machines.set(key, machine);
+  }
+  return machine;
+}
+function peekSaveMachine(key) { return machines.get(key) ?? null; }
+function allSaveMachines() { return [...machines.values()]; }
+
+return { SAVE_STATES, SAVE_TRANSITIONS, UNRESOLVED_STATES, SAVE_KINDS, SaveTransitionError, SaveMachine, saveMachineFor, peekSaveMachine, allSaveMachines };
+})());
+
+// ===== src/session/commit.js =====
+Object.assign(__sb_exports, (() => {
+const SAVE_STATES = __sb_exports["SAVE_STATES"];
+const SAVE_TRANSITIONS = __sb_exports["SAVE_TRANSITIONS"];
+const SAVE_KINDS = __sb_exports["SAVE_KINDS"];
+const UNRESOLVED_STATES = __sb_exports["UNRESOLVED_STATES"];
+const SaveTransitionError = __sb_exports["SaveTransitionError"];
+const SaveMachine = __sb_exports["SaveMachine"];
+const saveMachineFor = __sb_exports["saveMachineFor"];
+const peekSaveMachine = __sb_exports["peekSaveMachine"];
+const allSaveMachines = __sb_exports["allSaveMachines"];
+const { PythonRandom, hashSeedString, GAME_ID, GAME_VERSION, RULES_VERSION, SUPPORTED_GAME_VERSIONS, SUPPORTED_RULES_VERSIONS, STATE_SCHEMA, OBS_SCHEMA, ACTION_SCHEMA, SUPPORTED_OBS_SCHEMAS, SUPPORTED_ACTION_SCHEMAS, NEUTRAL_CARDS, TOY_CARDS, TOKEN_CARDS, CARD_TAGS, TAG_LABELS, CARDS, COLLECTIBLE_CARDS, DRAW_POOL_CARDS, CARD_MAP, getCard, PLAYER_DECK, ENEMY_DECK, LEADERS, DOLL_GIRL_LEADER, ENEMY_LEADERS, ALL_LEADERS, LEADER_MAP, getLeader, BLESSINGS, CURSES, LAWS, DECK_SIZE_CONFIG, PLAYER_DECK_SIZE, ENEMY_DECK_SIZE, LIMITS, MATERIAL_NAME, MEMORY_NAME, CARD_MAX_LEVEL, LEADER_MAX_LEVEL, CARD_UPGRADE_COSTS, cardUpgradeCost, cardUpgradeTotalCost, CARD_GROWTH_STEPS, growthStepLabel, nextGrowthLevel, cardTextFor, PERFORMANCE_LEVELS, performanceLevel, nextPerformanceLevel, resolveCard, cardGrowthTable, allCardGrowthTables, LEADER_EXP_TO_NEXT, LEADER_MAX_EXP, LEADER_CUMULATIVE_EXP, leaderLevelFromExp, leaderExpProgress, MEMORY_FRAGMENT_EXP, resolveLeader, leaderGrowthTable, PLAYER_LEADER_IDS, BATTLE_RESOURCE_REWARDS, CHEST_RESOURCE_REWARD, CLEAR_BONUS, FIRST_CLEAR_EXP_BONUS, EVENT_RESOURCE_REWARDS, CONDITION_REWARDS, WORLD_RANKS, COUNTRIES, DIFFICULTIES, ROUTE_GRAPH, isPlayableCountryDifficulty, OUTFITS, outfitDef, SYNERGY_TAGS, SYNERGY_TAG_MAP, SYNERGY_TAG_LABELS, synergyTagsOf, synergyTagsOfCard, synergyRolesOf, DECK_THEMES, DECK_THEME_MAP, CONSTELLATION_WORLD, TOY_CONSTELLATION_POSITIONS, CONSTELLATION_DEFS, constellationDef, MAP_GENERATION_CONFIG, RANDOM_NODE_TYPES, NODE_FACILITY, NODE_STAR_ASSET, CONSTELLATION_REWARDS, ENEMIES, BOSS_PUBLIC_INFO, ENEMY_MAP, getEnemy, NORMAL_ENEMY_IDS, ELITE_ENEMY_IDS, MIDBOSS_ENEMY_ID, FINALBOSS_ENEMY_ID, ENEMY_LEVEL5_PRIORITY, enemyDeckLevels, ENEMY_TACTICS, FUSION_ABILITY_TEXT, CARD_POOL, LIMITED_CARD, LIMITED_CARD_ID, MIDBOSS_REWARD_CARD_ID, TOKEN_IDS, CARD_META, COLLECTIBLE_CARD_IDS, INITIAL_UNLOCKED_CARDS, INITIAL_DECK, BETA02_MIGRATION_GRANT, LEGACY_PLAYER_DECK_SIZE, DUPLICATE_MATERIALS, REWARD_TABLE, CHEST_TABLE, PLAYER_LEADERS, WORLD_LAWS, FINALBOSS_LAW_ID, FINALBOSS_LEADER_ID, TEMP_BUFFS, BLESSING_MAP, CURSE_MAP, TEMP_BUFF_MAP, ALTERNATIVE_COINS, EVENTS, EVENT_MAP, EVENT_IDS, getEvent, ASSET_MANIFEST_VERSION, ASSET_MANIFEST, BATTLE_THEMES, battleTheme, CARD_ART, cardArt, CARD_UI_ASSETS, cardFrameFile, cardUiFile, cardUiArt, VFX_ASSETS, vfxFile, STATION_FX_ASSETS, stationFxFile, WORLD_SELECT_ASSETS, worldSelectFile, CONSTELLATION_ASSETS, constellationFile, WORKSHOP_ASSETS, workshopFile, LIBRARY_ASSETS, libraryFile, DECK_ROOM_ASSETS, deckRoomFile, REST_ROOM_ASSETS, restRoomFile, TICKET_OFFICE_ASSETS, ticketOfficeFile, STORY_ASSETS, storyAssetFile, OUTFIT_ASSET_IDS, outfitAssetFile, CHARACTER_ASSET_IDS, assetFile, characterAssetFile, assetInventory, LIBRARY_BOOKS, libraryBook, LIBRARY_CHAPTERS, LIBRARY_PEOPLE, LIBRARY_STORIES, collectionTargetCards, ALL_COLLECTION_TARGETS, COUNTRY_COLLECTION_REWARDS, TOTAL_COLLECTION_REWARDS, cardObtainMethod, collectionStatusFor, totalCollectionStatus, REST_ROOM_DEFS, REST_ROOM_FURNITURE, REST_ROOM_PROPS, REST_ROOM_ROOMS, CONVERSATION_TRIGGERS, LEVEL_MILESTONES, CONVERSATIONS, CONVERSATION_MAP, conversationsFor, TICKET_OFFICE_CONFIG, ROUTES, SPECIAL_TICKETS, SPECIAL_TICKET_IDS, specialTicketDef, SUMMON_RARITY_RATES, SUMMON_BANNERS, SUMMON_BANNER_IDS, summonBannerDef, CARD_OBTAIN_ROUTES, cardObtainRouteKind, SHOP_PERMANENT_PRODUCTS, SHOP_ROTATING_TEMPLATES, SHOP_ROTATING_SLOTS, SHOP_LIMITED_PRODUCTS, MEMORIAL_TICKETS, MEMORIAL_TICKET_IDS, TICKET_OFFICE_AREAS, SKIP_CONFIG, skipDifficultyConfig, skipBaseReward, AUTO_POLICIES, AUTO_POLICY_LABELS, AUTO_SPEEDS, AUTO_SPEED_LABELS, AUTO_RUN_COUNT_OPTIONS, AUTO_STOP_KEYS, AUTO_STOP_LABELS, AUTO_CONFIG, normalizeAutoSettings, RARITY_ANIMATION, COMMON_ANIMATIONS, CARD_ANIMATION_DEFS, SPELL_VFX_DEFS, spellVfxDefFor, VFX_RECIPES, vfxRecipeFor, ANIMATION_MODES, animationDefFor, rarityAnimation, animationDuration, AFFECTION_CONFIG, AFFECTION_CHARACTERS, GIFTS, GIFT_MAP, GIFT_PREFERENCES, GIFT_DROP_TABLE, FIRST_CLEAR_GIFT, BOND_REWARD_SLOTS, BOND_REWARD_TYPES, SPECIAL_CONVERSATIONS, OUTINGS, CHARACTER_STORIES, STORY_BACKGROUNDS, STORY_CGS, STORY_CG_MAP, STORY_EPISODES, STORY_EPISODE_MAP, DEFAULT_EFFECT_CHAIN_LIMIT, battleTelemetryDetails, Battle, createBattle, nextBattleConfig, emptyAffectionProgress, ensureAffection, isAffectionTarget, affectionUnlocked, pointsForRank, cumulativePointsForRank, affectionRank, syncBondRewardOutfits, characterDisplayName, affectionStatus, addAffection, bondRewardStatus, claimBondReward, giftPointsFor, grantGift, sendGift, grantGiftCommon, rollGiftDrops, rollGiftDrop, completeAffectionEvent, validateAffectionData, validateStoryProgress, buyGift, storyRead, storyEpisodeStatus, canReadStory, markStoryCgSeen, storyCgUnlocked, storyGalleryStatus, saveStoryResume, storyResumeOf, clearStoryResume, completeStory, PROFILE_VERSION, PHASE06_PROFILE_VERSION, BETA02_PROFILE_VERSION, BETA01_PROFILE_VERSION, PHASE033E_PROFILE_VERSION, RUN_VERSION, PHASE06_RUN_VERSION, PREV_PROFILE_VERSION, PHASE033C_PROFILE_VERSION, PHASE033B_PROFILE_VERSION, PHASE032_PROFILE_VERSION, PHASE03_PROFILE_VERSION, PREV_RUN_VERSION, LEGACY_PROFILE_VERSION, LEGACY_RUN_VERSION, CARD_OWNED_MAX, ownedCountOf, ensureOwnedCardCounts, emptyConstellationProgress, emptyLibraryProgress, emptyRestRoomProgress, ensureRestRoom, queueConversation, recordConversationSeen, emptyTicketOfficeProgress, generateRotatingProducts, ensureTicketOffice, ticketConditionSatisfied, syncMemorialTickets, memorialTicketStatus, routeStatus, isRouteUnlocked, purchaseRoute, purchaseSpecialTicket, consumeSpecialTicketForDeparture, shopStatus, refreshShopOnReturn, purchaseShopProduct, buySummonTickets, summonPoolCards, rollSummonRarity, drawSummonCard, summonStatus, performSummon, acknowledgeSummonResult, exchangeSummonPoints, cardObtainRoutes, ticketOfficeStatus, DECK_SLOTS_PER_LEADER, DECK_DISPLAY_MODES, DECK_NAME_MAX_LENGTH, deckCardCounts, expandDeckCards, sameDeckCounts, normalizeDeckName, validateSavedDeckCards, listSavedDecks, getSavedDeck, getSelectedSavedDeck, syncProfileDeckMirror, validateDeckLawId, setSavedDeckLaw, selectedDeckLawId, ensureDeckRoom, validateCoverCardId, setSavedDeckCover, createSavedDeck, duplicateSavedDeck, renameSavedDeck, saveSavedDeck, selectSavedDeck, deleteSavedDeck, selectProfileLeader, setDeckDisplayMode, deckRoomStatus, emptySkipProgress, ensureSkipProgress, applySkipLegacyCompensation, autoUnlockStatus, emptyAutoProgress, normalizeLastDeparture, recordLastDeparture, lastDepartureOf, ensureAutoProgress, emptyRunControl, ensureRunControl, runControlClass, markRunManual, markRunAutoUsed, beginRunBattleControl, battleControlClass, nodeResolvedManually, recordRunControlStats, createProfile, ensureProfileFields, countryStats, cardLevelOf, leaderExpOf, leaderLevelOf, constellationProgress, constellationStatus, recordConstellationStar, syncLibraryCollection, libraryStatus, claimLibraryReward, recordLibraryEncounter, recordLibraryEvent, generateLegacyMap, validateLegacyMap, enumerateRoutes, generateMap, validateConstellationMap, validateMap, planRoute, simulateRunPolicy, createRun, getNode, availableNodes, nodePublicInfo, drawRewards, grantCards, grantLeaderExp, conditionRewardStatus, pendingExchangeOffers, syncRunDeckToSavedDeck, applyExchange, applyExchangeDeckEdit, openBossPrep, closeBossPrep, bossPrepDeckEdit, upgradeCard, upgradeCardTo, useMemoryFragments, selectOutfit, completeBattle, openChest, getEventState, applyEventChoice, validateDeckEdit, restChoice, retreat, finishReturn, buildBattleConfig, applyBeta02Migration, migrateProfileData, migrateRunData, validateProfileRun, serializeProfile, deserializeProfile, serializeRun, deserializeRun, CHECKPOINT_KEY, OLD_PROFILE_KEY, OLD_RUN_KEY, SAVE_SCHEMA_VERSION, GAME_VERSION_LABEL, SAVE_BACKUP_KEY, serializeCheckpoint, deserializeCheckpoint, writeCheckpoint, readCheckpoint, prepareResume, AUTO_DECK_WEIGHTS, AUTO_DECK_CURVE, AUTO_DECK_CONFIG, autoDeckCandidates, buildAutoDeck, buildDeckDraft, DECK_CODE_PREFIX, encodeDeckCode, decodeDeckCode, validateDeckCodeImport, importDeckCode, skipStatus, executeSkip, AI_STYLES, scoreAction, chooseActionLegacy, RuleAgent, buildSimState, simLegalActions, simApply, evaluateSim, searchBestAction, getLastSearchStats, chooseAction, chooseActionWithStats, createAutoBattleAgent, autoBattleAgent, chooseMulligan, chooseRouteNode, chooseEventChoice, autoSpeedTiming, planAnimationSteps, AnimationManager, createDisabledAnimationManager, STATION_FX_DEFS, createStationFx, WORLD_SELECT_DEFS, worldSlotsForRank, clampWorldRank, dialAngleForRank, slotLayoutOverlaps, CONSTELLATION_MAP_DEFS, fitCamera, focusCamera, clampCamera, starAssetForNode, facilityOverlaps, ensureVisibleCamera, frameCamera, overviewCamera, WORKSHOP_DEFS, rarityFx, maxAffordableLevel, planUpgrade, filterWorkshopCards, workshopTargets, upgradeFxTier, upgradeDiff, LIBRARY_DEFS, visibleBooks, spreadPage, personRevealed, DECK_ROOM_DEFS, FACTION_LABELS, KIND_LABELS, RARITY_ORDER, DECK_SORTS, deckTotalCount, ownedCardEntries, filterOwnedCards, sortOwnedCards, deckEntries, canAddToDeck, addToDeckCounts, removeFromDeckCounts, deckWarnings, analyzeDeck, cardRelationTags, LEADER_RELATIONS, leaderRelatedCards, autoCoverCardId, deckCoverCardId, deckAverageLevel, createDeckHistory, pushDeckHistory, undoDeckHistory, redoDeckHistory, KEYWORD_DEFS, KEYWORD_ORDER, cardKeywords, keywordIconSvg, cardShortText, cardFullText, MEMORY_MODES, nextLeaderGrowthLevel, leaderGrowthDiff, planMemoryUse, eligibleTriggers, pickConversation, KB_DIRECTIONS, spatialMove, nextInGroup, isTypingTarget, shouldActivate, kbKeyOf, createKeyboardNav, SAVE_STORE_KEYS, createSaveStore, buildTestReport, ANALYTICS_CONFIG, ANALYTICS_EVENTS, sanitizeParams, createAnalytics, AUDIO_SETTINGS_KEY, AUDIO_DEFAULT_SETTINGS, BGM_TRACKS, SE_TRACKS, normalizeAudioSettings, loadAudioSettings, bgmForScene, createAudioManager } = __sb_exports;
+// Phase 06.7 保存確定処理の共通化 / Phase 06.7.1 共通保存ステートマシン基盤。
+// 手順: 条件検証(validate) → 退避(snapshot) → 候補作成(apply)
+//       → 整合性検証(validateResult) → 保存(save) → 成功時のみ確定(onCommit)。
+// 状態遷移は save-machine.js の許可遷移表で管理し、禁止遷移は例外とする。
+// 仕様の正本は docs/SAVE_STATE_MACHINE.md。
+//
+// 保存処理種別 opts.kind:
+//  'restore'（変更復元型・既定）: 失敗時は restore(before, error) で変更前へ復元。
+//  'hold'（結果保持型）: 失敗時は候補(result)を保持し、retrySave(key) / 戻り値の
+//        retry() で同一候補のまま再試行する（apply を再実行しない＝再抽選防止）。
+//  'stop'（進行停止型）: hold に加え stopped フラグを立て、復旧まで進行を止める。
+//
+// 既存API互換: commitTransaction(key, {snapshot, apply, save, restore, onCommit})
+// と commitInFlight(key) は従来どおり（kind 省略時は restore 型）。
+
+
+const inFlight = new Set();          // 実行中キー（直列化・二重実行防止）
+const pending = new Map();           // key -> 保持中候補レコード（未確定）
+const committedProcesses = new Map(); // processId -> { key, result }（冪等）
+const COMMITTED_PROCESS_LIMIT = 256;
+
+function notifyFail(record, info) {
+  if (!record.onFail) return;
+  try { record.onFail(info); } catch { /* 通知失敗は元の結果を変えない */ }
+}
+function verifyCommitted(record) {
+  if (!record.verify) return false;
   try {
-    before = snapshot ? snapshot() : undefined;
-    const result = apply ? apply() : undefined;
-    const saved = save ? save(result) : true;
-    if (saved === false) throw new Error('save failed');
-    if (onCommit) onCommit(result);
-    return { ok: true, result };
-  } catch (error) {
-    if (restore) {
-      try { restore(before, error); } catch { /* 復元失敗は元のエラーを優先 */ }
+    const v = record.verify(record.result);
+    return v === true || v?.committed === true || v?.ok === true;
+  } catch { return false; }
+}
+function registerProcess(record) {
+  if (record.processId == null) return;
+  committedProcesses.set(record.processId,
+    { key: record.key, result: record.result });
+  while (committedProcesses.size > COMMITTED_PROCESS_LIMIT)
+    committedProcesses.delete(committedProcesses.keys().next().value);
+}
+// 保存確定後の処理。onCommit が失敗しても保存済みのためロールバックしない。
+function finalizeCommit(record, extra = {}) {
+  const machine = saveMachineFor(record.key);
+  registerProcess(record);
+  pending.delete(record.key);
+  let commitError;
+  if (record.onCommit) {
+    try { record.onCommit(record.result); } catch (e) { commitError = e; }
+  }
+  machine.transition('COMPLETED');
+  return { ok: true, result: record.result, state: 'COMPLETED',
+    ...(commitError ? { commitError } : {}), ...extra };
+}
+function holdPending(record, state, error, extra = {}) {
+  record.error = error;
+  pending.set(record.key, record);
+  const out = { ok: false, error, state, pending: true,
+    kind: record.kind, stopped: record.kind === 'stop',
+    result: record.result, retry: () => retrySave(record.key), ...extra };
+  notifyFail(record, { key: record.key, kind: record.kind, state, error,
+    result: record.result, stopped: out.stopped });
+  return out;
+}
+
+// SAVING 状態から保存を試みる。初回・再試行で共通。
+// holdOnFailure: 失敗時に候補を保持するか（再試行では常に保持を続ける）。
+function attemptSave(record, { holdOnFailure }) {
+  const machine = saveMachineFor(record.key);
+  record.attempts++;
+  let saved;
+  try {
+    saved = record.save ? record.save(record.result) : true;
+    if (saved === false) {
+      const e = new Error('save failed'); e.code = 'SAVE_FAILED'; throw e;
     }
-    return { ok: false, error };
+    if (saved && typeof saved === 'object' && saved.ok === false)
+      throw saved.error ?? new Error('save failed');
+  } catch (error) {
+    if (error?.code === 'SAVE_CONFLICT') saved = { conflict: true, error };
+    else if (error?.code === 'SAVE_UNKNOWN') {
+      // 書込み結果不明: 保存内容を再確認できれば確定扱い（重複実行しない）。
+      // 確認できない場合は復元も再抽選もせず RECOVERY で候補を保持する。
+      if (verifyCommitted(record)) {
+        machine.transition('COMMITTED');
+        return finalizeCommit(record, { verified: true });
+      }
+      machine.transition('RECOVERY');
+      return holdPending(record, 'RECOVERY', error, { unknown: true });
+    } else if (!holdOnFailure) {
+      // restore型: 変更前へ復元して解決済み（IDLE）に戻す。
+      machine.transition('FAILED');
+      let restoreError;
+      if (record.restore) {
+        try { record.restore(record.before, error); }
+        catch (e) { restoreError = e; }
+      }
+      if (restoreError) {
+        machine.transition('RECOVERY');
+        return holdPending(record, 'RECOVERY', error, { restoreError });
+      }
+      machine.transition('IDLE');
+      notifyFail(record, { key: record.key, kind: record.kind,
+        state: 'IDLE', error, restored: true });
+      return { ok: false, error, state: 'IDLE', restored: true };
+    } else {
+      machine.transition('FAILED');
+      return holdPending(record, 'FAILED', error);
+    }
+  }
+  if (saved && typeof saved === 'object' && saved.conflict === true) {
+    // 競合: 相手の更新を上書きしない。候補は保持し、再試行時も save 側が
+    // 競合を再判定する（基盤は強制上書きの手段を提供しない）。
+    machine.transition('CONFLICT');
+    const error = saved.error ?? new Error('save conflict');
+    if (!error.code) error.code = 'SAVE_CONFLICT';
+    return holdPending(record, 'CONFLICT', error, { conflict: true,
+      overwrite: false,
+      message: '別の更新と競合したため上書きしていません。' +
+        '最新の状態を確認してから再試行してください。' });
+  }
+  machine.transition('COMMITTED');
+  return finalizeCommit(record);
+}
+
+// PREPARING/VALIDATING での失敗。候補が未完成・不正なため保持せず、
+// restore があれば変更前へ復元して IDLE へ戻す（種別によらない）。
+function failPreparation(record, phase, error, { restore }) {
+  const machine = saveMachineFor(record.key);
+  machine.transition('FAILED');
+  let restoreError;
+  if (restore && record.restore) {
+    try { record.restore(record.before, error); }
+    catch (e) { restoreError = e; }
+  }
+  if (restoreError) {
+    machine.transition('RECOVERY');
+    return holdPending(record, 'RECOVERY', error, { phase, restoreError });
+  }
+  machine.transition('IDLE');
+  notifyFail(record, { key: record.key, kind: record.kind, state: 'IDLE',
+    phase, error });
+  return { ok: false, error, state: 'IDLE', phase,
+    ...(phase === 'validate' ? { rejected: true } : {}) };
+}
+
+function commitTransaction(key, opts = {}) {
+  const { snapshot, apply, save, restore, onCommit,
+    kind = 'restore', processId, validate, validateResult, verify, onFail,
+  } = opts;
+  if (!SAVE_KINDS.includes(kind))
+    throw new TypeError(`unknown save kind: ${String(kind)}`);
+  // 冪等: 確定済み processId は再実行しない。
+  if (processId != null && committedProcesses.has(processId))
+    return { ok: true, duplicate: true,
+      result: committedProcesses.get(processId).result,
+      state: saveMachineState(key) };
+  if (inFlight.has(key))
+    return { ok: false, busy: true, error: new Error('commit in progress'),
+      state: saveMachineState(key) };
+  const machine = saveMachineFor(key);
+  // 未確定候補があるキーへ新規候補を作らない（保持候補の喪失・再抽選防止）。
+  // 復旧は retrySave(key)、破棄は clearPendingSave(key) で明示する。
+  if (pending.has(key) || machine.unresolved)
+    return { ok: false, pending: true, state: machine.state,
+      error: new Error('unresolved save pending for key'),
+      retry: () => retrySave(key) };
+  if (processId != null &&
+      [...pending.values()].some(r => r.processId === processId))
+    return { ok: false, pending: true, state: machine.state,
+      error: new Error('unresolved save pending for processId') };
+
+  const record = { key, kind, processId, save, restore, onCommit, onFail,
+    verify, before: undefined, result: undefined, error: null, attempts: 0 };
+  inFlight.add(key);
+  try {
+    machine.transition('PREPARING', { kind, processId });
+    try {
+      if (validate) {
+        const v = validate();
+        if (v === false || (v && typeof v === 'object' && v.ok === false)) {
+          const e = v?.error ?? new Error('validation failed');
+          if (!e.code) e.code = 'SAVE_VALIDATION';
+          throw e;
+        }
+      }
+    } catch (error) {
+      return failPreparation(record, 'validate', error, { restore: false });
+    }
+    try {
+      record.before = snapshot ? snapshot() : undefined;
+      record.result = apply ? apply() : undefined;
+    } catch (error) {
+      return failPreparation(record, 'prepare', error, { restore: true });
+    }
+    machine.transition('VALIDATING');
+    try {
+      if (validateResult) {
+        const v = validateResult(record.result);
+        if (v === false || (v && typeof v === 'object' && v.ok === false)) {
+          const e = v?.error ?? new Error('candidate validation failed');
+          if (!e.code) e.code = 'SAVE_INTEGRITY';
+          throw e;
+        }
+      }
+    } catch (error) {
+      return failPreparation(record, 'integrity', error, { restore: true });
+    }
+    machine.transition('SAVING');
+    return attemptSave(record, { holdOnFailure: kind !== 'restore' });
   } finally {
     inFlight.delete(key);
   }
 }
+
+// 保持候補のまま保存を再試行する。apply/snapshot/validate は再実行しない。
+function retrySave(key) {
+  if (inFlight.has(key))
+    return { ok: false, busy: true, error: new Error('commit in progress'),
+      state: saveMachineState(key) };
+  const record = pending.get(key);
+  if (!record)
+    return { ok: false, state: saveMachineState(key),
+      error: new Error('no pending save for key') };
+  const machine = saveMachineFor(key);
+  inFlight.add(key);
+  try {
+    // RECOVERY はまず保存内容を再確認し、確定済みなら保存を再実行しない。
+    if (machine.state === 'RECOVERY' && verifyCommitted(record)) {
+      machine.transition('COMMITTED');
+      return finalizeCommit(record, { verified: true });
+    }
+    machine.transition('SAVING', { retry: true });
+    return attemptSave(record, { holdOnFailure: true });
+  } finally {
+    inFlight.delete(key);
+  }
+}
+
+// 保持候補を明示的に破棄して IDLE へ戻す。{ restore: true } で変更前へ復元する。
+// 実行中・未確定でない場合は false（状態は変えない）。
+function clearPendingSave(key, { restore: doRestore = false } = {}) {
+  if (inFlight.has(key)) return false;
+  const record = pending.get(key);
+  const machine = peekSaveMachine(key);
+  if (!record || !machine?.unresolved) return false;
+  if (doRestore && record.restore) {
+    try { record.restore(record.before, record.error); }
+    catch { return false; } // 復元できない間は候補を保持し続ける
+  }
+  pending.delete(key);
+  machine.transition('IDLE');
+  return true;
+}
+
 function commitInFlight(key) { return inFlight.has(key); }
 
-return { commitTransaction, commitInFlight };
+// key 指定時はそのキーの状態、省略時は全キーの状態マップを返す。
+function saveMachineState(key) {
+  if (key !== undefined) return peekSaveMachine(key)?.state ?? 'IDLE';
+  return Object.fromEntries(allSaveMachines().map(m => [m.key, m.state]));
+}
+// 保持中候補の公開情報（コールバックは含めない）。無ければ null。
+function pendingSave(key) {
+  const record = pending.get(key);
+  if (!record) return null;
+  return { key: record.key, kind: record.kind, state: saveMachineState(key),
+    result: record.result, processId: record.processId,
+    stopped: record.kind === 'stop', error: record.error,
+    attempts: record.attempts };
+}
+// FAILED/RECOVERY/CONFLICT の未確定保存がどこかにあるか。
+function hasUnresolvedSave() {
+  return allSaveMachines().some(m => m.unresolved);
+}
+function saveMachineHistory(key) {
+  return [...(peekSaveMachine(key)?.history ?? [])];
+}
+
+return { commitTransaction, retrySave, clearPendingSave, commitInFlight, saveMachineState, pendingSave, hasUnresolvedSave, saveMachineHistory };
 })());
 
 // ===== src/ui/app.js =====
@@ -19810,7 +20225,7 @@ const createKeyboardNav = __sb_exports["createKeyboardNav"];
 const createAudioManager = __sb_exports["createAudioManager"];
 const bgmForScene = __sb_exports["bgmForScene"];
 const commitTransaction = __sb_exports["commitTransaction"];
-const { PythonRandom, hashSeedString, GAME_ID, GAME_VERSION, RULES_VERSION, SUPPORTED_GAME_VERSIONS, SUPPORTED_RULES_VERSIONS, STATE_SCHEMA, OBS_SCHEMA, ACTION_SCHEMA, SUPPORTED_OBS_SCHEMAS, SUPPORTED_ACTION_SCHEMAS, NEUTRAL_CARDS, TOY_CARDS, TOKEN_CARDS, CARD_TAGS, TAG_LABELS, COLLECTIBLE_CARDS, DRAW_POOL_CARDS, ENEMY_DECK, LEADERS, DOLL_GIRL_LEADER, ENEMY_LEADERS, LEADER_MAP, getLeader, LAWS, DECK_SIZE_CONFIG, ENEMY_DECK_SIZE, LIMITS, CARD_UPGRADE_COSTS, cardUpgradeTotalCost, cardTextFor, PERFORMANCE_LEVELS, performanceLevel, nextPerformanceLevel, cardGrowthTable, allCardGrowthTables, LEADER_EXP_TO_NEXT, LEADER_MAX_EXP, LEADER_CUMULATIVE_EXP, leaderLevelFromExp, MEMORY_FRAGMENT_EXP, leaderGrowthTable, PLAYER_LEADER_IDS, BATTLE_RESOURCE_REWARDS, CHEST_RESOURCE_REWARD, CLEAR_BONUS, FIRST_CLEAR_EXP_BONUS, EVENT_RESOURCE_REWARDS, CONDITION_REWARDS, isPlayableCountryDifficulty, outfitDef, SYNERGY_TAG_MAP, synergyTagsOfCard, synergyRolesOf, DECK_THEME_MAP, CONSTELLATION_WORLD, TOY_CONSTELLATION_POSITIONS, CONSTELLATION_DEFS, MAP_GENERATION_CONFIG, RANDOM_NODE_TYPES, NODE_STAR_ASSET, CONSTELLATION_REWARDS, ENEMY_MAP, NORMAL_ENEMY_IDS, ELITE_ENEMY_IDS, MIDBOSS_ENEMY_ID, FINALBOSS_ENEMY_ID, ENEMY_LEVEL5_PRIORITY, enemyDeckLevels, ENEMY_TACTICS, FUSION_ABILITY_TEXT, CARD_POOL, LIMITED_CARD, LIMITED_CARD_ID, MIDBOSS_REWARD_CARD_ID, TOKEN_IDS, CARD_META, COLLECTIBLE_CARD_IDS, INITIAL_UNLOCKED_CARDS, INITIAL_DECK, BETA02_MIGRATION_GRANT, LEGACY_PLAYER_DECK_SIZE, DUPLICATE_MATERIALS, REWARD_TABLE, CHEST_TABLE, PLAYER_LEADERS, FINALBOSS_LAW_ID, FINALBOSS_LEADER_ID, BLESSING_MAP, CURSE_MAP, TEMP_BUFF_MAP, ALTERNATIVE_COINS, EVENT_MAP, EVENT_IDS, getEvent, ASSET_MANIFEST_VERSION, ASSET_MANIFEST, BATTLE_THEMES, CARD_ART, CARD_UI_ASSETS, VFX_ASSETS, STATION_FX_ASSETS, stationFxFile, WORLD_SELECT_ASSETS, CONSTELLATION_ASSETS, WORKSHOP_ASSETS, LIBRARY_ASSETS, DECK_ROOM_ASSETS, REST_ROOM_ASSETS, TICKET_OFFICE_ASSETS, STORY_ASSETS, OUTFIT_ASSET_IDS, CHARACTER_ASSET_IDS, assetInventory, libraryBook, LIBRARY_STORIES, ALL_COLLECTION_TARGETS, COUNTRY_COLLECTION_REWARDS, TOTAL_COLLECTION_REWARDS, collectionStatusFor, totalCollectionStatus, REST_ROOM_ROOMS, CONVERSATION_TRIGGERS, LEVEL_MILESTONES, CONVERSATIONS, CONVERSATION_MAP, conversationsFor, ROUTES, SPECIAL_TICKET_IDS, specialTicketDef, SUMMON_RARITY_RATES, SUMMON_BANNER_IDS, summonBannerDef, CARD_OBTAIN_ROUTES, cardObtainRouteKind, SHOP_PERMANENT_PRODUCTS, SHOP_ROTATING_TEMPLATES, SHOP_ROTATING_SLOTS, SHOP_LIMITED_PRODUCTS, MEMORIAL_TICKETS, MEMORIAL_TICKET_IDS, skipDifficultyConfig, RARITY_ANIMATION, COMMON_ANIMATIONS, CARD_ANIMATION_DEFS, SPELL_VFX_DEFS, spellVfxDefFor, VFX_RECIPES, vfxRecipeFor, ANIMATION_MODES, animationDuration, AFFECTION_CONFIG, AFFECTION_CHARACTERS, GIFT_PREFERENCES, GIFT_DROP_TABLE, FIRST_CLEAR_GIFT, BOND_REWARD_TYPES, DEFAULT_EFFECT_CHAIN_LIMIT, nextBattleConfig, emptyAffectionProgress, isAffectionTarget, affectionUnlocked, pointsForRank, cumulativePointsForRank, affectionRank, syncBondRewardOutfits, addAffection, claimBondReward, grantGift, grantGiftCommon, rollGiftDrops, rollGiftDrop, validateAffectionData, validateStoryProgress, storyRead, storyCgUnlocked, PROFILE_VERSION, PHASE06_PROFILE_VERSION, BETA02_PROFILE_VERSION, BETA01_PROFILE_VERSION, PHASE033E_PROFILE_VERSION, RUN_VERSION, PHASE06_RUN_VERSION, PREV_PROFILE_VERSION, PHASE033C_PROFILE_VERSION, PHASE033B_PROFILE_VERSION, PHASE032_PROFILE_VERSION, PHASE03_PROFILE_VERSION, PREV_RUN_VERSION, LEGACY_PROFILE_VERSION, LEGACY_RUN_VERSION, CARD_OWNED_MAX, ownedCountOf, ensureOwnedCardCounts, emptyConstellationProgress, emptyLibraryProgress, emptyRestRoomProgress, queueConversation, emptyTicketOfficeProgress, generateRotatingProducts, ticketConditionSatisfied, syncMemorialTickets, isRouteUnlocked, consumeSpecialTicketForDeparture, refreshShopOnReturn, summonPoolCards, rollSummonRarity, drawSummonCard, cardObtainRoutes, DECK_DISPLAY_MODES, DECK_NAME_MAX_LENGTH, deckCardCounts, expandDeckCards, normalizeDeckName, validateSavedDeckCards, syncProfileDeckMirror, validateDeckLawId, validateCoverCardId, deckRoomStatus, emptySkipProgress, ensureSkipProgress, applySkipLegacyCompensation, emptyAutoProgress, normalizeLastDeparture, recordLastDeparture, ensureAutoProgress, emptyRunControl, battleControlClass, nodeResolvedManually, recordRunControlStats, ensureProfileFields, constellationProgress, recordConstellationStar, syncLibraryCollection, recordLibraryEncounter, recordLibraryEvent, generateLegacyMap, validateLegacyMap, enumerateRoutes, generateMap, validateConstellationMap, validateMap, planRoute, simulateRunPolicy, getNode, drawRewards, grantCards, grantLeaderExp, syncRunDeckToSavedDeck, applyBeta02Migration, migrateProfileData, migrateRunData, validateProfileRun, serializeProfile, deserializeProfile, serializeRun, deserializeRun, OLD_PROFILE_KEY, OLD_RUN_KEY, SAVE_SCHEMA_VERSION, SAVE_BACKUP_KEY, AUTO_DECK_WEIGHTS, AUTO_DECK_CURVE, AUTO_DECK_CONFIG, autoDeckCandidates, buildAutoDeck, DECK_CODE_PREFIX, decodeDeckCode, validateDeckCodeImport, AI_STYLES, scoreAction, chooseActionLegacy, RuleAgent, buildSimState, simLegalActions, simApply, evaluateSim, searchBestAction, getLastSearchStats, chooseActionWithStats, createAutoBattleAgent, chooseMulligan, planAnimationSteps, createDisabledAnimationManager, STATION_FX_DEFS, slotLayoutOverlaps, fitCamera, focusCamera, clampCamera, facilityOverlaps, ensureVisibleCamera, maxAffordableLevel, RARITY_ORDER, cardRelationTags, LEADER_RELATIONS, autoCoverCardId, KEYWORD_ORDER, cardShortText, nextLeaderGrowthLevel, leaderGrowthDiff, eligibleTriggers, KB_DIRECTIONS, spatialMove, nextInGroup, isTypingTarget, shouldActivate, kbKeyOf, SAVE_STORE_KEYS, ANALYTICS_CONFIG, ANALYTICS_EVENTS, sanitizeParams, AUDIO_SETTINGS_KEY, AUDIO_DEFAULT_SETTINGS, BGM_TRACKS, SE_TRACKS, normalizeAudioSettings, loadAudioSettings, commitInFlight } = __sb_exports;
+const { PythonRandom, hashSeedString, GAME_ID, GAME_VERSION, RULES_VERSION, SUPPORTED_GAME_VERSIONS, SUPPORTED_RULES_VERSIONS, STATE_SCHEMA, OBS_SCHEMA, ACTION_SCHEMA, SUPPORTED_OBS_SCHEMAS, SUPPORTED_ACTION_SCHEMAS, NEUTRAL_CARDS, TOY_CARDS, TOKEN_CARDS, CARD_TAGS, TAG_LABELS, COLLECTIBLE_CARDS, DRAW_POOL_CARDS, ENEMY_DECK, LEADERS, DOLL_GIRL_LEADER, ENEMY_LEADERS, LEADER_MAP, getLeader, LAWS, DECK_SIZE_CONFIG, ENEMY_DECK_SIZE, LIMITS, CARD_UPGRADE_COSTS, cardUpgradeTotalCost, cardTextFor, PERFORMANCE_LEVELS, performanceLevel, nextPerformanceLevel, cardGrowthTable, allCardGrowthTables, LEADER_EXP_TO_NEXT, LEADER_MAX_EXP, LEADER_CUMULATIVE_EXP, leaderLevelFromExp, MEMORY_FRAGMENT_EXP, leaderGrowthTable, PLAYER_LEADER_IDS, BATTLE_RESOURCE_REWARDS, CHEST_RESOURCE_REWARD, CLEAR_BONUS, FIRST_CLEAR_EXP_BONUS, EVENT_RESOURCE_REWARDS, CONDITION_REWARDS, isPlayableCountryDifficulty, outfitDef, SYNERGY_TAG_MAP, synergyTagsOfCard, synergyRolesOf, DECK_THEME_MAP, CONSTELLATION_WORLD, TOY_CONSTELLATION_POSITIONS, CONSTELLATION_DEFS, MAP_GENERATION_CONFIG, RANDOM_NODE_TYPES, NODE_STAR_ASSET, CONSTELLATION_REWARDS, ENEMY_MAP, NORMAL_ENEMY_IDS, ELITE_ENEMY_IDS, MIDBOSS_ENEMY_ID, FINALBOSS_ENEMY_ID, ENEMY_LEVEL5_PRIORITY, enemyDeckLevels, ENEMY_TACTICS, FUSION_ABILITY_TEXT, CARD_POOL, LIMITED_CARD, LIMITED_CARD_ID, MIDBOSS_REWARD_CARD_ID, TOKEN_IDS, CARD_META, COLLECTIBLE_CARD_IDS, INITIAL_UNLOCKED_CARDS, INITIAL_DECK, BETA02_MIGRATION_GRANT, LEGACY_PLAYER_DECK_SIZE, DUPLICATE_MATERIALS, REWARD_TABLE, CHEST_TABLE, PLAYER_LEADERS, FINALBOSS_LAW_ID, FINALBOSS_LEADER_ID, BLESSING_MAP, CURSE_MAP, TEMP_BUFF_MAP, ALTERNATIVE_COINS, EVENT_MAP, EVENT_IDS, getEvent, ASSET_MANIFEST_VERSION, ASSET_MANIFEST, BATTLE_THEMES, CARD_ART, CARD_UI_ASSETS, VFX_ASSETS, STATION_FX_ASSETS, stationFxFile, WORLD_SELECT_ASSETS, CONSTELLATION_ASSETS, WORKSHOP_ASSETS, LIBRARY_ASSETS, DECK_ROOM_ASSETS, REST_ROOM_ASSETS, TICKET_OFFICE_ASSETS, STORY_ASSETS, OUTFIT_ASSET_IDS, CHARACTER_ASSET_IDS, assetInventory, libraryBook, LIBRARY_STORIES, ALL_COLLECTION_TARGETS, COUNTRY_COLLECTION_REWARDS, TOTAL_COLLECTION_REWARDS, collectionStatusFor, totalCollectionStatus, REST_ROOM_ROOMS, CONVERSATION_TRIGGERS, LEVEL_MILESTONES, CONVERSATIONS, CONVERSATION_MAP, conversationsFor, ROUTES, SPECIAL_TICKET_IDS, specialTicketDef, SUMMON_RARITY_RATES, SUMMON_BANNER_IDS, summonBannerDef, CARD_OBTAIN_ROUTES, cardObtainRouteKind, SHOP_PERMANENT_PRODUCTS, SHOP_ROTATING_TEMPLATES, SHOP_ROTATING_SLOTS, SHOP_LIMITED_PRODUCTS, MEMORIAL_TICKETS, MEMORIAL_TICKET_IDS, skipDifficultyConfig, RARITY_ANIMATION, COMMON_ANIMATIONS, CARD_ANIMATION_DEFS, SPELL_VFX_DEFS, spellVfxDefFor, VFX_RECIPES, vfxRecipeFor, ANIMATION_MODES, animationDuration, AFFECTION_CONFIG, AFFECTION_CHARACTERS, GIFT_PREFERENCES, GIFT_DROP_TABLE, FIRST_CLEAR_GIFT, BOND_REWARD_TYPES, DEFAULT_EFFECT_CHAIN_LIMIT, nextBattleConfig, emptyAffectionProgress, isAffectionTarget, affectionUnlocked, pointsForRank, cumulativePointsForRank, affectionRank, syncBondRewardOutfits, addAffection, claimBondReward, grantGift, grantGiftCommon, rollGiftDrops, rollGiftDrop, validateAffectionData, validateStoryProgress, storyRead, storyCgUnlocked, PROFILE_VERSION, PHASE06_PROFILE_VERSION, BETA02_PROFILE_VERSION, BETA01_PROFILE_VERSION, PHASE033E_PROFILE_VERSION, RUN_VERSION, PHASE06_RUN_VERSION, PREV_PROFILE_VERSION, PHASE033C_PROFILE_VERSION, PHASE033B_PROFILE_VERSION, PHASE032_PROFILE_VERSION, PHASE03_PROFILE_VERSION, PREV_RUN_VERSION, LEGACY_PROFILE_VERSION, LEGACY_RUN_VERSION, CARD_OWNED_MAX, ownedCountOf, ensureOwnedCardCounts, emptyConstellationProgress, emptyLibraryProgress, emptyRestRoomProgress, queueConversation, emptyTicketOfficeProgress, generateRotatingProducts, ticketConditionSatisfied, syncMemorialTickets, isRouteUnlocked, consumeSpecialTicketForDeparture, refreshShopOnReturn, summonPoolCards, rollSummonRarity, drawSummonCard, cardObtainRoutes, DECK_DISPLAY_MODES, DECK_NAME_MAX_LENGTH, deckCardCounts, expandDeckCards, normalizeDeckName, validateSavedDeckCards, syncProfileDeckMirror, validateDeckLawId, validateCoverCardId, deckRoomStatus, emptySkipProgress, ensureSkipProgress, applySkipLegacyCompensation, emptyAutoProgress, normalizeLastDeparture, recordLastDeparture, ensureAutoProgress, emptyRunControl, battleControlClass, nodeResolvedManually, recordRunControlStats, ensureProfileFields, constellationProgress, recordConstellationStar, syncLibraryCollection, recordLibraryEncounter, recordLibraryEvent, generateLegacyMap, validateLegacyMap, enumerateRoutes, generateMap, validateConstellationMap, validateMap, planRoute, simulateRunPolicy, getNode, drawRewards, grantCards, grantLeaderExp, syncRunDeckToSavedDeck, applyBeta02Migration, migrateProfileData, migrateRunData, validateProfileRun, serializeProfile, deserializeProfile, serializeRun, deserializeRun, OLD_PROFILE_KEY, OLD_RUN_KEY, SAVE_SCHEMA_VERSION, SAVE_BACKUP_KEY, AUTO_DECK_WEIGHTS, AUTO_DECK_CURVE, AUTO_DECK_CONFIG, autoDeckCandidates, buildAutoDeck, DECK_CODE_PREFIX, decodeDeckCode, validateDeckCodeImport, AI_STYLES, scoreAction, chooseActionLegacy, RuleAgent, buildSimState, simLegalActions, simApply, evaluateSim, searchBestAction, getLastSearchStats, chooseActionWithStats, createAutoBattleAgent, chooseMulligan, planAnimationSteps, createDisabledAnimationManager, STATION_FX_DEFS, slotLayoutOverlaps, fitCamera, focusCamera, clampCamera, facilityOverlaps, ensureVisibleCamera, maxAffordableLevel, RARITY_ORDER, cardRelationTags, LEADER_RELATIONS, autoCoverCardId, KEYWORD_ORDER, cardShortText, nextLeaderGrowthLevel, leaderGrowthDiff, eligibleTriggers, KB_DIRECTIONS, spatialMove, nextInGroup, isTypingTarget, shouldActivate, kbKeyOf, SAVE_STORE_KEYS, ANALYTICS_CONFIG, ANALYTICS_EVENTS, sanitizeParams, AUDIO_SETTINGS_KEY, AUDIO_DEFAULT_SETTINGS, BGM_TRACKS, SE_TRACKS, normalizeAudioSettings, loadAudioSettings, SAVE_STATES, SAVE_TRANSITIONS, UNRESOLVED_STATES, SAVE_KINDS, SaveTransitionError, SaveMachine, saveMachineFor, peekSaveMachine, allSaveMachines, retrySave, clearPendingSave, commitInFlight, saveMachineState, pendingSave, hasUnresolvedSave, saveMachineHistory } = __sb_exports;
 // 『境界列車と幻想の絵本』Phase 02 UI（境界駅／マップ／戦闘／イベント／休憩／報酬／結果）
 // engine/cards/run層は並行実装中のため、APIは名前厳守でimportし、
 // 引数の並び・フィールド名の揺れは下記アダプタ層（callByParams / 正規化ヘルパ）で吸収する。
@@ -20311,7 +20726,32 @@ function externalCheckpointChanged() {
     return lastCheckpointRaw !== null && raw !== lastCheckpointRaw;
   } catch { return false; }
 }
-function saveCheckpoint(reason = '') {
+// Phase 06.7.1 共通保存ステートマシン連携: 重要保存の失敗は
+// pendingSaveFailure に保持し、共通ダイアログで再試行できる。
+// 軽微な設定保存（minor）は進行を止めない。
+let pendingSaveFailure = null; // {reason, continuation, conflict}
+function pauseAutoForSave() {
+  if (autoSession) autoSession.paused = true;
+  cancelAutoTimer();
+}
+function holdSave(reason, continuation) {
+  if (saveCheckpoint(reason)) { continuation?.(); return true; }
+  pendingSaveFailure = { reason, continuation: continuation || null,
+    conflict: !!saveConflictFlag };
+  pauseAutoForSave();
+  render();
+  return false;
+}
+function retryPendingSave() {
+  const pending = pendingSaveFailure;
+  if (!pending) return;
+  if (!saveCheckpoint(pending.reason)) { render(); return; }
+  pendingSaveFailure = null;
+  const cont = pending.continuation;
+  if (cont) cont(); else render();
+}
+let saveConflictFlag = false;
+function saveCheckpoint(reason = '', opts = {}) {
   persistClocks();
   // Phase 06.2: 別タブが先に保存していたら、古い状態で上書きしない。
   // 冒険中デッキ編集等の確定が警告なしに消失する経路を塞ぐ。
@@ -20319,15 +20759,24 @@ function saveCheckpoint(reason = '') {
     saveWarning = '別のタブでセーブが更新されました。このタブの変更は保存されません。' +
       '再読み込みして最新状態から再開してください。';
     saveStatus = saveWarning;
+    saveConflictFlag = true;
+    if (!opts.minor && !pendingSaveFailure)
+      pendingSaveFailure = { reason, continuation: null, conflict: true };
     return false;
   }
+  saveConflictFlag = false;
   try {
     const savedAt = new Date().toISOString();
+    const bc = battleCheckpoint();
+    // Phase 06.7.1: 保存前に戦闘チェックポイントが実際に復元できることを保証
+    if (bc) Battle.deserialize(structuredClone(bc.state));
     writeCheckpoint(localStorage, profile, run && !returnedFlag ? run : null,
-      battleCheckpoint(), { savedAt, playSeconds: currentPlaySeconds() });
+      bc, { savedAt, playSeconds: currentPlaySeconds() });
     try { lastCheckpointRaw = localStorage.getItem(CHECKPOINT_KEY); }
     catch { /* noop */ }
     lastSavedAt = savedAt; hasExistingSave = true;
+    if (pendingSaveFailure && !pendingSaveFailure.continuation)
+      pendingSaveFailure = null;
     saveStatus = `保存しました${reason ? `（${reason}）` : ''}`;
     saveWarning = '';
     return true;
@@ -20336,14 +20785,17 @@ function saveCheckpoint(reason = '') {
     trackEvent('game_error', { error_kind: 'checkpoint_write', screen });
     saveWarning = `保存失敗：${e.message}。再読み込み前にセーブJSONを保管してください。`;
     saveStatus = saveWarning;
+    if (!opts.minor && !pendingSaveFailure)
+      pendingSaveFailure = { reason, continuation: null, conflict: false };
     return false;
   }
 }
 // Phase 06.7 保存確定の共通処理: 変更前退避→候補作成→検証＋保存→
 // 成功時のみ確定。失敗時は profile/run/戦闘を退避状態へ復元し、
 // 成功演出・通知は呼び出し側が戻り値 true の場合のみ行う。
-function commitSave(reason, applyFn) {
+function commitSave(reason, applyFn, opts = {}) {
   return commitTransaction(`commit:${reason}`, {
+    kind: opts.kind || 'restore', processId: opts.processId || null,
     snapshot: () => ({
       profile: profile ? structuredClone(profile) : null,
       run: run ? structuredClone(run) : null,
@@ -20353,7 +20805,12 @@ function commitSave(reason, applyFn) {
       returnedFlag,
     }),
     apply: applyFn,
-    save: () => saveCheckpoint(reason),
+    save: () => {
+      const ok = saveCheckpoint(reason);
+      // 競合はステートマシンのCONFLICTへ伝える（上書きしない）
+      if (!ok && saveConflictFlag) return { conflict: true };
+      return ok;
+    },
     restore: (before) => {
       if (!before) return;
       profile = before.profile; run = before.run;
@@ -20614,6 +21071,20 @@ function initCardDetailPop() {
     if (ev.key === 'Escape' && cardPopEl) { closeCardDetailPop(); return; }
     if ((ev.key === 'd' || ev.key === 'D') &&
         !ev.target.closest?.('input, textarea, select')) {
+      // Phase 06.7.2: デッキ編集画面の詳細は中央ポップアップに統一
+      if (document.querySelector(
+          '[data-testid="deck-detail-overlay"]:not([hidden])')) return;
+      if ((screen === 'rundeck' ||
+          (screen === 'station' && facility === 'carriage')) &&
+          deckRoomState?.mode === 'edit') {
+        const item = document.activeElement?.closest?.(
+          '[data-testid="deck-owned-card"], [data-testid="deck-card"]') ||
+          document.querySelector(
+            '.kb-selected[data-testid="deck-owned-card"], ' +
+            '.kb-selected[data-testid="deck-card"]');
+        item?.click();
+        return;
+      }
       const card = document.activeElement?.closest?.('[data-card-id]') ||
         document.querySelector('.kb-selected [data-card-id], .kb-selected[data-card-id]');
       const cardEl2 = card?.classList?.contains('sb-card') ? card
@@ -21600,7 +22071,7 @@ function autoBarEl(extraCls = '') {
     if (autoSession) autoSession.settings = normalizeAutoSettings(settings);
     if (profile?.auto) profile.auto.settings = normalizeAutoSettings(settings);
     if (control.mode === 'auto') applyAutoFx();
-    saveCheckpoint('オート速度変更');
+    saveCheckpoint('オート速度変更', { minor: true });
     render();
     if (autoDriving()) scheduleAutoStep(0);
   });
@@ -21875,6 +22346,7 @@ function autoConfirmReward() {
   else { screen = 'map'; render(); }
 }
 function autoStep() {
+  if (pendingSaveFailure) { pauseAutoForSave(); return; }
   if (!autoDriving()) return;
   if (autoExternalSaveChanged()) {
     if (autoSession) autoSession.paused = true;
@@ -21948,7 +22420,13 @@ function autoStep() {
       for (const offer of pendingExchangeOffers(run)) {
         applyExchange(profile, run, offer.id, null);
       }
-      saveCheckpoint('即時交換スキップ（オート）');
+      if (!saveCheckpoint('即時交換スキップ（オート）')) {
+        pendingSaveFailure = { reason: '即時交換スキップ（オート）',
+          continuation: () => { screen = exchangeNext === 'result' ? 'result' : 'map';
+            if (autoSession) { autoSession.paused = false; scheduleAutoStep(0); }
+            render(); }, conflict: !!saveConflictFlag };
+        pauseAutoForSave(); render(); return;
+      }
       if (exchangeNext === 'result') showResultScreen(resultData || { outcome: 'clear' });
       else if (run?.prepNodeId) {
         bossPrepNode = run.map.layers.flat().find(n => n.id === run.prepNodeId) || null;
@@ -21986,17 +22464,34 @@ function autoStep() {
       captureConstellation(ret);
       notice = ret?.healed ? `HPが${ret.healed}回復しました。` : '回復しました。';
       trackRoute(restNode);
-      saveCheckpoint('休憩（回復）');
+      if (!saveCheckpoint('休憩（回復）')) {
+        pendingSaveFailure = { reason: '休憩（回復）',
+          continuation: () => { screen = 'map';
+            if (autoSession) { autoSession.paused = false; scheduleAutoStep(0); }
+            render(); }, conflict: !!saveConflictFlag };
+        pauseAutoForSave(); render(); return;
+      }
       screen = 'map'; render();
     } else if (screen === 'result' && run) {
       const result = recordAutoSessionResult();
       const more = autoSession.current < autoSession.total;
       const stopByDefeat = autoSettingsOf().stopOnDefeat && !result?.cleared;
       if (more && !stopByDefeat) {
+        // Phase 06.7.1 P0: 帰還保存成功後のみ次周回。失敗時は冒険を復元し停止。
+        const snap = { profile: structuredClone(profile),
+          run: structuredClone(run), resultData, returnedFlag };
         finishReturnSafe();
         run = null; resultData = null; deckEdit = null;
         pendingConstellationComplete = null; pendingStarFx = null;
-        saveCheckpoint('帰還（オート周回）');
+        if (!saveCheckpoint('帰還（オート周回）')) {
+          profile = snap.profile; run = snap.run;
+          resultData = snap.resultData; returnedFlag = snap.returnedFlag;
+          pendingSaveFailure = { reason: '帰還（オート周回）',
+            continuation: () => { if (autoSession) {
+              autoSession.paused = false; scheduleAutoStep(0); } },
+            conflict: !!saveConflictFlag };
+          pauseAutoForSave(); render(); return;
+        }
         autoSession.current++;
         autoSession.battleNodeId = null; autoSession.battleActions = 0;
         autoActing = false;
@@ -22009,10 +22504,20 @@ function autoStep() {
         return;
       }
       if (autoSession.fromDepart || autoSession.total > 1) {
+        const snap = { profile: structuredClone(profile),
+          run: structuredClone(run), resultData, returnedFlag };
         finishReturnSafe();
         run = null; resultData = null; deckEdit = null;
         pendingConstellationComplete = null; pendingStarFx = null;
-        saveCheckpoint('帰還（オート終了）');
+        if (!saveCheckpoint('帰還（オート終了）')) {
+          profile = snap.profile; run = snap.run;
+          resultData = snap.resultData; returnedFlag = snap.returnedFlag;
+          pendingSaveFailure = { reason: '帰還（オート終了）',
+            continuation: () => { if (autoSession) {
+              autoSession.paused = false; scheduleAutoStep(0); } },
+            conflict: !!saveConflictFlag };
+          pauseAutoForSave(); render(); return;
+        }
         autoSession.stopped = true;
         restoreManualFx();
         autoState = { mode: 'summary', returnScreen: 'station' };
@@ -23181,7 +23686,7 @@ function startBondTalk(st, leaderId) {
     const picked = pickConversation(profile, leaderId);
     if (picked.line) {
       try { recordConversationSeen(profile, picked.line.lineId);
-        saveCheckpoint('会話'); } catch { /* 継続 */ }
+        saveCheckpoint('会話', { minor: true }); } catch { /* 継続 */ }
       st.conversation = { ...picked.line, trigger: picked.trigger };
       st.message = '';
     }
@@ -23235,7 +23740,7 @@ function bondDetailPanel(st, leaderId) {
     guide.dataset.testid = 'bond-guide';
     panel.append(guide);
     profile.affection[leaderId].guideShown = true;
-    try { saveCheckpoint('好感度案内'); } catch { /* 表示継続 */ }
+    try { saveCheckpoint('好感度案内', { minor: true }); } catch { /* 表示継続 */ }
   }
   const list = el('div', 'bond-reward-list');
   list.dataset.testid = 'bond-reward-list';
@@ -23464,7 +23969,7 @@ function closeNovel() {
   if (!novelState.finished) {
     saveStoryResume(profile, 'doll-girl', novelState.storyId,
       novelState.index);
-    try { saveCheckpoint('ストーリー中断位置'); } catch { /* 継続 */ }
+    try { saveCheckpoint('ストーリー中断位置', { minor: true }); } catch { /* 継続 */ }
   }
   novelState = null;
   render();
@@ -23851,7 +24356,7 @@ function renderRestRoom(root) {
     if (!picked.line) return;
     try {
       recordConversationSeen(profile, picked.line.lineId);
-      saveCheckpoint('会話');
+      saveCheckpoint('会話', { minor: true });
     } catch (e) { notice = `会話を記録できません：${e.message}`; }
     st.conversation = { ...picked.line, trigger: picked.trigger };
     st.panel = null;
@@ -24038,8 +24543,9 @@ function restLeaderPanel(st, leaderId) {
           st.message = '未解放のリーダーには変更できません。'; render(); return;
         }
         if (id === leaderId) return;
-        selectProfileLeader(profile, id);
-        saveCheckpoint('リーダー変更');
+        const c = commitSave('リーダー変更', () =>
+          selectProfileLeader(profile, id));
+        if (!c.ok) { st.message = `保存できません：${c.error.message}`; render(); return; }
         st.panel = null; st.conversation = null; st.fade = true;
         st.fxResult = ''; st.message = '';
         render();
@@ -24601,8 +25107,9 @@ function leaderSwitchEl(st, refreshMessage) {
           refreshMessage(); return;
         }
         deckRoomGuard(() => {
-          selectProfileLeader(profile, id);
-          saveCheckpoint('リーダー変更');
+          const c = commitSave('リーダー変更', () =>
+            selectProfileLeader(profile, id));
+          if (!c.ok) { st.message = `保存できません：${c.error.message}`; render(); return; }
           deckRoomSelectState(id);
           render();
         });
@@ -24814,8 +25321,9 @@ function renderCarriage(root) {
       dialog.append(title('名前変更'), input, error, rowOf(
         btn('変更する', 'deck-rename-confirm', () => {
           try {
-            renameSavedDeck(profile, deck.deckId, input.value);
-            saveCheckpoint('デッキ名変更');
+            const c = commitSave('デッキ名変更', () =>
+              renameSavedDeck(profile, deck.deckId, input.value));
+            if (!c.ok) throw c.error;
             st.dialog = null;
             st.message = 'デッキ名を変更しました。';
             render();
@@ -24834,8 +25342,9 @@ function renderCarriage(root) {
       for (const entry of deckEntries(profile, deck.cards)) {
         const b = btn('', 'deck-cover-option', () => {
           try {
-            setSavedDeckCover(profile, deck.deckId, entry.cardId);
-            saveCheckpoint('代表カード変更');
+            const c = commitSave('代表カード変更', () =>
+              setSavedDeckCover(profile, deck.deckId, entry.cardId));
+            if (!c.ok) throw c.error;
             st.dialog = null;
             st.message = `代表カードを「${entry.def.name}」にしました。`;
             render();
@@ -24926,8 +25435,9 @@ function renderCarriage(root) {
         rowOf(
           btn('削除する', 'deck-delete-confirm', () => {
             try {
-              deleteSavedDeck(profile, d.deckId);
-              saveCheckpoint('デッキ削除');
+              const c = commitSave('デッキ削除', () =>
+                deleteSavedDeck(profile, d.deckId));
+              if (!c.ok) throw c.error;
               st.dialog = null;
               st.message = 'デッキを削除しました。';
             } catch (e) {
@@ -25136,8 +25646,9 @@ function renderCarriage(root) {
       const item = (testid, label, onClick, cls = '') =>
         btn(label, testid, onClick, 'deck59-op ' + cls);
       const useBtn = item('deck-menu-use', '使用デッキに設定', () => {
-        selectSavedDeck(profile, focusDeck.deckId);
-        saveCheckpoint('デッキ選択');
+        const c = commitSave('デッキ選択', () =>
+          selectSavedDeck(profile, focusDeck.deckId));
+        if (!c.ok) { st.message = `保存できません：${c.error.message}`; render(); return; }
         st.message = `「${focusDeck.name}」を使用デッキに設定しました。`;
         render();
       });
@@ -25309,10 +25820,20 @@ function renderCarriage(root) {
   ownedList.dataset.drop = 'owned';
   stage.append(ownedList);
 
-  const detailWrap = el('div', 'deck53-detail');
+  // Phase 06.7.2: カード詳細は右側常設パネルを廃止し、初期非表示。
+  // カード画像クリック／タップ時のみ画面中央にポップアップ表示する。
+  const detailOverlay = el('div', 'deck-detail-overlay');
+  detailOverlay.dataset.testid = 'deck-detail-overlay';
+  detailOverlay.hidden = true;
+  const detailWrap = el('div', 'deck53-detail deck-detail-popup');
   detailWrap.dataset.testid = 'deck-detail-card';
-  detailWrap.hidden = true;
-  stage.append(detailWrap);
+  detailWrap.setAttribute('role', 'dialog');
+  detailWrap.setAttribute('aria-modal', 'true');
+  detailOverlay.append(detailWrap);
+  detailOverlay.addEventListener('click', ev => {
+    if (ev.target === detailOverlay) closeDeckDetail();
+  });
+  stage.append(detailOverlay);
 
   const strip = el('div', 'deck53-strip');
   strip.dataset.drop = 'deck';
@@ -25401,22 +25922,35 @@ function renderCarriage(root) {
         .forEach(n => n.classList.remove('drop-target'));
     });
   }
-  // Phase 05.7: 右クリック／長押しで詳細、矢印キー選択（共通kb基盤の候補化）
+  // Phase 06.7.2: カード本体クリック／タップ・右クリック・長押し・
+  // Enter/Space（共通kb基盤）で中央詳細ポップアップを開く。
+  // ホバー（mouseenter）での自動表示は廃止。枚数変更は＋/−ボタンのみ。
+  let detailTrigger = null;
+  function openDeckDetail(cardId, trigger = null) {
+    st.detailCardId = cardId;
+    detailTrigger = trigger;
+    refreshDetail();
+    detailWrap.querySelector('[data-testid="deck-detail-close"]')
+      ?.focus({ preventScroll: true });
+  }
+  function closeDeckDetail() {
+    // 編成・スクロール・検索条件は再描画せずそのまま保持する
+    st.detailCardId = null;
+    refreshDetail();
+    if (detailTrigger?.isConnected)
+      detailTrigger.focus({ preventScroll: true });
+    detailTrigger = null;
+  }
   function wireCardDetail(node, cardId, label) {
     node.setAttribute('role', 'button');
     node.tabIndex = 0;
     node.setAttribute('aria-label', label);
     const openDetail = () => {
       deckSuppressClickUntil = Date.now() + 350;
-      st.detailCardId = cardId;
-      refreshDetail();
+      openDeckDetail(cardId, node);
     };
     node.addEventListener('contextmenu', ev => {
       ev.preventDefault(); ev.stopPropagation(); openDetail();
-    });
-    // Phase 06.2: マウスオーバーで能力全文（右パネル詳細）を表示
-    node.addEventListener('mouseenter', () => {
-      if (st.detailCardId !== cardId) { st.detailCardId = cardId; refreshDetail(); }
     });
     let pressTimer = null;
     const clearPress = () => { if (pressTimer) clearTimeout(pressTimer); pressTimer = null; };
@@ -25428,6 +25962,19 @@ function renderCarriage(root) {
     });
     for (const t of ['pointerup', 'pointercancel', 'pointerleave'])
       node.addEventListener(t, clearPress);
+    // カード画像クリック／タップで詳細。＋/−等のボタン操作では開かない。
+    // ドラッグ・長押し直後のクリックは抑制（deckSuppressClickUntil）。
+    node.addEventListener('click', ev => {
+      if (ev.target.closest('button')) return;
+      if (!clickSuppressed()) openDeckDetail(cardId, node);
+    });
+  }
+  // ＋/−/詳細ボタンはTab到達時のEnter/Spaceを共通kb基盤に奪わせず
+  // ネイティブのボタン決定で枚数変更できるようにする
+  function wireOpsKey(b) {
+    b.addEventListener('keydown', ev => {
+      if (ev.key === 'Enter' || ev.key === ' ') ev.stopPropagation();
+    });
   }
   for (const [board, target] of [[ownedList, 'owned'], [strip, 'deck']]) {
     board.addEventListener('dragover', ev => {
@@ -25483,7 +26030,7 @@ function renderCarriage(root) {
         (entry.inDeck ? ' in-deck' : ''));
       item.dataset.testid = 'deck-owned-card';
       item.dataset.cardId = entry.cardId;
-      item.title = 'クリックで1枚追加／右クリック・長押しで詳細';
+      item.title = 'クリックで詳細／＋・−で枚数変更';
       const face = cardEl(entry.cardId,
         { cls: 'deck53-owned-face', def });
       face.dataset.testid = 'deck-owned-face';
@@ -25499,8 +26046,7 @@ function renderCarriage(root) {
       minus.setAttribute('aria-label', `${def.name}を1枚外す`);
       const detailBtn = btn('詳細', 'deck-detail-btn', ev => {
         ev.stopPropagation();
-        st.detailCardId = entry.cardId;
-        refreshDetail();
+        openDeckDetail(entry.cardId, item);
       }, 'deck-mini-btn');
       detailBtn.dataset.cardId = entry.cardId;
       const addBtn = btn('＋', 'deck-add-btn', ev => {
@@ -25510,14 +26056,13 @@ function renderCarriage(root) {
       addBtn.dataset.cardId = entry.cardId;
       addBtn.disabled = !canAdd;
       addBtn.setAttribute('aria-label', `${def.name}を追加`);
-      for (const b of [minus, detailBtn, addBtn]) b.dataset.kbSkip = '';
+      for (const b of [minus, detailBtn, addBtn]) {
+        b.dataset.kbSkip = ''; wireOpsKey(b);
+      }
       ops.append(minus, detailBtn, addBtn);
       item.append(face, meta, ops);
       wireCardDetail(item, entry.cardId,
-        `${def.name}。Enterで1枚追加、右クリック・長押しで詳細`);
-      item.addEventListener('click', () => {
-        if (!clickSuppressed()) tryAdd(entry.cardId);
-      });
+        `${def.name}。Enterで詳細表示、＋・−ボタンで枚数変更`);
       wireDrag(item, entry.cardId, 'owned');
       ownedList.append(item);
     }
@@ -25537,7 +26082,7 @@ function renderCarriage(root) {
       item.dataset.testid = 'deck-card';
       item.dataset.cardId = entry.cardId;
       item.dataset.count = String(entry.count);
-      item.title = 'クリックで1枚削除／右クリック・長押しで詳細';
+      item.title = 'クリックで詳細／＋・−で枚数変更';
       const face = cardEl(entry.cardId,
         { cls: 'deck53-strip-face', def: entry.def });
       // Phase 05.8: 大きな重なりバッジを廃止し、修復工房一覧と同じく
@@ -25559,15 +26104,12 @@ function renderCarriage(root) {
       }, 'deck-mini-btn add');
       plus.dataset.cardId = entry.cardId;
       plus.disabled = !canAddToDeck(profile, st.counts, entry.cardId, editDeckSize).ok;
-      for (const b of [minus, plus]) b.dataset.kbSkip = '';
+      for (const b of [minus, plus]) { b.dataset.kbSkip = ''; wireOpsKey(b); }
       ops.append(minus, plus);
       item.append(face, meta, ops);
       wireCardDetail(item, entry.cardId,
         `${entry.def.name} Lv${entry.level} ${entry.count}枚編成。` +
-        'Enterで1枚削除、右クリック・長押しで詳細');
-      item.addEventListener('click', () => {
-        if (!clickSuppressed()) tryRemove(entry.cardId);
-      });
+        'Enterで詳細表示、＋・−ボタンで枚数変更');
       wireDrag(item, entry.cardId, 'deck');
       stripList.append(item);
     }
@@ -25576,37 +26118,62 @@ function renderCarriage(root) {
   function refreshDetail() {
     detailWrap.innerHTML = '';
     const cardId = st.detailCardId;
-    if (!cardId || !safeCard(cardId)) { detailWrap.hidden = true; return; }
-    detailWrap.hidden = false;
-    const card = cardEl(cardId,
-      { cls: 'deck-detail-face',
-        level: runMode ? runDeckLevelOf(cardId) : profCardLevel(cardId) });
+    if (!cardId || !safeCard(cardId)) { detailOverlay.hidden = true; return; }
+    detailOverlay.hidden = false;
+    const level = runMode ? runDeckLevelOf(cardId) : profCardLevel(cardId);
+    const def = resolvedDef(cardId, runMode ? level : undefined);
+    detailWrap.setAttribute('aria-label', `${def.name}の詳細`);
+    const head = el('div', 'deck-detail-head');
+    head.append(el('span', 'deck-detail-name', def.name),
+      btn('×', 'deck-detail-close-x', () => closeDeckDetail(),
+        'deck-detail-x'));
+    const card = cardEl(cardId, { cls: 'deck-detail-face', level });
     card.dataset.testid = 'deck-detail-face';
     card.dataset.cardId = cardId;
-    const def = resolvedDef(cardId, runMode ? runDeckLevelOf(cardId) : undefined);
     const tags = synergyTagsOf(def)
       .map(t => SYNERGY_TAG_LABELS[t]).join('・');
-    detailWrap.append(card,
+    const info = el('div', 'deck-detail-info');
+    info.append(
       el('div', 'deck53-detail-meta',
-        `レアリティ ${def.rarity}・所属国 ${factionLabel(def)}・種別 ${def.kind === 'unit' ? 'ユニット' : 'スペル'}・Lv${def.level || 1}・コスト ${def.cost}` +
-        (def.kind === 'unit' ? `・攻撃 ${def.atk} / HP ${def.hp}` : '')),
-      el('div', 'deck53-detail-text', def.text || '効果なし'),
-      el('div', 'deck53-detail-tags', tags ? `タグ：${tags}` : ''));
+        `${def.rarity}・${factionLabel(def)}・` +
+        `${def.kind === 'unit' ? 'ユニット' : 'スペル'}`),
+      el('div', 'deck-detail-lv',
+        level >= CARD_MAX_LEVEL ? 'Lv.MAX' : `Lv.${level}`),
+      el('div', 'deck-detail-stats',
+        `コスト ${def.cost}` +
+        (def.kind === 'unit' ? `　攻撃力 ${def.atk}　HP ${def.hp}` : '')),
+      el('div', 'deck-detail-effect-label', 'カード効果'),
+      el('div', 'deck53-detail-text', cardFullText(def)));
+    if (tags) info.append(el('div', 'deck53-detail-tags', `タグ：${tags}`));
+    const counts = el('div', 'deck-detail-counts');
+    const countRow = (label, n, testid) => {
+      const row = el('div', 'deck-detail-count-row');
+      row.dataset.testid = testid;
+      row.append(el('span', '', label), el('span', '', `${n}枚`));
+      return row;
+    };
+    counts.append(
+      countRow('所持枚数', ownedOf(cardId), 'deck-detail-owned-count'),
+      countRow('編成枚数', st.counts[cardId] || 0, 'deck-detail-indeck-count'));
+    info.append(counts);
     if (!runMode) {
       const upBtn = btn('↑ このカードを強化', 'deck-to-workshop-card', () => {
         st.scroll = { owned: ownedList.scrollTop, strip: stripList.scrollLeft };
+        st.detailCardId = null; // 戻った際に詳細を再表示しない
         workshopSelected = cardId; workshopMode = 'one';
         workshopView = 'detail'; workshopReturnDeck = true;
         facility = 'workshop'; screen = 'station';
         trackEvent('facility_enter', { facility_id: 'workshop' });
         render(); window.scrollTo({ top: 0 });
-      }, 'deck-mini-btn');
+      }, 'deck-mini-btn deck-detail-upgrade');
       upBtn.dataset.cardId = cardId;
-      detailWrap.append(upBtn);
+      info.append(upBtn);
     }
-    detailWrap.append(btn('閉じる', 'deck-detail-close', () => {
-        st.detailCardId = null; refreshDetail();
-      }, 'deck-mini-btn'));
+    const body = el('div', 'deck-detail-body');
+    body.append(card, info);
+    detailWrap.append(head, body,
+      btn('閉じる', 'deck-detail-close', () => closeDeckDetail(),
+        'deck-detail-close-btn'));
   }
   function refreshAnalysis() {
     analysis.hidden = !st.analysisOpen;
@@ -25639,6 +26206,7 @@ function renderCarriage(root) {
   }
   function refreshAll() {
     refreshOwned(); refreshStrip(); refreshSaveState();
+    if (st.detailCardId) refreshDetail();
     if (st.analysisOpen) refreshAnalysis();
   }
   refreshAll();
@@ -25968,8 +26536,9 @@ function ticketSummonPanel(st) {
       st.busy = true;
       try {
         const before = snapshotProfile();
+        // 結果保持型: 保存失敗時は抽選候補を保持し再抽選を防ぐ
         const committed = commitSave('召喚', () =>
-          performSummon(profile, st.bannerId, count));
+          performSummon(profile, st.bannerId, count), { kind: 'hold' });
         if (!committed.ok) throw committed.error;
         const result = committed.result;
         const rarityCounts = Object.fromEntries(['N','R','SR','UR'].map(r => ['count_' + r.toLowerCase(), result.results.filter(x => x.rarity === r).length]));
@@ -26264,7 +26833,7 @@ function lawGuideDialogEl(lawId, firstTime) {
     profile.lawGuideShown = { ...(profile.lawGuideShown || {}), [lawId]: true };
     if (profile.lawGuidePending === lawId) profile.lawGuidePending = null;
     lawGuideView = null;
-    saveCheckpoint('世界法則案内');
+    saveCheckpoint('世界法則案内', { minor: true });
   };
   const row = el('div', 'law-guide-actions');
   row.append(
@@ -28902,7 +29471,15 @@ function act(action) {
       `play:${run?.seed}:${battleCtx?.node?.id}:${battle.actionCount}`);
   }
   trackBattleEvents();
-  saveCheckpoint('戦闘行動');
+  if (!saveCheckpoint('戦闘行動')) {
+    // Phase 06.7.1: 戦闘中保存失敗は安全に一時停止（敵ターンを進めない）
+    pendingSaveFailure = { reason: '戦闘行動',
+      continuation: () => { render();
+        if (battle?.phase === 'finished' || battle?.winner !== null)
+          scheduleBattleFinish(gen); else maybeEnemyTurn(gen); },
+      conflict: !!saveConflictFlag };
+    pauseAutoForSave(); render(); return;
+  }
   render();
   if (gen !== battleGeneration) return;
   if (battle.phase === 'finished' || battle.winner !== null) scheduleBattleFinish(gen);
@@ -29231,7 +29808,7 @@ function onBattleFinished() {
     screen = 'reward'; render();
   } else {
     resultData = { outcome: result.winner === 'draw' ? 'draw' : 'lose',
-      result, enemyName: enemyDisplayName() };
+      result, enemyName: enemyDisplayName(), saveFailed: !nodeSaved };
     screen = 'result'; render();
   }
 }
@@ -29318,7 +29895,7 @@ function applyEvent(choice, targetCardId = null, buffId = null) {
   pendingTempChoice = null;
   trackRoute(eventNode);
   if (run?.returnReason) trackRunEnd(({cleared:'clear',defeat:'lose',draw:'draw',retreat:'abandon'})[run.returnReason]);
-  saveCheckpoint('イベント完了');
+  if (!saveCheckpoint('イベント完了')) eventResult.saveFailed = true;
   render();
   return true;
 }
@@ -29354,7 +29931,14 @@ function renderEvent(root) {
         `金貨 +${eventResult.reward.gold}　${MATERIAL_NAME} +${eventResult.reward.materials}`));
     const eventGiftGrid = giftGridEl(eventResult.reward.giftDrops);
     if (eventGiftGrid) box.append(eventGiftGrid);
-    box.append(btn('マップへ戻る', 'event-confirm', () => {
+    if (eventResult.saveFailed) box.append(el('p', 'meta warn',
+      'イベント報酬の保存に失敗しています。再試行してください（再抽選されません）。'));
+    box.append(btn(eventResult.saveFailed ? '保存を再試行する' : 'マップへ戻る',
+      'event-confirm', () => {
+      if (eventResult.saveFailed) {
+        if (!saveCheckpoint('イベント完了')) { render(); return; }
+        eventResult.saveFailed = false;
+      }
       eventResult = null; eventState = null;
       if (runFinished() || (runHp() !== null && runHp() <= 0)) {
         resultData = { outcome: 'lose' }; screen = 'result';
@@ -29468,7 +30052,10 @@ function renderRest(root) {
       notice = `回復できません：${e.message}`; renderMessage(); return;
     }
     trackRoute(restNode);
-    saveCheckpoint('休憩（回復）');
+    if (!saveCheckpoint('休憩（回復）')) {
+      notice = '保存に失敗しました。回復結果は保持されています。再試行してください。';
+      render(); return;
+    }
     screen = 'map'; render();
   });
   list.append(heal);
@@ -29589,6 +30176,9 @@ function renderResult(root) {
       panel.append(ul);
     }
   }
+  if (d.saveFailed) panel.append(el('p', 'meta warn',
+    '結果の保存に失敗しています。結果は保持されています。' +
+    '下のボタンで保存を再試行してから進んでください。'));
   const ops = el('div', 'leader-row');
   if (d.debug) {
     ops.append(btn('同じ敵と再戦', 'debug-rematch', () => {
@@ -29684,6 +30274,12 @@ function doReturn(retry, opts = {}) {
     }
   }
   retryConfirm = null;
+  // Phase 06.7.1 P0: 保存成功前に冒険データを破棄しない。
+  // 失敗時は退避状態へ復元し、結果画面で再試行できる。
+  const snap = { profile: structuredClone(profile),
+    run: run ? structuredClone(run) : null, resultData, returnedFlag };
+  const restoreSnap = () => { profile = snap.profile; run = snap.run;
+    resultData = snap.resultData; returnedFlag = snap.returnedFlag; };
   finishReturnSafe();
   run = null; resultData = null; deckEdit = null;
   pendingConstellationComplete = null; pendingStarFx = null;
@@ -29694,7 +30290,12 @@ function doReturn(retry, opts = {}) {
     // 攻略条件は profile.auto.lastDeparture に保存済み。
     // 次回出発画面の初期設定として復元し、冒険は自動再開しない。
     restoreLastDepartureToWorld();
-    saveCheckpoint('帰還');
+    if (!saveCheckpoint('帰還')) {
+      restoreSnap();
+      pendingSaveFailure = { reason: '帰還',
+        continuation: () => doReturn(false), conflict: !!saveConflictFlag };
+      render(); return;
+    }
     screen = 'station';
     notice = '境界駅に戻りました。HPは全回復しています。';
     render();
@@ -29714,7 +30315,12 @@ function doReturn(retry, opts = {}) {
     if (leaderId !== profLeaderId()) selectProfileLeader(profile, leaderId);
     if (!opts.fallback && dep.deckId) selectSavedDeck(profile, dep.deckId);
   } catch (e) {
-    saveCheckpoint('帰還');
+    if (!saveCheckpoint('帰還')) {
+      restoreSnap();
+      pendingSaveFailure = { reason: '帰還',
+        continuation: () => doReturn(false), conflict: !!saveConflictFlag };
+      render(); return;
+    }
     screen = 'station';
     notice = `再挑戦の準備ができませんでした：${e.message}`;
     render();
@@ -29722,7 +30328,13 @@ function doReturn(retry, opts = {}) {
   }
   routeCountry = country; routeDifficulty = difficulty;
   selectedWorldId = country;
-  saveCheckpoint('帰還');
+  if (!saveCheckpoint('帰還')) {
+    // 保存成功前に新しい冒険を生成しない
+    restoreSnap();
+    pendingSaveFailure = { reason: '帰還',
+      continuation: () => doReturn(true, opts), conflict: !!saveConflictFlag };
+    render(); return;
+  }
   if (mode === 'auto') {
     profile.auto.settings = normalizeAutoSettings(dep.settings);
     const session = ensureAutoSession(true);
@@ -29752,9 +30364,9 @@ function doRetreat() {
   } catch (e) {
     notice = `撤退できません：${e.message}`; renderMessage(); return;
   }
-  saveCheckpoint('撤退');
+  const saved = saveCheckpoint('撤退');
   trackRunEnd('abandon');
-  showResultScreen({ outcome: 'retreat' });
+  showResultScreen({ outcome: 'retreat', saveFailed: !saved });
 }
 
 // ---------- デバッグ（通常プレイと分離） ----------
@@ -30118,6 +30730,41 @@ function debugPanelEl() {
 }
 
 // ---------- 画面遷移・初期化 ----------
+function saveFailureDialogEl() {
+  const overlay = el('div', 'save-failure-overlay');
+  const panel = el('section', 'panel save-failure-dialog');
+  panel.dataset.testid = 'save-failure-dialog';
+  panel.append(el('h3', '', 'セーブに失敗しました'));
+  panel.append(el('p', '', pendingSaveFailure?.conflict
+    ? '別のタブでセーブが更新されています。古いデータでは上書きしません。再読み込みして最新状態から再開してください。'
+    : '進行状況は一時保持されています。'));
+  const row = el('div', 'leader-row');
+  if (!pendingSaveFailure?.conflict)
+    row.append(btn('保存を再試行', 'save-failure-retry',
+      () => retryPendingSave(), 'primary'));
+  row.append(btn('セーブデータを書き出す', 'save-failure-export', () => {
+    try {
+      downloadText('storybook-save.json', serializeCheckpoint(
+        profile, run && !returnedFlag ? run : null, battleCheckpoint(),
+        { savedAt: lastSavedAt, playSeconds: currentPlaySeconds() }));
+      notice = 'セーブJSONファイルを書き出しました。';
+    } catch (e) {
+      // 通常JSONを書き出せない場合は復旧調査用データを退避（正常セーブ扱いしない）
+      try {
+        downloadText('storybook-recovery.json', JSON.stringify({
+          kind: 'storybook-recovery-data', notASave: true,
+          error: e.message, exportedAt: new Date().toISOString(),
+          profile, run: run && !returnedFlag ? run : null,
+        }, null, 2));
+        notice = '復旧調査用データを書き出しました（通常のセーブではありません）。';
+      } catch (e2) { notice = `書き出し失敗：${e2.message}`; }
+    }
+    renderMessage();
+  }));
+  panel.append(row);
+  overlay.append(panel);
+  return overlay;
+}
 function renderMessage() {
   const msg = $('#message');
   if (!msg) return;
@@ -30295,6 +30942,10 @@ function kbEscape() {
     if (libraryState.mode === 'reader') return kbClick('library-back-select');
     if (libraryState.mode === 'select') return kbClick('library-close');
   }
+  // Phase 06.7.2: カード詳細ポップアップ表示中はEscで詳細だけ閉じる
+  if (document.querySelector(
+      '[data-testid="deck-detail-overlay"]:not([hidden])'))
+    return kbClick('deck-detail-close');
   if ((screen === 'rundeck' ||
       (screen === 'station' && facility === 'carriage')) &&
       deckRoomState?.mode === 'edit' &&
@@ -30424,6 +31075,7 @@ function render() {
     }
     root.append(fallback);
   }
+  if (pendingSaveFailure) root.append(saveFailureDialogEl());
   if (reportOpen && screen !== 'title') root.append(reportDialogEl());
   if (lawGuideView) root.append(lawGuideDialogEl(lawGuideView, false));
   else if (profile?.lawGuidePending && screen === 'station' && !run)
