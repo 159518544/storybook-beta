@@ -3572,7 +3572,7 @@ button,input,select,textarea{font-family:var(--sb-font-sans)}
  border-radius:1cqw;padding:2cqh 2cqw;color:#f4ead2;box-sizing:border-box}
 .gallery-head{display:flex;align-items:center;gap:1cqw;flex-wrap:wrap}
 .gallery-head h3{margin:0;font-family:var(--font-title,serif);color:#ffe9b0}
-.gallery-tabs{display:flex;gap:.5cqw;margin-left:auto}
+.gallery-head [data-testid="gallery-close"]{margin-left:auto}
 .gallery-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1cqw;
  margin-top:1.6cqh}
 .gallery-cell{display:flex;flex-direction:column;gap:.5cqh;
@@ -7135,7 +7135,9 @@ const STORY_BACKGROUNDS = {
   station: 'assets/backgrounds/boundary_station_v1.webp',
   'toy-country': 'assets/toy-country-bg.webp',
 };
-// イベントCG（完成画像・加工なし・16:9）
+// イベントCG（完成画像・加工なし・16:9）。個別ストーリーCGのみ登録する。
+// 日常イベントCGは実装しない方針（Phase 06.7.3）。category/characterId は
+// 将来のリーダー追加に対応するためのキャラクター別管理として維持する。
 const STORY_CGS = [
   { cgId: 'cg1-new-ribbon', characterId: 'doll-girl', category: 'story',
     episode: 2, requiredRank: 20, name: '新しいリボン',
@@ -21225,7 +21227,7 @@ function stationStageEl() {
   clockBtn.setAttribute('aria-label', '大時計（イベントCGギャラリー）');
   clockBtn.title = 'イベントCGギャラリー';
   clockBtn.addEventListener('click', () => {
-    galleryState = { category: 'story', viewCgId: null };
+    galleryState = { characterId: 'doll-girl', viewCgId: null };
     render();
   });
   stage.append(clockBtn);
@@ -23632,11 +23634,17 @@ function trackAffection(result, source) {
 }
 // Phase 06.4: 好感度演出は実際の加算確定時のみ発動し、
 // 一定時間で状態を消去する（再描画・無関係クリックで再発動しない）。
+// Phase 06.7.4: 贈り物送信時の好感度上昇エフェクト（fx_affection）は
+// 表示しない。贈り物でRank上昇・報酬解放した場合は専用演出を維持し、
+// 特別会話等の贈り物以外の加算時演出も維持する。素材自体は保持する。
 let bondFxTimer = null;
-function triggerBondFx(st, result) {
+function triggerBondFx(st, result, options = {}) {
   if (!result || !(result.points > 0)) return;
-  st.bondFx = result.unlockedRewards?.length ? 'fx_bond_reward'
-    : result.rankUp ? 'fx_rank_up' : 'fx_affection';
+  const fx = result.unlockedRewards?.length ? 'fx_bond_reward'
+    : result.rankUp ? 'fx_rank_up'
+    : options.suppressAffectionFx ? null : 'fx_affection';
+  if (!fx) { clearBondFx(st); return; }
+  st.bondFx = fx;
   st.bondFxSeq = (st.bondFxSeq || 0) + 1;
   const seq = st.bondFxSeq;
   if (bondFxTimer) clearTimeout(bondFxTimer);
@@ -23869,7 +23877,8 @@ function giftPanel(st, leaderId) {
       st.bondExpression = r.rankUp ? 'doll_happy'
         : info.preference === 'beloved' ? 'doll_shy'
         : info.preference === 'favorite' ? 'doll_happy' : 'doll_smile';
-      triggerBondFx(st, { ...r, points: r.pointsTotal });
+      triggerBondFx(st, { ...r, points: r.pointsTotal },
+        { suppressAffectionFx: true });
       st.giftCount = 1;
     } catch (e) { st.message = `渡せません：${e.message}`; }
     render();
@@ -23926,7 +23935,7 @@ function outingPanel(st, leaderId) {
 // 本文・演出命令は story-masters.js のデータ。ここは再生のみを担う。
 let novelState = null; // {storyId,index,chars,auto,logOpen,hideUi,finished,result}
 let novelTimer = null;
-let galleryState = null; // {category:'story'|'daily',viewCgId}
+let galleryState = null; // {characterId,viewCgId} キャラクター別管理（将来のリーダー追加対応）
 function clearNovelTimer() {
   if (novelTimer) { clearTimeout(novelTimer); novelTimer = null; }
 }
@@ -24199,15 +24208,9 @@ function galleryEl() {
   const panel = el('div', 'gallery-panel');
   const head = el('div', 'gallery-head');
   head.append(el('h3', '', 'イベントCGギャラリー'));
-  const tabs = el('div', 'gallery-tabs');
-  for (const [cat, label] of [['story', '個別ストーリーCG'],
-      ['daily', '日常イベントCG']]) {
-    const b = btn(label, `gallery-tab-${cat}`, () => {
-      galleryState.category = cat; galleryState.viewCgId = null; render();
-    }, 'small' + (galleryState.category === cat ? ' selected' : ''));
-    tabs.append(b);
-  }
-  head.append(tabs, btn('閉じる', 'gallery-close', () => {
+  // Phase 06.7.3: 日常イベントCGは実装しない方針のためタブを廃止し、
+  // 個別ストーリーCGのみを一覧表示する。キャラクター別管理は維持。
+  head.append(btn('閉じる', 'gallery-close', () => {
     galleryState = null; render();
   }, 'small'));
   panel.append(head);
@@ -24223,12 +24226,9 @@ function galleryEl() {
         galleryState.viewCgId = null; render();
       }, 'small'));
     panel.append(view);
-  } else if (galleryState.category === 'daily') {
-    panel.append(el('p', 'meta',
-      '日常イベントCGは今後追加されます（解放条件は別途指定）。'));
   } else {
     const grid = el('div', 'gallery-grid');
-    for (const cg of storyGalleryStatus(profile, 'doll-girl')) {
+    for (const cg of storyGalleryStatus(profile, galleryState.characterId)) {
       const cell = el('button', 'gallery-cell' +
         (cg.unlocked ? '' : ' locked'));
       cell.dataset.testid = `gallery-cg-${cg.cgId}`;
