@@ -23311,6 +23311,8 @@ let notice = '', saveStatus = '', confirmArm = '', saveWarning = '';
 let savePanelOpen = false; // セーブJSONは駅画面下へ追加表示せずダイアログで開く
 // Closed Beta 0.1: タイトル画面と保存メタ情報
 let pendingResume = null, hasExistingSave = false, titleConfirm = null;
+let devModeConfirmOpen = false; // Phase 13 検証モード確認（リンクのみ、検証ロジックなし）
+const BUILD_PHASE_LABEL = 'Phase 13';
 let lastSavedAt = null, playSecondsBase = 0;
 let lastCheckpointRaw = null; // Phase 06.2 多タブ上書き防止: 自タブが最後に読んだ/書いた生データ
 const sessionStartedAt = Date.now();
@@ -31579,7 +31581,12 @@ function renderTitle(root) {
   const audioBtn = btn('', 'title-audio', () => { audioPanelOpen = true; render(); },
     'title-menu-btn');
   audioBtn.append(el('span', 'title-menu-main', '音響設定'));
+  const devBtn = btn('', 'title-dev-mode', () => { devModeConfirmOpen = true; render(); },
+    'title-menu-btn');
+  devBtn.append(el('span', 'title-menu-main', '検証モード'),
+    el('span', 'title-menu-sub', '開発・動作確認用（通常データに影響しません）'));
   menu.append(cont, station, fresh, saveBtn, guideBtn, reportBtn, audioBtn);
+  if (!DEV_MODE) menu.append(devBtn);
   panel.append(menu);
   if (titleConfirm === 'station')
     panel.append(el('p', 'title-note',
@@ -31587,16 +31594,44 @@ function renderTitle(root) {
   if (titleConfirm === 'new')
     panel.append(el('p', 'title-note',
       '現在のセーブを初期化します。直前のデータはバックアップへ退避されます。'));
-  const ver = el('p', 'title-version', GAME_VERSION_LABEL + ' / Analytics 1');
+  const ver = el('p', 'title-version', GAME_VERSION_LABEL + ' / ' + BUILD_PHASE_LABEL + ' / Analytics 1');
   ver.dataset.testid = 'title-version';
   panel.append(ver);
   section.append(panel);
   root.append(section);
-  if (analytics.needsConsent) root.append(consentDialogEl());
+  if (analytics.needsConsent && !DEV_MODE) root.append(consentDialogEl());
   if (guideOpen) root.append(guideDialogEl());
   if (reportOpen) root.append(reportDialogEl());
   if (savePanelOpen) renderSaveDebug(root, { bar: false });
   if (audioPanelOpen) root.append(audioSettingsDialogEl());
+  if (devModeConfirmOpen && !DEV_MODE) root.append(devModeConfirmDialogEl());
+}
+
+// Phase 13: 検証版への遷移確認。通常版はリンクのみで検証ロジックを持たない。
+function devModeConfirmDialogEl() {
+  const overlay = el('div', 'save-dialog-overlay');
+  const panel = el('section', 'panel save-dialog');
+  panel.setAttribute('role', 'dialog');
+  panel.setAttribute('aria-modal', 'true');
+  panel.setAttribute('aria-label', '検証モード');
+  panel.dataset.testid = 'dev-mode-dialog';
+  panel.append(el('h3', '', '検証モード'),
+    el('p', '', '開発・動作確認用のモードです。'),
+    el('p', '', 'カードやアイテム、戦闘条件を自由に変更できます。通常プレイのデータには影響しません。'));
+  const row = el('div', 'leader-row');
+  row.append(
+    btn('キャンセル', 'dev-mode-cancel', () => {
+      devModeConfirmOpen = false; render();
+    }, 'small'),
+    btn('開始する', 'dev-mode-start', () => {
+      window.location.href = 'dev.html';
+    }, 'small primary'));
+  panel.append(row);
+  overlay.append(panel);
+  overlay.addEventListener('click', ev => {
+    if (ev.target === overlay) { devModeConfirmOpen = false; render(); }
+  });
+  return overlay;
 }
 
 // Phase 05.1 音響設定UI（タイトル／ゲーム内設定共通）
