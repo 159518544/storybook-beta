@@ -123,6 +123,14 @@ textarea{width:100%;font-family:monospace;font-size:12px;border:1px solid #b98d5
 .announcement{background:#fdf0d2;border:2px solid #e07a2e;border-radius:12px;
  padding:8px 14px;margin:8px 0;font-weight:bold;color:#8a4a12}
 .gauge{color:#a06ac9;font-weight:bold;letter-spacing:.1em}
+.magic-chip{margin-top:4px;padding:2px 8px;border-radius:999px;background:rgba(90,60,160,.75);color:#f2eaff;font-size:12px;font-weight:bold;text-align:center}
+.magic-chip.circle-flame{background:rgba(170,50,40,.85)}
+.magic-chip.circle-healing{background:rgba(40,130,70,.85)}
+.magic-chip.circle-knowledge{background:rgba(40,80,170,.85)}
+.magic-chip.circle-amplification{background:rgba(120,50,180,.85)}
+.magic-chip.chant{background:rgba(60,60,110,.85);cursor:pointer}
+.magic-chip.targetable{outline:2px solid #ffd76a}
+.chain-count{color:#7a3fd1;font-weight:bold;margin-left:8px}
 .graveyard{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:6px 2px}
 .card.grave{opacity:.75;filter:grayscale(.35)}
 .card.grave.targetable{opacity:1;filter:none}
@@ -4238,9 +4246,185 @@ const NEUTRAL_LIMITED_CARDS = [
     starter:0, drawPool:false, collectible:true, token:false, provisionalArt:true,
     acquisition:'limited-gacha', limitedGachaId:'limited-neutral' },
 ];
+
+// ---- 魔法の国（第2の国・基盤実装。画像は仮素材、数値はLv1初期案） ----
+// 魔力蓄積・魔法陣は魔法の国リーダー固有、魔力連鎖・詠唱は全リーダー共通。
+// 通常28種は正式ルート・報酬表が未確定のため現行抽選プール（drawPool）には
+// 入れず、入手経路の接続点のみ用意する。限定10種は限定召喚のみ。
+const MAGIC_SYSTEM = {
+  chantSlots: 2, chantMaxRemaining: 5,
+  circleMaxLevel: 2,
+};
+const MAGIC_CIRCLES = [
+  { circleId:'flame', name:'炎の魔法陣', color:'red', pattern:'flame',
+    text:['スペルのダメージ+1', 'スペルのダメージ+2'] },
+  { circleId:'healing', name:'癒しの魔法陣', color:'green', pattern:'leaf',
+    text:['自分のターン終了時、リーダーHPを2回復', '自分のターン終了時、リーダーHPを4回復'] },
+  { circleId:'knowledge', name:'知識の魔法陣', color:'blue', pattern:'book',
+    text:['毎ターン最初のスペル使用時、1枚引く', '毎ターン最初のスペル使用時、2枚引く'] },
+  { circleId:'amplification', name:'増幅の魔法陣', color:'purple', pattern:'spiral',
+    text:['毎ターン最初のスペル使用時、魔力+1', '毎ターン最初のスペル使用時、魔力+2'] },
+];
+const mgc = (cardId, name, kind, rarity, cost, atk, hp, keywords, effects, text, extra = {}) =>
+  ({ cardId, name, kind, faction:'magic', rarity, cost, atk, hp, keywords, effects, text,
+     starter:0, drawPool:false, collectible:true, token:false, provisionalArt:true, ...extra });
+const MAGIC_CARDS = [
+  mgc('mgc_n01','魔導書の使い魔','unit','N',2,1,2,[],
+    [fx('onSummon','none','generateCard',1,0,null,{ generateCardId:'mgc_t01' })],
+    '登場時：「魔力の火花」1枚を手札に加える'),
+  mgc('mgc_n02','学院の優等生','unit','N',2,2,2,[],
+    [fx('onSummon','self','buffSelf',1,1,'chain>=2')],
+    '登場時：魔力連鎖2以上なら自身を+1/+1'),
+  mgc('mgc_n03','魔力喰らいの精霊','unit','N',3,2,3,[],
+    [fx('onSpellPlay','self','buffSelf',1,0)],
+    '自分がスペルを使用するたび、自身の攻撃力+1'),
+  mgc('mgc_n04','見習い魔法使い','unit','N',5,4,5,[],
+    [fx('onSummon','self','buffSelf',1,1,'chantingActive')],
+    '登場時：詠唱中のカードがあるなら自身を+1/+1'),
+  mgc('mgc_n05','初級火炎魔法','spell','N',1,null,null,[],
+    [fx('onPlay','enemyUnit','damage',2)],
+    '敵ユニット1体に2ダメージ'),
+  mgc('mgc_n06','魔導書の解読','spell','N',2,null,null,[],
+    [fx('onPlay','none','drawChain',1,2,null,{ chainThreshold:2 })],
+    '1枚引く。魔力連鎖2以上なら代わりに2枚引く'),
+  mgc('mgc_n07','魔力の矢','spell','N',2,null,null,[],
+    [fx('onPlay','enemyAny','damageEnemyAny',2,4,null,{ chainThreshold:3 })],
+    '敵1体に2ダメージ。魔力連鎖3以上なら代わりに4ダメージ'),
+  mgc('mgc_n08','魔力の供給','spell','N',1,null,null,[],
+    [fx('onPlay','none','gainMagicOrHeal',1,2)],
+    '魔力+1。魔力ゲージが無い場合はリーダーHPを2回復'),
+  mgc('mgc_n09','魔法の障壁','spell','N',3,null,null,[],
+    [fx('onPlay','allyUnit','buffAndGuard',0,3)],
+    '味方ユニット1体を+0/+3し、防壁を与える'),
+  mgc('mgc_n10','癒しの光','spell','N',1,null,null,[],
+    [fx('onChant','selfLeader','healLeader',3)],
+    '詠唱1：自分のリーダーHPを3回復', { chantTurns:1 }),
+  mgc('mgc_n11','氷結の予言','spell','N',3,null,null,[],
+    [fx('onChant','allEnemyUnits','damage',2)],
+    '詠唱1：敵ユニット全体に2ダメージ', { chantTurns:1 }),
+  mgc('mgc_n12','魔法生物の召喚','spell','N',3,null,null,[],
+    [fx('onChant','none','summonToken',1,0,null,{ tokenId:'mgc_t02' })],
+    '詠唱2：4/4の魔法生物を1体召喚', { chantTurns:2 }),
+  mgc('mgc_r01','魔導学院の研究者','unit','R',2,1,2,[],
+    [fx('onSummon','allyChant','reduceChant',1)],
+    '登場時：味方の詠唱1つのカウントを1減らす'),
+  mgc('mgc_r02','連鎖の魔術師','unit','R',3,2,2,[],
+    [fx('onSummon','none','generateCard',2,0,'chain>=2',{ generateCardId:'mgc_t01' })],
+    '登場時：魔力連鎖2以上なら「魔力の火花」2枚を手札に加える'),
+  mgc('mgc_r03','魔法陣の守護者','unit','R',3,2,3,['guard'],
+    [fx('onSummon','self','buffSelf',1,2,'circleActive')],
+    '防壁。魔法陣が設置されている場合、登場時に自身を+1/+2'),
+  mgc('mgc_r04','魔力を宿す魔剣士','unit','R',4,3,3,['rush'],
+    [fx('onSummon','self','buffSelf',2,0,'chain>=3')],
+    '疾走。登場時：魔力連鎖3以上なら自身の攻撃力+2'),
+  mgc('mgc_r05','禁書の管理人','unit','R',5,3,5,[],
+    [fx('onSpellPlay','none','drawEvery3Spells',1)],
+    '自分のターン中にスペルを3回使用するたび、1枚引く'),
+  mgc('mgc_r06','詠唱促進','spell','R',1,null,null,[],
+    [fx('onPlay','allyChant','reduceChant',1)],
+    '味方の詠唱1つのカウントを1減らす'),
+  mgc('mgc_r07','魔法妨害','spell','R',2,null,null,[],
+    [fx('onPlay','enemyChant','delayChantDraw',1,1)],
+    '敵の詠唱1つのカウントを1増やし、1枚引く'),
+  mgc('mgc_r08','魔力収束','spell','R',3,null,null,[],
+    [fx('onPlay','enemyAny','consumeChainDamage',0)],
+    '魔力連鎖をすべて消費し、その数だけ敵1体にダメージ'),
+  mgc('mgc_r09','魔法陣の強化','spell','R',2,null,null,[],
+    [fx('onPlay','none','enhanceCircle',1)],
+    '自分の魔法陣を1段階強化する（未設置・最大Lvでは使用できない）'),
+  mgc('mgc_r10','星降る魔法','spell','R',4,null,null,[],
+    [fx('onChant','allEnemyUnits','damage',4)],
+    '詠唱2：敵ユニット全体に4ダメージ', { chantTurns:2 }),
+  mgc('mgc_r11','混沌の召喚術','spell','R',5,null,null,[],
+    [fx('onChant','none','summonToken',2,0,null,{ tokenId:'mgc_t03' })],
+    '詠唱2：3/3の魔法精霊を2体召喚', { chantTurns:2 }),
+  mgc('mgc_sr01','魔導学院の主席研究官','unit','SR',3,2,3,[],
+    [fx('onSummon','none','reduceAllChants',1)],
+    '登場時：味方の詠唱すべてのカウントを1減らす'),
+  mgc('mgc_sr02','連鎖を紡ぐ魔女','unit','SR',4,2,4,[],
+    [fx('static','none','extraChainFirst',1)],
+    '毎ターン最初のスペル使用時、魔力連鎖を追加で+1'),
+  mgc('mgc_sr03','魔法陣の支配者','unit','SR',5,3,4,[],
+    [fx('onSummon','none','enhanceCircleMax',0),
+     fx('onTurnEnd','randomEnemyUnit','damageRandomEnemy',2,0,'circleActive')],
+    '登場時：自分の魔法陣をLv2に強化。魔法陣がある場合、自分のターン終了時にランダムな敵ユニット1体に2ダメージ'),
+  mgc('mgc_sr04','禁忌の解呪','spell','SR',3,null,null,[],
+    [fx('onPlay','enemyChant','cancelEnemyChant',0,0,null,{ chainThreshold:3 })],
+    '敵の詠唱1つを取消する。魔力連鎖3以上なら敵の魔法陣も破壊する'),
+  // UR01 は最終ボス初回討伐報酬の候補（正式報酬は未確定）
+  mgc('mgc_ur01','禁書を統べる少女','unit','UR',7,5,6,[],
+    [fx('onSummon','none','triggerAllChants',0),
+     fx('onTurnEnd','none','chainBlast',2,0,'chain>=3')],
+    '登場時：自分の詠唱すべてを即時発動。自分のターン終了時、魔力連鎖3以上なら敵リーダーと敵ユニット全体に2ダメージ',
+    { bossReward:true }),
+];
+const MAGIC_LIMITED_CARDS = [
+  mgc('mgc_sr05','翠玉の魔導騎士','unit','SR',3,3,2,['rush'],
+    [fx('onSummon','self','buffSelf',0,2,'circleActive')],
+    '疾走。魔法陣がある場合、登場時に自身を+0/+2',
+    { acquisition:'limited-gacha', limitedGachaId:'limited-magic' }),
+  mgc('mgc_sr06','魔力を写す双子','unit','SR',3,2,2,[],
+    [fx('onSummon','none','copyLastSpell',0,0,null,{ maxCost:2 })],
+    '登場時：このターン最後に使用したコスト2以下のスペル1枚をコピーして手札に加える',
+    { acquisition:'limited-gacha', limitedGachaId:'limited-magic' }),
+  mgc('mgc_sr07','星詠みの預言者','unit','SR',4,2,4,[],
+    [fx('static','none','chantResolveDrawBuff',1,1)],
+    '自分の詠唱スペルが発動するたび、1枚引き、自身を+1/+1',
+    { acquisition:'limited-gacha', limitedGachaId:'limited-magic' }),
+  mgc('mgc_sr08','禁書の欠片','spell','SR',2,null,null,[],
+    [fx('onPlay','handSpell','drawAndReduceHandSpell',2,1,null,{ chainThreshold:3 })],
+    '2枚引く。魔力連鎖3以上なら手札のスペル1枚のコストを1減らす（最低1）',
+    { acquisition:'limited-gacha', limitedGachaId:'limited-magic' }),
+  mgc('mgc_sr09','魔力反転','spell','SR',3,null,null,[],
+    [fx('onPlay','enemyUnit','swapAtkHp',2,0,null,{ chainThreshold:3 })],
+    '敵ユニット1体の攻撃力とHPを入れ替える。魔力連鎖3以上なら追加で2ダメージ',
+    { acquisition:'limited-gacha', limitedGachaId:'limited-magic' }),
+  mgc('mgc_sr10','魔女の契約','spell','SR',4,null,null,[],
+    [fx('onChant','selfLeader','damageSelfLeader',3),
+     fx('onChant','none','summonToken',1,0,null,{ tokenId:'mgc_t04' })],
+    '詠唱1：自分のリーダーに3ダメージを与え、疾走を持つ5/5の契約魔人を召喚',
+    { chantTurns:1, acquisition:'limited-gacha', limitedGachaId:'limited-magic' }),
+  mgc('mgc_ur02','永遠の魔導書','spell','UR',4,null,null,[],
+    [fx('onPlay','none','grantLeaderAura',1,0,null,
+      { auraId:'eternal-grimoire', auraKind:'drawEvery3Spells' })],
+    '戦闘終了まで、自分のターン中にスペルを3回使用するたび1枚引く（重複しない）',
+    { acquisition:'limited-gacha', limitedGachaId:'limited-magic' }),
+  mgc('mgc_ur03','魔力の根源・アルカナ','unit','UR',6,4,6,[],
+    [fx('onSummon','none','enhanceCircleMaxAndRefill',0),
+     fx('static','allEnemyUnits','circleChangeBlast',3)],
+    '登場時：既存の魔法陣をLv2に強化し、魔力を最大まで回復。魔法陣が設置・変更されるたび、敵ユニット全体に3ダメージ',
+    { acquisition:'limited-gacha', limitedGachaId:'limited-magic' }),
+  mgc('mgc_ur04','天穹を裂く大魔法','spell','UR',6,null,null,[],
+    [fx('onChant','allEnemyUnits','damage',8),
+     fx('onChant','enemyLeader','damageLeader',6)],
+    '詠唱3：敵ユニット全体に8ダメージ、敵リーダーに6ダメージ。詠唱開始時に魔力連鎖4以上なら詠唱2',
+    { chantTurns:3, chantChainDiscount:{ threshold:4, turns:2 },
+      acquisition:'limited-gacha', limitedGachaId:'limited-magic' }),
+  mgc('mgc_ur05','世界改変の儀式','spell','UR',8,null,null,[],
+    [fx('onPlay','allEnemyUnits','banishAllEnemy',0),
+     fx('onPlay','none','triggerAllChants',0),
+     fx('onPlay','none','enhanceCircleMax',0)],
+    '敵ユニット全体を消滅させ、自分の詠唱すべてを即時発動し、既存の魔法陣をLv2に強化する',
+    { acquisition:'limited-gacha', limitedGachaId:'limited-magic' }),
+];
+const MAGIC_LIMITED_CARD_IDS = MAGIC_LIMITED_CARDS.map(c => c.cardId);
+// 生成専用（収集・ガチャ・通常デッキ構築の対象外）
+const MAGIC_TOKEN_CARDS = [
+  { cardId:'mgc_t01', name:'魔力の火花', kind:'spell', faction:'magic', rarity:'TOKEN', cost:1, atk:null, hp:null, keywords:[],
+    effects:[fx('onPlay','enemyUnit','damage',1)], text:'敵ユニット1体に1ダメージ',
+    starter:0, drawPool:false, collectible:false, token:true, provisionalArt:true },
+  { cardId:'mgc_t02', name:'召喚された魔法生物', kind:'unit', faction:'magic', rarity:'TOKEN', cost:0, atk:4, hp:4, keywords:[],
+    effects:[], text:'', starter:0, drawPool:false, collectible:false, token:true, provisionalArt:true },
+  { cardId:'mgc_t03', name:'混沌の魔法精霊', kind:'unit', faction:'magic', rarity:'TOKEN', cost:0, atk:3, hp:3, keywords:[],
+    effects:[], text:'', starter:0, drawPool:false, collectible:false, token:true, provisionalArt:true },
+  { cardId:'mgc_t04', name:'契約魔人', kind:'unit', faction:'magic', rarity:'TOKEN', cost:0, atk:5, hp:5, keywords:['rush'],
+    effects:[], text:'疾走', starter:0, drawPool:false, collectible:false, token:true, provisionalArt:true },
+];
+
 const NEUTRAL_LIMITED_CARD_IDS = NEUTRAL_LIMITED_CARDS.map(c => c.cardId);
 const LIMITED_GACHA_CARD_IDS = [
-  ...TOY_LIMITED_CARDS.map(c => c.cardId), ...NEUTRAL_LIMITED_CARD_IDS];
+  ...TOY_LIMITED_CARDS.map(c => c.cardId), ...NEUTRAL_LIMITED_CARD_IDS,
+  ...MAGIC_LIMITED_CARD_IDS];
 const isLimitedGachaCard = cardId =>
   LIMITED_GACHA_CARD_IDS.includes(cardId);
 
@@ -4272,7 +4456,7 @@ const CARD_TAGS = {
   toy_t01:['toy','doll'], toy_t02:['toy'], toy_t03:['toy','doll'], toy_t04:['toy','doll'],
 };
 const TAG_LABELS = { doll:'人形', toy:'玩具', machine:'機械', soldier:'兵士', mage:'魔法使い', traveler:'旅人' };
-for (const c of [...NEUTRAL_CARDS, ...TOY_CARDS, ...TOY_LIMITED_CARDS, ...NEUTRAL_LIMITED_CARDS, ...TOKEN_CARDS]) {
+for (const c of [...NEUTRAL_CARDS, ...TOY_CARDS, ...TOY_LIMITED_CARDS, ...NEUTRAL_LIMITED_CARDS, ...MAGIC_CARDS, ...MAGIC_LIMITED_CARDS, ...TOKEN_CARDS, ...MAGIC_TOKEN_CARDS]) {
   c.tags = CARD_TAGS[c.cardId] ?? [];
   c.assetId = `card.${c.cardId}`; // 安定素材ID（画像のみ差し替え可能）
   if (c.provisionalArt === undefined) c.provisionalArt = false;
@@ -4281,10 +4465,12 @@ for (const c of [...NEUTRAL_CARDS, ...TOY_CARDS, ...TOY_LIMITED_CARDS, ...NEUTRA
   if (c.acquisition === undefined)
     c.acquisition = c.token ? 'token' : c.bossReward ? 'boss-reward' : 'standard';
 }
-// CARDS = 全マスター（無属性24＋おもちゃ26＋おもちゃ限定7＋無属性限定12＋トークン4 = 73種）
+// CARDS = 全マスター（無属性24＋おもちゃ26＋おもちゃ限定7＋無属性限定12＋
+// 魔法28＋魔法限定10＋トークン4＋魔法生成4 = 115種）
 const CARDS = [...NEUTRAL_CARDS, ...TOY_CARDS, ...TOY_LIMITED_CARDS,
-  ...NEUTRAL_LIMITED_CARDS, ...TOKEN_CARDS];
-const COLLECTIBLE_CARDS = CARDS.filter(c => c.collectible); // 69種（従来57＋無属性限定12）
+  ...NEUTRAL_LIMITED_CARDS, ...MAGIC_CARDS, ...MAGIC_LIMITED_CARDS,
+  ...TOKEN_CARDS, ...MAGIC_TOKEN_CARDS];
+const COLLECTIBLE_CARDS = CARDS.filter(c => c.collectible); // 107種（従来69＋魔法38）
 const DRAW_POOL_CARDS = CARDS.filter(c => c.drawPool); // 無属性24＋おもちゃ25 = 49種（toy_u08は中ボス報酬）
 const CARD_MAP = Object.fromEntries(CARDS.map(c => [c.cardId, c]));
 function getCard(cardId) {
@@ -4327,7 +4513,18 @@ const ENEMY_LEADERS = [
   { leaderId:'forgotten-doll-girl', name:'忘れられた人形の少女', maxHp:32, passive:null, active:null, enemyKind:'final-boss' },
 ];
 
-const ALL_LEADERS = [LEADERS[0], DOLL_GIRL_LEADER, ...ENEMY_LEADERS];
+// 魔法の国リーダー（仮名。攻略後加入の接続点。通常選択には出さない）
+const MAGIC_LEADER = {
+  leaderId:'magic-girl', name:'天才魔法少女（仮）', maxHp:28, countryId:'magic',
+  magicPower:{ initial:1, max:5 },
+  passive:{ name:'魔導の探求', trigger:'onSpellPlay', target:'none', condition:null,
+    effect:'gainMagic', value:1,
+    text:'スペルを使用するたび魔力+1（魔力はターンをまたいで保持）' },
+  active:{ name:'魔法陣展開', trigger:'active', target:'magicCircle', condition:null,
+    effect:'installMagicCircle', value:1, cost:0, magicCost:3, oncePerTurn:true,
+    text:'魔力3消費：魔法陣（炎／癒し／知識／増幅）から1つを選んで設置（1ターン1回）' },
+};
+const ALL_LEADERS = [LEADERS[0], DOLL_GIRL_LEADER, MAGIC_LEADER, ...ENEMY_LEADERS];
 const LEADER_MAP = Object.fromEntries(ALL_LEADERS.map(l => [l.leaderId, l]));
 function getLeader(leaderId) {
   const l = LEADER_MAP[leaderId];
@@ -4357,7 +4554,7 @@ const PLAYER_DECK_SIZE = DECK_SIZE_CONFIG.player;
 const ENEMY_DECK_SIZE = DECK_SIZE_CONFIG.enemy;
 const LIMITS = { maxHand:8, maxBoard:5, maxMana:8, maxPlayerTurns:80, deckSize:PLAYER_DECK_SIZE, enemyDeckSize:ENEMY_DECK_SIZE, maxCopies:3 };
 
-return { GAME_ID, GAME_VERSION, RULES_VERSION, SUPPORTED_GAME_VERSIONS, SUPPORTED_RULES_VERSIONS, STATE_SCHEMA, OBS_SCHEMA, ACTION_SCHEMA, SUPPORTED_OBS_SCHEMAS, SUPPORTED_ACTION_SCHEMAS, NEUTRAL_CARDS, TOY_CARDS, TOY_LIMITED_CARDS, NEUTRAL_LIMITED_CARDS, NEUTRAL_LIMITED_CARD_IDS, LIMITED_GACHA_CARD_IDS, isLimitedGachaCard, TOKEN_CARDS, CARD_TAGS, TAG_LABELS, CARDS, COLLECTIBLE_CARDS, DRAW_POOL_CARDS, CARD_MAP, getCard, PLAYER_DECK, ENEMY_DECK, LEADERS, DOLL_GIRL_LEADER, ENEMY_LEADERS, ALL_LEADERS, LEADER_MAP, getLeader, BLESSINGS, CURSES, LAWS, DECK_SIZE_CONFIG, PLAYER_DECK_SIZE, ENEMY_DECK_SIZE, LIMITS };
+return { GAME_ID, GAME_VERSION, RULES_VERSION, SUPPORTED_GAME_VERSIONS, SUPPORTED_RULES_VERSIONS, STATE_SCHEMA, OBS_SCHEMA, ACTION_SCHEMA, SUPPORTED_OBS_SCHEMAS, SUPPORTED_ACTION_SCHEMAS, NEUTRAL_CARDS, TOY_CARDS, TOY_LIMITED_CARDS, NEUTRAL_LIMITED_CARDS, NEUTRAL_LIMITED_CARD_IDS, LIMITED_GACHA_CARD_IDS, isLimitedGachaCard, TOKEN_CARDS, MAGIC_SYSTEM, MAGIC_CIRCLES, MAGIC_CARDS, MAGIC_LIMITED_CARDS, MAGIC_LIMITED_CARD_IDS, MAGIC_TOKEN_CARDS, MAGIC_LEADER, CARD_TAGS, TAG_LABELS, CARDS, COLLECTIBLE_CARDS, DRAW_POOL_CARDS, CARD_MAP, getCard, PLAYER_DECK, ENEMY_DECK, LEADERS, DOLL_GIRL_LEADER, ENEMY_LEADERS, ALL_LEADERS, LEADER_MAP, getLeader, BLESSINGS, CURSES, LAWS, DECK_SIZE_CONFIG, PLAYER_DECK_SIZE, ENEMY_DECK_SIZE, LIMITS };
 })());
 
 // ===== src/data/growth.js =====
@@ -4476,6 +4673,46 @@ const CARD_GROWTH_STEPS = {
   neu_l10: ['-', '-', '-', '-', '-', '-', '-', '-', 'c'], // 鏡界 UR: Lv10 コスト8→7
   neu_l11: ['-', '-', '-', 'h', '-', '-', '-', '-', 'a'], // 観測者 UR: 2/5→2/6→3/6
   neu_l12: ['-', '-', '-', 'h', '-', '-', '-', '-', 'a'], // 幼星 UR: 1/1→1/2→2/2（成長量+2/+2は不変）
+  // 魔法の国38種（ユニットはLv5 HP+1・Lv10 攻撃+1、スペルはLv10 コスト-1。
+  // コスト1スペルは下限のため性能変化なし。効果量は原則増やさない）
+  mgc_n01: ['-', '-', '-', 'h', '-', '-', '-', '-', 'a'],
+  mgc_n02: ['-', '-', '-', 'h', '-', '-', '-', '-', 'a'],
+  mgc_n03: ['-', '-', '-', 'h', '-', '-', '-', '-', 'a'],
+  mgc_n04: ['-', '-', '-', 'h', '-', '-', '-', '-', 'a'],
+  mgc_r01: ['-', '-', '-', 'h', '-', '-', '-', '-', 'a'],
+  mgc_r02: ['-', '-', '-', 'h', '-', '-', '-', '-', 'a'],
+  mgc_r03: ['-', '-', '-', 'h', '-', '-', '-', '-', 'a'],
+  mgc_r04: ['-', '-', '-', 'h', '-', '-', '-', '-', 'a'],
+  mgc_r05: ['-', '-', '-', 'h', '-', '-', '-', '-', 'a'],
+  mgc_sr01: ['-', '-', '-', 'h', '-', '-', '-', '-', 'a'],
+  mgc_sr02: ['-', '-', '-', 'h', '-', '-', '-', '-', 'a'],
+  mgc_sr03: ['-', '-', '-', 'h', '-', '-', '-', '-', 'a'],
+  mgc_ur01: ['-', '-', '-', 'h', '-', '-', '-', '-', 'a'],
+  mgc_sr05: ['-', '-', '-', 'h', '-', '-', '-', '-', 'a'],
+  mgc_sr06: ['-', '-', '-', 'h', '-', '-', '-', '-', 'a'],
+  mgc_sr07: ['-', '-', '-', 'h', '-', '-', '-', '-', 'a'],
+  mgc_ur03: ['-', '-', '-', 'h', '-', '-', '-', '-', 'a'],
+  mgc_n06: ['-', '-', '-', '-', '-', '-', '-', '-', 'c'],
+  mgc_n07: ['-', '-', '-', '-', '-', '-', '-', '-', 'c'],
+  mgc_n09: ['-', '-', '-', '-', '-', '-', '-', '-', 'c'],
+  mgc_n11: ['-', '-', '-', '-', '-', '-', '-', '-', 'c'],
+  mgc_n12: ['-', '-', '-', '-', '-', '-', '-', '-', 'c'],
+  mgc_r07: ['-', '-', '-', '-', '-', '-', '-', '-', 'c'],
+  mgc_r08: ['-', '-', '-', '-', '-', '-', '-', '-', 'c'],
+  mgc_r09: ['-', '-', '-', '-', '-', '-', '-', '-', 'c'],
+  mgc_r10: ['-', '-', '-', '-', '-', '-', '-', '-', 'c'],
+  mgc_r11: ['-', '-', '-', '-', '-', '-', '-', '-', 'c'],
+  mgc_sr04: ['-', '-', '-', '-', '-', '-', '-', '-', 'c'],
+  mgc_sr08: ['-', '-', '-', '-', '-', '-', '-', '-', 'c'],
+  mgc_sr09: ['-', '-', '-', '-', '-', '-', '-', '-', 'c'],
+  mgc_sr10: ['-', '-', '-', '-', '-', '-', '-', '-', 'c'],
+  mgc_ur02: ['-', '-', '-', '-', '-', '-', '-', '-', 'c'],
+  mgc_ur04: ['-', '-', '-', '-', '-', '-', '-', '-', 'c'],
+  mgc_ur05: ['-', '-', '-', '-', '-', '-', '-', '-', 'c'],
+  mgc_n05: ['-', '-', '-', '-', '-', '-', '-', '-', '-'],
+  mgc_n08: ['-', '-', '-', '-', '-', '-', '-', '-', '-'],
+  mgc_n10: ['-', '-', '-', '-', '-', '-', '-', '-', '-'],
+  mgc_r06: ['-', '-', '-', '-', '-', '-', '-', '-', '-'],
 };
 
 const STEP_LABELS = {
@@ -4518,6 +4755,8 @@ function applyStep(def, step) {
 
 // 効果文を解決済みパラメータから生成する（Lv1は現行textと一致させる）。
 function cardTextFor(def) {
+  // 魔法の国カードは成長で効果量が変わらないためマスター文をそのまま使う
+  if (def.faction === 'magic') return def.text || '';
   const kw = [];
   if (def.keywords.includes('guard')) kw.push('防壁');
   if (def.keywords.includes('rush'))
@@ -4796,6 +5035,29 @@ function resolveLeader(leaderId, level = 1) {
       text: '忘れられた人形だった少女。仲間の玩具を修理して守り続けてきた。',
     };
   }
+  if (leaderId === 'magic-girl') {
+    // 魔法の国リーダー成長（仮値。データで調整可能）:
+    // Lv1 HP28・初期魔力1・最大魔力5 / Lv5 HP+2 / Lv10 初期魔力2 /
+    // Lv15 HP+2 / Lv20 最大魔力6 / Lv25 HP+2 / Lv30 魔法陣コスト2
+    const hpBonus = (level >= 5 ? 2 : 0) + (level >= 15 ? 2 : 0) +
+      (level >= 25 ? 2 : 0);
+    const initial = level >= 10 ? 2 : 1;
+    const maxPower = level >= 20 ? 6 : 5;
+    const magicCost = level >= 30 ? 2 : 3;
+    return {
+      leaderId, name: '天才魔法少女（仮）', level, maxHp: 28 + hpBonus,
+      countryId: 'magic',
+      magicPower: { initial, max: maxPower },
+      passive: { name: '魔導の探求', trigger: 'onSpellPlay', target: 'none',
+        condition: null, effect: 'gainMagic', value: 1,
+        text: 'スペルを使用するたび魔力+1（魔力はターンをまたいで保持）' },
+      active: { name: '魔法陣展開', trigger: 'active', target: 'magicCircle',
+        condition: null, effect: 'installMagicCircle', value: 1, cost: 0,
+        magicCost, oncePerTurn: true,
+        text: `魔力${magicCost}消費：魔法陣（炎／癒し／知識／増幅）から1つを選んで設置（1ターン1回）` },
+      text: '魔法学院の天才魔法少女（仮名・正式設定は未確定）。',
+    };
+  }
   throw new Error(`unknown player leaderId: ${leaderId}`);
 }
 function leaderGrowthTable(leaderId) {
@@ -4883,10 +5145,12 @@ const COUNTRIES = [
       byDifficulty: 'Normal：既存の報酬抽選表。Hard：未実装のため未公開',
       outfit: '限定衣装：Hard初回攻略報酬予定（未制作・名称未確定）',
     } },
-  { countryId: 'locked-country-2', name: '未公開の国', playable: false,
+  // 魔法の国（基盤実装済み。正式ルート・敵・報酬は未確定のため出発不可）
+  { countryId: 'magic', name: '魔法の国', playable: false,
     rank: 1, slot: 1, assetId: 'world.locked', unlockState: 'locked',
     difficulties: [], destination: null,
-    description: '未公開', bossName: '？？？', feature: '未公開',
+    description: '浮遊する魔法学院を中心とした国。願いと代償を巡る物語（詳細は未公開）。',
+    bossName: '？？？', feature: '魔力蓄積・魔法陣・魔力連鎖・詠唱',
     bosses: [], rewards: null },
 ];
 const DIFFICULTIES = [
@@ -4897,7 +5161,7 @@ const DIFFICULTIES = [
 ];
 const ROUTE_GRAPH = {
   nodes: COUNTRIES.map(c => ({ countryId: c.countryId, playable: c.playable })),
-  edges: [{ from: 'toy', to: 'locked-country-2', locked: true }],
+  edges: [{ from: 'toy', to: 'magic', locked: true }],
 };
 function isPlayableCountryDifficulty(countryId, difficultyId) {
   const c = COUNTRIES.find(x => x.countryId === countryId);
@@ -5493,7 +5757,8 @@ const LIMITED_CARD_ID = LIMITED_CARD.cardId;
 const MIDBOSS_REWARD_CARD_ID = LIMITED_CARD_ID;
 
 // 生成トークン（収集・抽選・デッキ構築の対象外）
-const TOKEN_IDS = ['toy_t01', 'toy_t02', 'toy_t03', 'toy_t04'];
+const TOKEN_IDS = ['toy_t01', 'toy_t02', 'toy_t03', 'toy_t04',
+  'mgc_t01', 'mgc_t02', 'mgc_t03', 'mgc_t04'];
 
 // Phase 10 限定召喚カード7種（収集・編成・強化・図鑑の対象だが、
 // 通常抽選プール CARD_POOL には含めない。入手は限定召喚のみ）
@@ -5521,13 +5786,60 @@ const NEUTRAL_LIMITED_GACHA_CARDS = [
   meta('neu_l11', 'UR', 'neutral', 'unit', 'limited-gacha'),
   meta('neu_l12', 'UR', 'neutral', 'unit', 'limited-gacha'),
 ];
+// 魔法の国 通常28種（正式入手表は未確定。現行抽選プールには含めない）
+const MAGIC_CARDS_META = [
+  meta('mgc_n01', 'N', 'magic', 'unit'),
+  meta('mgc_n02', 'N', 'magic', 'unit'),
+  meta('mgc_n03', 'N', 'magic', 'unit'),
+  meta('mgc_n04', 'N', 'magic', 'unit'),
+  meta('mgc_n05', 'N', 'magic', 'spell'),
+  meta('mgc_n06', 'N', 'magic', 'spell'),
+  meta('mgc_n07', 'N', 'magic', 'spell'),
+  meta('mgc_n08', 'N', 'magic', 'spell'),
+  meta('mgc_n09', 'N', 'magic', 'spell'),
+  meta('mgc_n10', 'N', 'magic', 'spell'),
+  meta('mgc_n11', 'N', 'magic', 'spell'),
+  meta('mgc_n12', 'N', 'magic', 'spell'),
+  meta('mgc_r01', 'R', 'magic', 'unit'),
+  meta('mgc_r02', 'R', 'magic', 'unit'),
+  meta('mgc_r03', 'R', 'magic', 'unit'),
+  meta('mgc_r04', 'R', 'magic', 'unit'),
+  meta('mgc_r05', 'R', 'magic', 'unit'),
+  meta('mgc_r06', 'R', 'magic', 'spell'),
+  meta('mgc_r07', 'R', 'magic', 'spell'),
+  meta('mgc_r08', 'R', 'magic', 'spell'),
+  meta('mgc_r09', 'R', 'magic', 'spell'),
+  meta('mgc_r10', 'R', 'magic', 'spell'),
+  meta('mgc_r11', 'R', 'magic', 'spell'),
+  meta('mgc_sr01', 'SR', 'magic', 'unit'),
+  meta('mgc_sr02', 'SR', 'magic', 'unit'),
+  meta('mgc_sr03', 'SR', 'magic', 'unit'),
+  meta('mgc_sr04', 'SR', 'magic', 'spell'),
+];
+// UR01 は最終ボス初回討伐報酬の候補（正式報酬は未確定）
+const MAGIC_BOSS_REWARD_CARD = meta('mgc_ur01', 'UR', 'magic', 'unit', 'boss-reward');
+// 魔法の国 限定召喚カード10種（入手は魔法の国限定召喚のみ）
+const MAGIC_LIMITED_GACHA_CARDS = [
+  meta('mgc_sr05', 'SR', 'magic', 'unit', 'limited-gacha'),
+  meta('mgc_sr06', 'SR', 'magic', 'unit', 'limited-gacha'),
+  meta('mgc_sr07', 'SR', 'magic', 'unit', 'limited-gacha'),
+  meta('mgc_sr08', 'SR', 'magic', 'spell', 'limited-gacha'),
+  meta('mgc_sr09', 'SR', 'magic', 'spell', 'limited-gacha'),
+  meta('mgc_sr10', 'SR', 'magic', 'spell', 'limited-gacha'),
+  meta('mgc_ur02', 'UR', 'magic', 'spell', 'limited-gacha'),
+  meta('mgc_ur03', 'UR', 'magic', 'unit', 'limited-gacha'),
+  meta('mgc_ur04', 'UR', 'magic', 'spell', 'limited-gacha'),
+  meta('mgc_ur05', 'UR', 'magic', 'spell', 'limited-gacha'),
+];
 const LIMITED_GACHA_CARD_IDS = [
-  ...LIMITED_GACHA_CARDS, ...NEUTRAL_LIMITED_GACHA_CARDS].map(c => c.cardId);
+  ...LIMITED_GACHA_CARDS, ...NEUTRAL_LIMITED_GACHA_CARDS,
+  ...MAGIC_LIMITED_GACHA_CARDS].map(c => c.cardId);
 
-// 収集可能カード全69種のメタ（抽選プール49＋中ボス報酬1＋限定召喚19）
+// 収集可能カード全107種のメタ（抽選プール49＋中ボス報酬1＋限定召喚19＋魔法38）
 const CARD_META = Object.fromEntries(
   [...CARD_POOL, LIMITED_CARD, ...LIMITED_GACHA_CARDS,
-   ...NEUTRAL_LIMITED_GACHA_CARDS].map((c) => [c.cardId, c]),
+   ...NEUTRAL_LIMITED_GACHA_CARDS, ...MAGIC_CARDS_META,
+   MAGIC_BOSS_REWARD_CARD, ...MAGIC_LIMITED_GACHA_CARDS].map((c) => [c.cardId, c]),
 );
 const COLLECTIBLE_CARD_IDS = Object.keys(CARD_META);
 
@@ -5603,6 +5915,26 @@ const PLAYER_LEADERS = {
       text: '修理ゲージ5消費：墓地からコスト3以下の味方ユニット1体を選び再召喚（1ターン1回、マナ消費なし）',
     },
     text: '忘れられた人形だった少女。仲間の玩具を修理して守り続けてきた。',
+  },
+  // 魔法の国リーダー（仮名。攻略後加入の接続点。初期解放には含めない）
+  'magic-girl': {
+    leaderId: 'magic-girl',
+    name: '天才魔法少女（仮）',
+    maxHp: 28,
+    countryId: 'magic',
+    magicPower: { initial: 1, max: 5 },
+    passive: {
+      name: '魔導の探求', trigger: 'onSpellPlay', target: 'none',
+      condition: null, effect: 'gainMagic', value: 1,
+      text: 'スペルを使用するたび魔力+1（魔力はターンをまたいで保持）',
+    },
+    active: {
+      name: '魔法陣展開', trigger: 'active', target: 'magicCircle',
+      condition: null, effect: 'installMagicCircle', value: 1, cost: 0,
+      magicCost: 3, oncePerTurn: true,
+      text: '魔力3消費：魔法陣（炎／癒し／知識／増幅）から1つを選んで設置（1ターン1回）',
+    },
+    text: '魔法学院の天才魔法少女（仮名・正式設定は未確定）。',
   },
 };
 
@@ -5714,7 +6046,7 @@ function getEvent(eventId) {
   return event;
 }
 
-return { CARD_POOL, LIMITED_CARD, LIMITED_CARD_ID, MIDBOSS_REWARD_CARD_ID, TOKEN_IDS, LIMITED_GACHA_CARDS, NEUTRAL_LIMITED_GACHA_CARDS, LIMITED_GACHA_CARD_IDS, CARD_META, COLLECTIBLE_CARD_IDS, INITIAL_UNLOCKED_CARDS, INITIAL_DECK, BETA02_MIGRATION_GRANT, PLAYER_DECK_SIZE, ENEMY_DECK_SIZE, LEGACY_PLAYER_DECK_SIZE, DUPLICATE_MATERIALS, REWARD_TABLE, CHEST_TABLE, PLAYER_LEADERS, WORLD_LAWS, FINALBOSS_LAW_ID, FINALBOSS_LEADER_ID, BLESSINGS, CURSES, TEMP_BUFFS, BLESSING_MAP, CURSE_MAP, TEMP_BUFF_MAP, ALTERNATIVE_COINS, EVENTS, EVENT_MAP, EVENT_IDS, getEvent };
+return { CARD_POOL, LIMITED_CARD, LIMITED_CARD_ID, MIDBOSS_REWARD_CARD_ID, TOKEN_IDS, LIMITED_GACHA_CARDS, NEUTRAL_LIMITED_GACHA_CARDS, MAGIC_CARDS_META, MAGIC_BOSS_REWARD_CARD, MAGIC_LIMITED_GACHA_CARDS, LIMITED_GACHA_CARD_IDS, CARD_META, COLLECTIBLE_CARD_IDS, INITIAL_UNLOCKED_CARDS, INITIAL_DECK, BETA02_MIGRATION_GRANT, PLAYER_DECK_SIZE, ENEMY_DECK_SIZE, LEGACY_PLAYER_DECK_SIZE, DUPLICATE_MATERIALS, REWARD_TABLE, CHEST_TABLE, PLAYER_LEADERS, WORLD_LAWS, FINALBOSS_LAW_ID, FINALBOSS_LEADER_ID, BLESSINGS, CURSES, TEMP_BUFFS, BLESSING_MAP, CURSE_MAP, TEMP_BUFF_MAP, ALTERNATIVE_COINS, EVENTS, EVENT_MAP, EVENT_IDS, getEvent };
 })());
 
 // ===== src/data/assets.js =====
@@ -6865,6 +7197,10 @@ const LIBRARY_BOOKS = [
     locked: false,
     description: '巨大な子供部屋の王国。誰にも遊んでもらえなくなった玩具たちが待っている。',
     feature: '小型人形の展開・再召喚・防壁' },
+  { bookId: 'magic', countryId: 'magic', faction: 'magic',
+    name: '魔法の国の絵本', coverAssetId: 'book.locked',
+    completeCoverAssetId: null, locked: true,
+    description: '未公開', feature: '魔力蓄積・魔法陣・魔力連鎖・詠唱' },
   { bookId: 'locked', countryId: null, faction: null,
     name: '未解放の絵本', coverAssetId: 'book.locked',
     completeCoverAssetId: null, locked: true,
@@ -6947,7 +7283,13 @@ function cardObtainMethod(card) {
   if (card.acquisition === 'limited-gacha')
     return card.faction === 'neutral'
       ? '無属性限定召喚（限定カード）'
-      : 'おもちゃの国限定召喚（限定カード）';
+      : card.faction === 'magic'
+        ? '魔法の国限定召喚（限定カード）'
+        : 'おもちゃの国限定召喚（限定カード）';
+  if (card.faction === 'magic')
+    return card.bossReward
+      ? '魔法の国最終ボス討伐報酬（候補・正式報酬は未確定）'
+      : '魔法の国の報酬（正式な入手表は未確定）';
   if (card.bossReward || card.special) return '中ボス討伐報酬（撃破のたびに獲得、所持上限3枚）';
   if ((card.starter || 0) > 0) return '初期所持';
   if (card.faction === 'neutral') return '冒険の報酬抽選・宝箱・イベント・通常召喚・交換所';
@@ -7409,6 +7751,26 @@ const GACHA_MASTERS = [
     unlockCondition: null,
     pity: null, exchangePointsPerSummon: 0,
     text: 'おもちゃの国の限定カード7種類が排出されます。確定枠はありません。天井ポイント交換があります。' },
+  { gachaId: 'limited-magic', name: '魔法の国限定召喚',
+    bannerTitle: '魔法の国限定召喚（仮）',
+    kind: 'limited', countryId: 'magic', ticketId: 'summon', active: false,
+    // 暫定: SR3%・UR1%（既存限定召喚と同率）。N/R配分・天井ポイント・
+    // 解放タイミングは確認事項のため、魔法の国正式公開まで未開催。
+    // N/R枠は魔法の国通常N12/R11を候補として接続する。
+    rates: { N: 70, R: 26, SR: 3, UR: 1 },
+    poolCardIds: [
+      'mgc_n01', 'mgc_n02', 'mgc_n03', 'mgc_n04', 'mgc_n05', 'mgc_n06',
+      'mgc_n07', 'mgc_n08', 'mgc_n09', 'mgc_n10', 'mgc_n11', 'mgc_n12',
+      'mgc_r01', 'mgc_r02', 'mgc_r03', 'mgc_r04', 'mgc_r05', 'mgc_r06',
+      'mgc_r07', 'mgc_r08', 'mgc_r09', 'mgc_r10', 'mgc_r11',
+      'mgc_sr05', 'mgc_sr06', 'mgc_sr07', 'mgc_sr08', 'mgc_sr09', 'mgc_sr10',
+      'mgc_ur02', 'mgc_ur03', 'mgc_ur04', 'mgc_ur05',
+    ],
+    poolFaction: 'magic',
+    bannerCardIds: ['mgc_ur03', 'mgc_ur05', 'mgc_sr07', 'mgc_ur04'],
+    unlockCondition: 'magic-country-release',
+    pity: null, exchangePointsPerSummon: 0,
+    text: '魔法の国の限定カード10種類が排出されます（未開催・排出率は仮値）。' },
   // 将来枠（未開催）。限定カードの追加開催はここへ定義を追加する。
   { gachaId: 'limited-card', name: '限定召喚（限定カード）',
     bannerTitle: '限定召喚',
@@ -8473,6 +8835,8 @@ const PLAYER_DECK = __sb_exports["PLAYER_DECK"];
 const ENEMY_DECK = __sb_exports["ENEMY_DECK"];
 const LEADERS = __sb_exports["LEADERS"];
 const LIMITS = __sb_exports["LIMITS"];
+const MAGIC_SYSTEM = __sb_exports["MAGIC_SYSTEM"];
+const MAGIC_CIRCLES = __sb_exports["MAGIC_CIRCLES"];
 const BLESSINGS = __sb_exports["BLESSINGS"];
 const CURSES = __sb_exports["CURSES"];
 const GAME_ID = __sb_exports["GAME_ID"];
@@ -8772,6 +9136,10 @@ class Battle {
     this.ledger = { generated: [], vanished: [] }; // 生成／消滅台帳
     this.guardStalemate = [0, 0]; // Phase 06.7 防壁膠着ターン数（陣営別・上限5）
     this.leaderAuras = [[], []]; // Phase 08 リーダー付与永続効果（陣営別・同一ID重複なし）
+    // 魔法の国: 魔力・魔法陣・連鎖・詠唱（陣営別。魔力は固有リーダーのみ）
+    this.magic = [this._freshMagic(0), this._freshMagic(1)];
+    this.handCostDelta = [[], []]; // 手札コスト軽減（hand と平行、最低コスト1）
+    this.nextChantOrder = 1;
     // Phase 12: 解決途中の選択待ち（星屑の羅針盤: ドロー後に手札1枚を
     // 山札の底へ戻す選択）。選択が終わるまで他の行動は合法手にならない。
     this.pendingChoice = null;
@@ -8813,12 +9181,14 @@ class Battle {
     return this.runEffects?.tempBuffs?.[cardId] ?? null;
   }
   // 手札から使用する際の実効コスト（side0の一時強化・金色のぜんまいを反映、最低1）。
-  effectiveCost(side, cardId, level = null) {
+  effectiveCost(side, cardId, level = null, handIndex = null) {
     this._ensureState();
     const card = this._card(side, cardId, level);
     let cost = card.cost;
     const tb = this._tempBuff(side, cardId);
     if (tb) cost += tb.cost;
+    if (handIndex !== null && handIndex !== undefined)
+      cost -= this.handCostDelta?.[side]?.[handIndex] ?? 0;
     if (side === 0 && card.kind === 'unit' && this._hasBlessing('golden-windup') &&
         !this.firstSummonDiscountUsed) cost -= 1;
     return Math.max(1, cost);
@@ -8896,6 +9266,24 @@ class Battle {
         this.leaderAuras.some(a => !Array.isArray(a)))
       this.leaderAuras = [[], []]; // 旧セーブ補完（deserialize側で盤面から移行）
     if (this.firstSummonDiscountUsed === undefined) this.firstSummonDiscountUsed = false;
+    if (!Array.isArray(this.magic) || this.magic.length !== 2)
+      this.magic = [this._freshMagic(0), this._freshMagic(1)]; // 旧セーブ補完
+    for (let s2 = 0; s2 < 2; s2++) {
+      const fresh = this._freshMagic(s2);
+      const m = this.magic[s2] ?? {};
+      this.magic[s2] = { ...fresh, ...m,
+        chanting: Array.isArray(m.chanting) ? m.chanting : [],
+        circle: m.circle ?? null, lastSpell: m.lastSpell ?? null };
+    }
+    if (!Array.isArray(this.handCostDelta) || this.handCostDelta.length !== 2)
+      this.handCostDelta = [[], []];
+    for (let s2 = 0; s2 < 2; s2++) {
+      if (!Array.isArray(this.handCostDelta[s2])) this.handCostDelta[s2] = [];
+      while (this.handCostDelta[s2].length < this.hand[s2].length)
+        this.handCostDelta[s2].push(0);
+      this.handCostDelta[s2].length = this.hand[s2].length;
+    }
+    if (this.nextChantOrder === undefined) this.nextChantOrder = 1;
     if (this.nextGraveOrder === undefined) this.nextGraveOrder = 1;
     if (this._chainActive === undefined) { this._chainActive = false; this._chainCount = 0; }
     for (let s = 0; s < 2; s++) {
@@ -9010,6 +9398,14 @@ class Battle {
   // summonsThisTurn>=N / spellsThisTurn>=N / destroyedCount>=N / boardCount>=N）
   _conditionMet(side, condition) {
     if (!condition) return true;
+    if (condition === 'circleActive') return !!this.magic[side].circle;
+    if (condition === 'chantingActive')
+      return this.magic[side].chanting.length > 0;
+    const chainM = /^chain>=(\d+)$/.exec(condition);
+    if (chainM) {
+      const chain = this._chainContext ?? this.magic[side].chain;
+      return chain >= Number(chainM[1]);
+    }
     const m = /^(allyCount|handCount|summonsThisTurn|spellsThisTurn|destroyedCount|boardCount)(>=|<=)(\d+)$/
       .exec(condition);
     if (!m) throw new Error(`unknown effect condition: ${condition}`);
@@ -9325,6 +9721,7 @@ class Battle {
     if (this.winner !== null) {
       this.phase = 'finished';
       this._clearLeaderAuras();
+      for (let s2 = 0; s2 < 2; s2++) this.magic[s2].circle = null; // 魔法陣は戦闘終了でリセット
       this._emit('game_end', { winner: this.winner, hp: [...this.hp], playerTurns: this.playerTurns,
         boss: this.boss ? this.boss.kind : null });
     }
@@ -9336,6 +9733,226 @@ class Battle {
   }
 
   // ---------- announcements ----------
+
+  // ---------- 魔法の国: 魔力蓄積・魔法陣・魔力連鎖・詠唱 ----------
+  // 魔力/魔法陣は魔法の国リーダー固有、連鎖/詠唱は全リーダー共通。
+  // 通常マナとは分離し、効果・表示・AIから共通参照できる状態に置く。
+  _freshMagic(side) {
+    const mp = this.leaders?.[side]?.magicPower ?? null;
+    return { power: mp ? mp.initial : null, maxPower: mp ? mp.max : null,
+      circle: null, chain: 0, spellsThisTurn: 0, firstSpellDone: false,
+      chanting: [], lastSpell: null };
+  }
+  _gainMagic(side, amount, source) {
+    const m = this.magic[side];
+    if (m.power === null || amount <= 0) return false;
+    const before = m.power;
+    m.power = Math.min(m.maxPower, m.power + amount);
+    if (m.power !== before)
+      this._emit('magic_gain', { side, amount: m.power - before,
+        power: m.power, maxPower: m.maxPower, source });
+    return m.power !== before;
+  }
+  _spellDamageBonus(side, sourceCardId) {
+    // 炎の魔法陣: スペル／詠唱発動のダメージのみ増幅（暫定仕様）
+    if (!sourceCardId || CARD_MAP[sourceCardId]?.kind !== 'spell') return 0;
+    const c = this.magic[side].circle;
+    return c?.circleId === 'flame' ? c.level : 0;
+  }
+  _registerSpellUse(side, cardId) {
+    // スペル使用（詠唱は開始時）の共通加算。連鎖は使用中スペルを含む。
+    const m = this.magic[side];
+    const first = !m.firstSpellDone;
+    m.spellsThisTurn += 1;
+    this.turnStats[side].spells += 1;
+    m.chain += 1;
+    if (first) {
+      // 連鎖を紡ぐ魔女: 追加連鎖（スペル使用数には数えない）
+      for (const u of this.board[side]) {
+        const c = this._card(side, u.cardId, u.level ?? 1);
+        for (const e of c.effects)
+          if (e.effect === 'extraChainFirst') {
+            m.chain += e.value;
+            this._emit('magic_chain_extra', { side, amount: e.value,
+              chain: m.chain, sourceCardId: u.cardId });
+          }
+      }
+    }
+    m.firstSpellDone = true;
+    m.lastSpell = { cardId, cost: CARD_MAP[cardId]?.cost ?? 0,
+      turn: this.playerTurns };
+    this._emit('magic_chain', { side, chain: m.chain,
+      spellsThisTurn: m.spellsThisTurn, cardId });
+    // パッシブ「魔導の探求」
+    if (this.leaders[side].passive?.effect === 'gainMagic')
+      this._gainMagic(side, this.leaders[side].passive.value ?? 1, 'passive');
+    // 魔法陣（知識・増幅）: 毎ターン最初のスペル使用時
+    if (first && m.circle) {
+      if (m.circle.circleId === 'knowledge') {
+        this._emit('magic_circle_trigger', { side, circleId: 'knowledge',
+          level: m.circle.level });
+        this._drawN(side, m.circle.level, 'magic-circle');
+      } else if (m.circle.circleId === 'amplification') {
+        this._emit('magic_circle_trigger', { side, circleId: 'amplification',
+          level: m.circle.level });
+        this._gainMagic(side, m.circle.level, 'magic-circle');
+      }
+    }
+    // 永遠の魔導書: 3回使用するたびドロー
+    if (m.spellsThisTurn % 3 === 0)
+      for (const aura of this.leaderAuras[side])
+        if (aura.kind === 'drawEvery3Spells') {
+          this._trackEffect('leaderAura');
+          this._emit('leader_aura_trigger', { side, auraId: aura.id,
+            sourceCardId: aura.sourceCardId, kind: aura.kind,
+            spellsThisTurn: m.spellsThisTurn });
+          this._drawN(side, aura.value ?? 1, 'leaderAura');
+        }
+    return m.chain;
+  }
+  _setCircle(side, circleId, source) {
+    const m = this.magic[side];
+    const prev = m.circle ? { ...m.circle } : null;
+    m.circle = { circleId, level: 1 }; // 上書きはLv1から
+    this._emit('magic_circle_installed', { side, circleId, level: 1,
+      prevCircleId: prev?.circleId ?? null, source });
+    // 魔力の根源・アルカナ: 設置・変更時（強化では発動しない）
+    for (const u of [...this.board[side]]) {
+      if (!this._unit(side, u.uid)) continue;
+      const c = this._card(side, u.cardId, u.level ?? 1);
+      for (const e of c.effects) {
+        if (e.effect !== 'circleChangeBlast') continue;
+        this._trackEffect(e.effect);
+        const enemy = this._other(side);
+        for (const t of [...this.board[enemy]]) {
+          t.hp -= e.value;
+          this._emit('damage', { side: enemy, uid: t.uid, cardId: t.cardId,
+            amount: e.value, hp: t.hp, sourceCardId: u.cardId });
+        }
+      }
+    }
+    this._resolveDeaths();
+  }
+  _enhanceCircle(side, toMax, source) {
+    const m = this.magic[side];
+    if (!m.circle || m.circle.level >= MAGIC_SYSTEM.circleMaxLevel) {
+      this._emit('effect_fizzle', { side, effect: 'enhanceCircle',
+        source, reason: m.circle ? 'max_level' : 'no_circle' });
+      return false;
+    }
+    m.circle.level = toMax ? MAGIC_SYSTEM.circleMaxLevel : m.circle.level + 1;
+    this._emit('magic_circle_enhanced', { side, circleId: m.circle.circleId,
+      level: m.circle.level, source });
+    return true;
+  }
+  _destroyCircle(side, source) {
+    const m = this.magic[side];
+    if (!m.circle) return false;
+    this._emit('magic_circle_destroyed', { side,
+      circleId: m.circle.circleId, level: m.circle.level, source });
+    m.circle = null;
+    return true;
+  }
+  _chantStart(side, card, level, generated, chainAtStart) {
+    let turns = card.chantTurns;
+    if (card.chantChainDiscount &&
+        chainAtStart >= card.chantChainDiscount.threshold)
+      turns = card.chantChainDiscount.turns;
+    const entry = { uid: this.nextUid++, cardId: card.cardId, level,
+      generated: !!generated, remaining: turns, order: this.nextChantOrder++,
+      chainAtStart };
+    this.magic[side].chanting.push(entry);
+    this._emit('chant_start', { side, uid: entry.uid, cardId: card.cardId,
+      remaining: turns, chainAtStart });
+    return entry;
+  }
+  _chantToGraveyard(side, entry) {
+    this.graveyard[side].push(entry.cardId);
+    this.graveyardInstances[side].push({ uid: entry.uid,
+      cardId: entry.cardId, order: this.nextGraveOrder++,
+      level: entry.level, generated: entry.generated });
+  }
+  _resolveChant(side, entry) {
+    // 連鎖条件は開始時、魔法陣増幅は発動時。連鎖・魔力は再加算しない。
+    const card = this._card(side, entry.cardId, entry.level ?? 1);
+    this._emit('chant_resolve', { side, uid: entry.uid,
+      cardId: entry.cardId, chainAtStart: entry.chainAtStart });
+    const prevContext = this._chainContext;
+    this._chainContext = entry.chainAtStart;
+    try {
+      for (const e of card.effects)
+        if (e.trigger === 'onChant')
+          this._applyEffect(side, e, null, null, entry.cardId);
+    } finally { this._chainContext = prevContext; }
+    this._chantToGraveyard(side, entry);
+    // 星詠みの預言者
+    for (const u of [...this.board[side]]) {
+      if (!this._unit(side, u.uid)) continue;
+      const c = this._card(side, u.cardId, u.level ?? 1);
+      for (const e of c.effects) {
+        if (e.effect !== 'chantResolveDrawBuff') continue;
+        this._trackEffect(e.effect);
+        this._drawN(side, e.value, 'effect');
+        u.atk += e.value2; u.hp += e.value2; u.maxHp += e.value2;
+        this._emit('buff', { side, uid: u.uid, cardId: u.cardId,
+          atk: u.atk, hp: u.hp, amountAtk: e.value2, amountHp: e.value2,
+          source: 'chantResolve' });
+      }
+    }
+    this._resolveDeaths();
+  }
+  _triggerAllChants(side, source) {
+    // 開始順に即時発動（発動中に増えた詠唱も開始順で続けて発動）
+    let guard = 0;
+    while (this.magic[side].chanting.length && this.winner === null) {
+      if (++guard > 50) throw new Error('chant trigger loop');
+      const entry = [...this.magic[side].chanting]
+        .sort((a, b) => a.order - b.order)[0];
+      this.magic[side].chanting =
+        this.magic[side].chanting.filter(x => x.uid !== entry.uid);
+      this._emit('chant_triggered', { side, uid: entry.uid,
+        cardId: entry.cardId, source });
+      this._resolveChant(side, entry);
+    }
+  }
+  _reduceChantEntry(side, entry, amount, source) {
+    entry.remaining -= amount;
+    this._emit('chant_count_changed', { side, uid: entry.uid,
+      cardId: entry.cardId, remaining: entry.remaining, source });
+    if (entry.remaining <= 0) {
+      this.magic[side].chanting =
+        this.magic[side].chanting.filter(x => x.uid !== entry.uid);
+      this._resolveChant(side, entry);
+    }
+  }
+  _cancelChantEntry(side, entry, source) {
+    this.magic[side].chanting =
+      this.magic[side].chanting.filter(x => x.uid !== entry.uid);
+    this._emit('chant_cancelled', { side, uid: entry.uid,
+      cardId: entry.cardId, source });
+    this._chantToGraveyard(side, entry); // マナは返還しない
+  }
+  _turnStartChants(side) {
+    // 自ターン開始時にカウント-1、0で開始順に即時発動
+    const entries = [...this.magic[side].chanting]
+      .sort((a, b) => a.order - b.order);
+    const due = [];
+    for (const entry of entries) {
+      entry.remaining -= 1;
+      this._emit('chant_count_changed', { side, uid: entry.uid,
+        cardId: entry.cardId, remaining: entry.remaining,
+        source: 'turn-start' });
+      if (entry.remaining <= 0) due.push(entry);
+    }
+    for (const entry of due) {
+      if (this.winner !== null) return;
+      if (!this.magic[side].chanting.some(x => x.uid === entry.uid)) continue;
+      this.magic[side].chanting =
+        this.magic[side].chanting.filter(x => x.uid !== entry.uid);
+      this._resolveChant(side, entry);
+    }
+  }
+
   announcements() {
     this._ensureState();
     const out = [];
@@ -9477,12 +10094,18 @@ class Battle {
     }
     this.skillUsed[p] = false;
     this.turnStats[p] = { summons: 0, spells: 0 };
+    this.magic[p].chain = 0;
+    this.magic[p].spellsThisTurn = 0;
+    this.magic[p].firstSpellDone = false;
+    this.magic[p].lastSpell = null;
     this.effectUses = [{}, {}]; // ターン回数制限は各プレイヤーターンでリセット
     for (const u of this.board[p]) u.attacked = false;
     this._emit('turn_start', { side: p, playerTurns: this.playerTurns, maxMana: this.maxMana[p],
       announcements: this.announcements() });
     if (!initial) this._draw(p, 'turn');
     this._resolve();
+    if (this.winner !== null) return;
+    if (!initial) { this._turnStartChants(p); this._resolve(); }
     if (this.winner !== null) return;
     // Phase 12 時を告げる車掌: 自ターン開始時、通常ドロー後に手札が
     // 閾値（2枚）以下なら追加で1枚引く（重複付与なし・初ターンは通常
@@ -9676,7 +10299,8 @@ class Battle {
     return card.effects.find(e =>
       ['onPlay', 'onSummon'].includes(e.trigger) && e.choice !== false &&
       ['enemyUnit', 'allyUnit', 'anyUnit', 'allyAndEnemy',
-        'twoAllyDolls', 'graveyardCard', 'graveyardUnit'].includes(e.target)) || null;
+        'twoAllyDolls', 'graveyardCard', 'graveyardUnit',
+        'enemyAny', 'allyChant', 'enemyChant', 'handSpell'].includes(e.target)) || null;
   }
   // 墓地選択候補（生成カードは再利用不可で無限循環を防ぐ）
   _graveyardChoices(side, e) {
@@ -9721,7 +10345,14 @@ class Battle {
     this.hand[side].forEach((cardId, handIndex) => {
       const level = this.handCardLevel(side, handIndex);
       const card = this._card(side, cardId, level);
-      if (this.effectiveCost(side, cardId, level) > this.mana[side]) return;
+      if (this.effectiveCost(side, cardId, level, handIndex) > this.mana[side]) return;
+      if (card.chantTurns &&
+          this.magic[side].chanting.length >= MAGIC_SYSTEM.chantSlots) return;
+      if (card.effects.some(e => e.effect === 'enhanceCircle') &&
+          (!this.magic[side].circle ||
+           this.magic[side].circle.level >= MAGIC_SYSTEM.circleMaxLevel)) return;
+      if (card.effects.some(e => e.effect === 'grantLeaderAura' &&
+          this.leaderAuras[side].some(a => a.id === e.auraId))) return;
       if (card.kind === 'unit' && this.board[side].length >= LIMITS.maxBoard) return;
       const rc = this._resurrectChoiceEffect(card);
       if (rc) {
@@ -9755,13 +10386,38 @@ class Battle {
           actions.push({ type: 'play', handIndex, target: null });
         } else for (const g of eligible)
           actions.push({ type: 'play', handIndex, target: { graveyardUid: g.uid } });
+      } else if (te && te.target === 'enemyAny') {
+        for (const u of this.board[this._other(side)])
+          actions.push({ type: 'play', handIndex,
+            target: { kind: 'unit', side: this._other(side), uid: u.uid } });
+        actions.push({ type: 'play', handIndex,
+          target: { kind: 'leader', side: this._other(side) } });
+      } else if (te && (te.target === 'allyChant' || te.target === 'enemyChant')) {
+        const owner = te.target === 'allyChant' ? side : this._other(side);
+        const chants = this.magic[owner].chanting;
+        if (!chants.length) {
+          if (card.kind === 'spell') return; // 対象なしスペルは使用不可
+          actions.push({ type: 'play', handIndex, target: null });
+        } else for (const c of chants)
+          actions.push({ type: 'play', handIndex,
+            target: { side: owner, chantUid: c.uid } });
+      } else if (te && te.target === 'handSpell') {
+        const chainAfter = this.magic[side].chain + 1;
+        const spells = this.hand[side].map((id, i) => [id, i])
+          .filter(([id, i]) => i !== handIndex &&
+            CARD_MAP[id]?.kind === 'spell');
+        if (chainAfter >= (te.chainThreshold ?? 0) && spells.length)
+          for (const [, i] of spells)
+            actions.push({ type: 'play', handIndex, target: { handIndex: i } });
+        else actions.push({ type: 'play', handIndex, target: null });
       } else if (te) {
         const targets = this._targetUnits(side, te.target);
         if (card.kind === 'spell' && targets.length === 0) return;
         if (targets.length === 0) actions.push({ type: 'play', handIndex, target: null });
         else for (const t of targets) actions.push({ type: 'play', handIndex, target: t });
       } else {
-        if (card.kind === 'spell' && card.effects.some(e => e.target === 'allEnemyUnits') &&
+        if (card.kind === 'spell' && !card.chantTurns &&
+            card.effects.some(e => e.target === 'allEnemyUnits') &&
             this.board[this._other(side)].length === 0 &&
             // Phase 10: 段階効果でリーダー付与が発動する場合は敵不在でも使用可
             !card.effects.some(e => (e.tiers ?? []).some(t => t.aura &&
@@ -9783,7 +10439,12 @@ class Battle {
     }
     const active = this.leaders[side].active;
     if (active && !this.skillUsed[side] && this.mana[side] >= (active.cost ?? 0)) {
-      if (['resurrect', 'resummon'].includes(active.effect)) {
+      if (active.effect === 'installMagicCircle') {
+        if (this.magic[side].power !== null &&
+            this.magic[side].power >= (active.magicCost ?? 0))
+          for (const c of MAGIC_CIRCLES)
+            actions.push({ type: 'leaderSkill', target: { circleId: c.circleId } });
+      } else if (['resurrect', 'resummon'].includes(active.effect)) {
         if (this.gauge[side] >= (active.gaugeCost ?? 0) &&
             this.board[side].length < LIMITS.maxBoard)
           for (const g of this._eligibleGraveyard(side, active.maxCost ?? 3))
@@ -9812,14 +10473,24 @@ class Battle {
     if (action.type === 'play') {
       let target = action.target ?? null;
       if (target && target.graveyardUid !== undefined) target = { graveyardUid: target.graveyardUid };
+      else if (target && target.chantUid !== undefined)
+        target = { side: target.side, chantUid: target.chantUid };
+      else if (target && target.handIndex !== undefined)
+        target = { handIndex: target.handIndex };
       else if (target && Array.isArray(target.targets))
         target = { targets: target.targets.map(t => ({ side: t.side, uid: t.uid })) };
+      else if (target && target.kind === 'leader')
+        target = { kind: 'leader', side: target.side };
+      else if (target && target.kind === 'unit')
+        target = { kind: 'unit', side: target.side, uid: target.uid };
       else if (target) target = { side: target.side, uid: target.uid };
       return { type: 'play', handIndex: action.handIndex, target };
     }
     if (action.type === 'leaderSkill') {
       if (action.target && action.target.graveyardUid !== undefined)
         return { type: 'leaderSkill', target: { graveyardUid: action.target.graveyardUid } };
+      if (action.target && action.target.circleId !== undefined)
+        return { type: 'leaderSkill', target: { circleId: action.target.circleId } };
       return { type: 'leaderSkill' };
     }
     if (action.type === 'chooseHand')
@@ -9862,6 +10533,17 @@ class Battle {
         this._updateGuardStalemate(side);
         this._turnEndEffects(side);
         this._resolve();
+        // 癒しの魔法陣（自ターン終了時）→ 連鎖リセット（条件判定の後）
+        if (this.winner === null && this.magic[side].circle?.circleId === 'healing') {
+          this._emit('magic_circle_trigger', { side, circleId: 'healing',
+            level: this.magic[side].circle.level });
+          this._healLeader(side, this.magic[side].circle.level * 2,
+            'magic-circle');
+        }
+        if (this.magic[side].chain > 0)
+          this._emit('magic_chain_reset', { side, chain: this.magic[side].chain });
+        this.magic[side].chain = 0;
+        this.magic[side].lastSpell = null;
         this._emit('turn_end', { side });
         this.actionCount++;
         if (this.winner === null) this._startTurn(this._other(side));
@@ -9886,6 +10568,7 @@ class Battle {
     this.hand[side].splice(handIndex, 1);
     this.handCardLevels[side].splice(handIndex, 1);
     this.handGenerated[side].splice(handIndex, 1);
+    this.handCostDelta[side].splice(handIndex, 1);
     this.deck[side].unshift(cardId);
     this.deckCardLevels[side].unshift(level);
     this.deckGenerated[side].unshift(generated);
@@ -9900,11 +10583,16 @@ class Battle {
     const cardId = this.hand[side][handIndex];
     const level = this.handCardLevel(side, handIndex);
     const card = this._card(side, cardId, level);
-    const cost = this.effectiveCost(side, cardId, level);
+    const cost = this.effectiveCost(side, cardId, level, handIndex);
     const generated = !!this.handGenerated[side][handIndex];
     this.hand[side].splice(handIndex, 1);
     this.handCardLevels[side].splice(handIndex, 1);
     this.handGenerated[side].splice(handIndex, 1);
+    this.handCostDelta[side].splice(handIndex, 1);
+    // 手札対象は使用カード除去後のインデックスへ補正する
+    if (target && target.handIndex !== undefined &&
+        target.handIndex > handIndex)
+      target = { handIndex: target.handIndex - 1 };
     this.mana[side] -= cost;
     this._emit('card_played', { side, cardId, cost, baseCost: card.cost, target: target ?? null });
     if (card.kind === 'unit') {
@@ -9922,25 +10610,38 @@ class Battle {
       }
       this._onSummonEffects(side, summoned, target);
     } else {
-      this.turnStats[side].spells += 1;
-      const spellUid = this.nextUid++;
-      this.graveyard[side].push(cardId);
-      this.graveyardInstances[side].push(
-        { uid: spellUid, cardId, order: this.nextGraveOrder++, level, generated });
-      // 解決中スペル自身は墓地回収・山札戻しの対象にしない（自己循環防止）
-      this._resolvingSpellUid = spellUid;
-      try {
-        for (const e of card.effects) this._applyEffect(side, e, target, null, cardId);
-      } finally { this._resolvingSpellUid = null; }
-      this._onSpellPlayEffects(side);
-      this._resolveDeaths();
+      // 連鎖・魔力は使用時（詠唱は開始時）に加算し、使用中スペルを含む
+      const chain = this._registerSpellUse(side, cardId);
+      if (card.chantTurns) {
+        this._chantStart(side, card, level, generated, chain);
+        this._onSpellPlayEffects(side);
+        this._resolveDeaths();
+      } else {
+        const spellUid = this.nextUid++;
+        this.graveyard[side].push(cardId);
+        this.graveyardInstances[side].push(
+          { uid: spellUid, cardId, order: this.nextGraveOrder++, level, generated });
+        // 解決中スペル自身は墓地回収・山札戻しの対象にしない（自己循環防止）
+        this._resolvingSpellUid = spellUid;
+        const prevContext = this._chainContext;
+        this._chainContext = chain;
+        try {
+          for (const e of card.effects) this._applyEffect(side, e, target, null, cardId);
+        } finally { this._resolvingSpellUid = null; this._chainContext = prevContext; }
+        this._onSpellPlayEffects(side);
+        this._resolveDeaths();
+      }
     }
   }
 
   _onSummonEffects(side, unit, target) {
     const card = this._card(side, unit.cardId, unit.level ?? 1);
-    for (const e of card.effects)
-      if (e.trigger === 'onSummon') this._applyEffect(side, e, target, unit);
+    const prevContext = this._chainContext;
+    this._chainContext = this.magic[side].chain; // 召喚直前の連鎖数
+    try {
+      for (const e of card.effects)
+        if (e.trigger === 'onSummon') this._applyEffect(side, e, target, unit);
+    } finally { this._chainContext = prevContext; }
   }
   _onSpellPlayEffects(side) {
     for (const u of [...this.board[side]]) {
@@ -10028,11 +10729,12 @@ class Battle {
         break;
       }
       case 'damage': {
+        const amount = e.value + this._spellDamageBonus(side, sourceCardId);
         if (e.target === 'allEnemyUnits') {
-          for (const u of [...this.board[enemy]]) { u.hp -= e.value; this._emit('damage', { side: enemy, uid: u.uid, cardId: u.cardId, amount: e.value, hp: u.hp, sourceCardId: sourceUnit?.cardId ?? sourceCardId }); }
+          for (const u of [...this.board[enemy]]) { u.hp -= amount; this._emit('damage', { side: enemy, uid: u.uid, cardId: u.cardId, amount, hp: u.hp, sourceCardId: sourceUnit?.cardId ?? sourceCardId }); }
         } else if (target && target.uid !== undefined) {
           const f = this._findUnit(target.uid);
-          if (f) { f.unit.hp -= e.value; this._emit('damage', { side: f.side, uid: f.unit.uid, cardId: f.unit.cardId, amount: e.value, hp: f.unit.hp, sourceCardId: sourceUnit?.cardId ?? sourceCardId }); }
+          if (f) { f.unit.hp -= amount; this._emit('damage', { side: f.side, uid: f.unit.uid, cardId: f.unit.cardId, amount, hp: f.unit.hp, sourceCardId: sourceUnit?.cardId ?? sourceCardId }); }
           else this._emit('effect_fizzle', { side, effect: e.effect });
         } else this._emit('effect_fizzle', { side, effect: e.effect });
         break;
@@ -10099,8 +10801,9 @@ class Battle {
         break;
       }
       case 'damageLeader': {
-        this.hp[enemy] -= e.value;
-        this._emit('damage_leader', { side: enemy, amount: e.value, hp: this.hp[enemy],
+        const amount = e.value + this._spellDamageBonus(side, sourceCardId);
+        this.hp[enemy] -= amount;
+        this._emit('damage_leader', { side: enemy, amount, hp: this.hp[enemy],
           sourceCardId: sourceUnit?.cardId ?? sourceCardId });
         break;
       }
@@ -10549,6 +11252,217 @@ class Battle {
           sourceCardId: sourceUnit?.cardId ?? sourceCardId, random: true });
         break;
       }
+      case 'drawChain': {
+        const chain = this._chainContext ?? this.magic[side].chain;
+        this._drawN(side, chain >= (e.chainThreshold ?? 0) ? e.value2 : e.value,
+          'effect');
+        break;
+      }
+      case 'damageEnemyAny': {
+        const chain = this._chainContext ?? this.magic[side].chain;
+        const amount = (chain >= (e.chainThreshold ?? 0) ? e.value2 : e.value) +
+          this._spellDamageBonus(side, sourceCardId);
+        if (target?.kind === 'leader') {
+          this.hp[enemy] -= amount;
+          this._emit('damage_leader', { side: enemy, amount,
+            hp: this.hp[enemy], sourceCardId });
+        } else if (target?.uid !== undefined) {
+          const f = this._findUnit(target.uid);
+          if (f) { f.unit.hp -= amount;
+            this._emit('damage', { side: f.side, uid: f.unit.uid,
+              cardId: f.unit.cardId, amount, hp: f.unit.hp, sourceCardId }); }
+          else this._emit('effect_fizzle', { side, effect: e.effect });
+        } else this._emit('effect_fizzle', { side, effect: e.effect });
+        break;
+      }
+      case 'gainMagicOrHeal': {
+        if (this.magic[side].power !== null)
+          this._gainMagic(side, e.value, sourceCardId);
+        else this._healLeader(side, e.value2, 'effect', sourceCardId);
+        break;
+      }
+      case 'buffAndGuard': {
+        const f = target && target.uid !== undefined ? this._findUnit(target.uid) : null;
+        if (f) {
+          f.unit.atk += e.value; f.unit.hp += e.value2; f.unit.maxHp += e.value2;
+          this._emit('buff', { side: f.side, uid: f.unit.uid,
+            cardId: f.unit.cardId, atk: f.unit.atk, hp: f.unit.hp,
+            amountAtk: e.value, amountHp: e.value2, sourceCardId });
+          this._grantKeyword(f.side, f.unit, 'guard', sourceCardId);
+        } else this._emit('effect_fizzle', { side, effect: e.effect });
+        break;
+      }
+      case 'reduceChant': {
+        const entry = this.magic[side].chanting
+          .find(c => c.uid === target?.chantUid);
+        if (entry) this._reduceChantEntry(side, entry, e.value,
+          sourceUnit?.cardId ?? sourceCardId);
+        else this._emit('effect_fizzle', { side, effect: e.effect,
+          reason: 'no_target' });
+        break;
+      }
+      case 'reduceAllChants': {
+        const entries = [...this.magic[side].chanting]
+          .sort((a, b) => a.order - b.order);
+        for (const entry of entries) {
+          if (!this.magic[side].chanting.some(c => c.uid === entry.uid))
+            continue;
+          this._reduceChantEntry(side, entry, e.value,
+            sourceUnit?.cardId ?? sourceCardId);
+          if (this.winner !== null) break;
+        }
+        break;
+      }
+      case 'delayChantDraw': {
+        const entry = this.magic[enemy].chanting
+          .find(c => c.uid === target?.chantUid);
+        if (entry) {
+          entry.remaining = Math.min(MAGIC_SYSTEM.chantMaxRemaining,
+            entry.remaining + e.value);
+          this._emit('chant_count_changed', { side: enemy, uid: entry.uid,
+            cardId: entry.cardId, remaining: entry.remaining,
+            source: sourceCardId });
+        } else this._emit('effect_fizzle', { side, effect: e.effect,
+          reason: 'no_target' });
+        this._drawN(side, e.value2, 'effect');
+        break;
+      }
+      case 'consumeChainDamage': {
+        const consumed = this.magic[side].chain;
+        this.magic[side].chain = 0;
+        this._emit('magic_chain_reset', { side, chain: consumed,
+          source: sourceCardId });
+        const amount = consumed + this._spellDamageBonus(side, sourceCardId);
+        if (target?.kind === 'leader') {
+          this.hp[enemy] -= amount;
+          this._emit('damage_leader', { side: enemy, amount,
+            hp: this.hp[enemy], sourceCardId });
+        } else if (target?.uid !== undefined) {
+          const f = this._findUnit(target.uid);
+          if (f) { f.unit.hp -= amount;
+            this._emit('damage', { side: f.side, uid: f.unit.uid,
+              cardId: f.unit.cardId, amount, hp: f.unit.hp, sourceCardId }); }
+          else this._emit('effect_fizzle', { side, effect: e.effect });
+        } else this._emit('effect_fizzle', { side, effect: e.effect });
+        break;
+      }
+      case 'enhanceCircle':
+        this._enhanceCircle(side, false, sourceCardId);
+        break;
+      case 'enhanceCircleMax':
+        this._enhanceCircle(side, true, sourceUnit?.cardId ?? sourceCardId);
+        break;
+      case 'enhanceCircleMaxAndRefill': {
+        this._enhanceCircle(side, true, sourceUnit?.cardId ?? sourceCardId);
+        if (this.magic[side].power !== null)
+          this._gainMagic(side,
+            this.magic[side].maxPower - this.magic[side].power,
+            sourceUnit?.cardId ?? sourceCardId);
+        break;
+      }
+      case 'cancelEnemyChant': {
+        const entry = this.magic[enemy].chanting
+          .find(c => c.uid === target?.chantUid);
+        if (entry) this._cancelChantEntry(enemy, entry, sourceCardId);
+        else this._emit('effect_fizzle', { side, effect: e.effect,
+          reason: 'no_target' });
+        const chain = this._chainContext ?? this.magic[side].chain;
+        if (chain >= (e.chainThreshold ?? 0))
+          this._destroyCircle(enemy, sourceCardId);
+        break;
+      }
+      case 'triggerAllChants':
+        this._triggerAllChants(side, sourceUnit?.cardId ?? sourceCardId);
+        break;
+      case 'chainBlast': {
+        const amount = e.value;
+        this.hp[enemy] -= amount;
+        this._emit('damage_leader', { side: enemy, amount,
+          hp: this.hp[enemy], sourceCardId: sourceUnit?.cardId ?? sourceCardId });
+        for (const u of [...this.board[enemy]]) {
+          u.hp -= amount;
+          this._emit('damage', { side: enemy, uid: u.uid, cardId: u.cardId,
+            amount, hp: u.hp, sourceCardId: sourceUnit?.cardId ?? sourceCardId });
+        }
+        break;
+      }
+      case 'copyLastSpell': {
+        const last = this.magic[side].lastSpell;
+        if (last && last.turn === this.playerTurns &&
+            last.cost <= (e.maxCost ?? 0) &&
+            CARD_MAP[last.cardId]?.kind === 'spell')
+          this._generateCard(side, last.cardId,
+            sourceUnit?.cardId ?? sourceCardId);
+        else this._emit('effect_fizzle', { side, effect: e.effect,
+          reason: 'no_last_spell' });
+        break;
+      }
+      case 'drawAndReduceHandSpell': {
+        this._drawN(side, e.value, 'effect');
+        const chain = this._chainContext ?? this.magic[side].chain;
+        if (chain >= (e.chainThreshold ?? 0) &&
+            target?.handIndex !== undefined &&
+            this.hand[side][target.handIndex] &&
+            CARD_MAP[this.hand[side][target.handIndex]]?.kind === 'spell') {
+          this.handCostDelta[side][target.handIndex] =
+            (this.handCostDelta[side][target.handIndex] ?? 0) + e.value2;
+          this._emit('cost_reduced', { side,
+            handIndex: target.handIndex,
+            cardId: this.hand[side][target.handIndex],
+            amount: e.value2, sourceCardId });
+        }
+        break;
+      }
+      case 'swapAtkHp': {
+        const f = target && target.uid !== undefined ? this._findUnit(target.uid) : null;
+        if (f) {
+          const atk = f.unit.atk, hp = f.unit.hp;
+          f.unit.atk = hp;
+          f.unit.hp = Math.max(1, atk);
+          f.unit.maxHp = Math.max(f.unit.maxHp, f.unit.hp);
+          this._emit('stats_modified', { side: f.side, uid: f.unit.uid,
+            cardId: f.unit.cardId, atk: f.unit.atk, hp: f.unit.hp,
+            sourceCardId });
+          const chain = this._chainContext ?? this.magic[side].chain;
+          if (chain >= (e.chainThreshold ?? 0)) {
+            const amount = e.value + this._spellDamageBonus(side, sourceCardId);
+            f.unit.hp -= amount;
+            this._emit('damage', { side: f.side, uid: f.unit.uid,
+              cardId: f.unit.cardId, amount, hp: f.unit.hp, sourceCardId });
+          }
+        } else this._emit('effect_fizzle', { side, effect: e.effect });
+        break;
+      }
+      case 'damageSelfLeader': {
+        this.hp[side] -= e.value;
+        this._emit('damage_leader', { side, amount: e.value,
+          hp: this.hp[side], sourceCardId });
+        break;
+      }
+      case 'banishAllEnemy': {
+        // 消滅: 墓地へ送らず破壊時効果・破壊数も発生させない
+        const units = [...this.board[enemy]];
+        this.board[enemy] = [];
+        for (const u of units) {
+          this.ledger.vanished.push({ uid: u.uid, cardId: u.cardId,
+            side: u.ownerSide ?? enemy, reason: 'banish',
+            turn: this.playerTurns, level: u.level ?? 1,
+            deckOrigin: !!u.deckOrigin, generated: !!u.generated });
+          this._emit('banish', { side: enemy, uid: u.uid, cardId: u.cardId,
+            sourceCardId });
+        }
+        break;
+      }
+      case 'drawEvery3Spells': {
+        if (this.magic[side].spellsThisTurn % 3 === 0 &&
+            this.magic[side].spellsThisTurn > 0)
+          this._drawN(side, e.value, 'effect');
+        break;
+      }
+      case 'extraChainFirst':
+      case 'chantResolveDrawBuff':
+      case 'circleChangeBlast':
+        break; // 常時効果は各処理側で参照する
       case 'swapBoards': {
         // Phase 12 鏡界反転（汎用支配権変更）: 両盤面を一括で入れ替える。
         // 召喚・破壊扱いにせず、破壊累計・登場時/破壊時効果は発生しない。
@@ -10610,7 +11524,13 @@ class Battle {
     this.skillUsed[side] = true;
     this._emit('leader_skill', { side, name: active.name, cost: active.cost ?? 0,
       target: action.target ?? null });
-    if (active.effect === 'draw') this._drawN(side, active.value, 'leader_skill');
+    if (active.effect === 'installMagicCircle') {
+      this.magic[side].power -= active.magicCost ?? 0;
+      this._emit('magic_spend', { side, amount: active.magicCost ?? 0,
+        power: this.magic[side].power, source: 'leader-skill' });
+      this._setCircle(side, action.target.circleId, 'leader-skill');
+    }
+    else if (active.effect === 'draw') this._drawN(side, active.value, 'leader_skill');
     else if (['resurrect', 'resummon'].includes(active.effect)) {
       this.gauge[side] -= active.gaugeCost ?? 0;
       this._emit('gauge_spend', { side, gauge: this.gauge[side], spent: active.gaugeCost ?? 0 });
@@ -10635,6 +11555,7 @@ class Battle {
       fatigue: this.fatigue[s], skillUsed: this.skillUsed[s], burnedCount: this.burned[s].length,
       gauge: this.gauge[s], destroyedCount: this.destroyedCount[s],
       leaderAuras: structuredClone(this.leaderAuras[s]),
+      magic: structuredClone(this.magic[s]),
       destroyedDeckCount: this.destroyedDeckCount[s],
     });
     return {
@@ -10646,7 +11567,7 @@ class Battle {
         handGenerated: [...this.handGenerated[side]],
         handLevels: [...this.handCardLevels[side]],
         handCosts: this.hand[side].map((id, i) =>
-          this.effectiveCost(side, id, this.handCardLevels[side][i] ?? 1)) },
+          this.effectiveCost(side, id, this.handCardLevels[side][i] ?? 1, i)) },
       opponent: pub(enemy), // 敵手札は枚数のみ（中身は含めない）
       leaderActive: this.leaders[side].active ? { ...this.leaders[side].active } : null,
       leaderLevels: [this.leaders[0].level ?? 1, this.leaders[1].level ?? 1],
@@ -10664,6 +11585,7 @@ class Battle {
       ledger: structuredClone(this.ledger),
       guardStalemate: [...this.guardStalemate],
       leaderAuras: structuredClone(this.leaderAuras),
+      magic: structuredClone(this.magic),
       pendingChoice: this.pendingChoice ? { ...this.pendingChoice } : null,
       publicEvents: this.publicEvents.map(e => ({ ...e })),
     };
@@ -10682,6 +11604,7 @@ class Battle {
       gauge: [...this.gauge], destroyedCount: [...this.destroyedCount],
       destroyedDeckCount: [...this.destroyedDeckCount], lawCounter: this.lawCounter,
       leaderAuras: structuredClone(this.leaderAuras),
+      magic: structuredClone(this.magic),
       bossState: this.bossState ? structuredClone(this.bossState) : null,
       runEffects: structuredClone(this.runEffects) };
   }
@@ -10733,6 +11656,9 @@ class Battle {
       guardStalemate: [...this.guardStalemate],
       guardTurnSnapshot: structuredClone(this.guardTurnSnapshot),
       leaderAuras: structuredClone(this.leaderAuras),
+      magic: structuredClone(this.magic),
+      handCostDelta: this.handCostDelta.map(d => [...d]),
+      nextChantOrder: this.nextChantOrder,
       firstSummonDiscountUsed: this.firstSummonDiscountUsed,
       publicEvents: structuredClone(this.publicEvents), rngState: this.rng.getState() };
   }
@@ -11010,7 +11936,7 @@ class Battle {
         if (label === 'generated' && !CARD_MAP[en.cardId].token &&
             !CARD_MAP[en.source]?.effects?.some(e =>
               ['generateCard', 'generateRandom', 'grantLeaderAura',
-               'summonCopy'].includes(e.effect)))
+               'summonCopy', 'copyLastSpell'].includes(e.effect)))
           fail(`ledger.generated[${i}] invalid source`);
       });
 
@@ -11022,6 +11948,79 @@ class Battle {
       if (!Array.isArray(data.handGenerated[s2]) ||
           data.handGenerated[s2].some(v => typeof v !== 'boolean'))
         fail(`handGenerated[${s2}] invalid`);
+    }
+    // 魔法の国状態（旧セーブはデフォルト補完、型不正は拒否）
+    if (data.magic === undefined)
+      data.magic = [0, 1].map(s2 => {
+        const mp = data.leaders?.[s2]?.magicPower ?? null;
+        return { power: mp ? mp.initial : null, maxPower: mp ? mp.max : null,
+          circle: null, chain: 0, spellsThisTurn: 0, firstSpellDone: false,
+          chanting: [], lastSpell: null };
+      });
+    pair(data.magic, 'magic');
+    if (data.nextChantOrder === undefined) data.nextChantOrder = 1;
+    if (!isInt(data.nextChantOrder) || data.nextChantOrder < 1)
+      fail('nextChantOrder out of range');
+    for (let s2 = 0; s2 < 2; s2++) {
+      const m = data.magic[s2];
+      if (!isObj(m)) fail(`magic[${s2}] invalid`);
+      const mp = data.leaders?.[s2]?.magicPower ?? null;
+      if (mp) {
+        if (!isInt(m.maxPower) || m.maxPower < 1 || m.maxPower > 99 ||
+            !isInt(m.power) || m.power < 0 || m.power > m.maxPower)
+          fail(`magic[${s2}] power invalid`);
+      } else if (m.power !== null && m.power !== undefined)
+        fail(`magic[${s2}] power must be null without magic leader`);
+      if (m.circle !== null && m.circle !== undefined) {
+        if (!isObj(m.circle) ||
+            !MAGIC_CIRCLES.some(c => c.circleId === m.circle.circleId) ||
+            ![1, 2].includes(m.circle.level))
+          fail(`magic[${s2}] circle invalid`);
+        if (data.phase === 'finished' || data.phase === 'mulligan')
+          fail(`magic[${s2}] circle must be cleared outside battle`);
+      } else m.circle = null;
+      if (!isInt(m.chain) || m.chain < 0 || m.chain > 1000)
+        fail(`magic[${s2}] chain invalid`);
+      if (!isInt(m.spellsThisTurn) || m.spellsThisTurn < 0 ||
+          m.spellsThisTurn > 1000)
+        fail(`magic[${s2}] spellsThisTurn invalid`);
+      if (typeof m.firstSpellDone !== 'boolean')
+        fail(`magic[${s2}] firstSpellDone invalid`);
+      if (!Array.isArray(m.chanting) ||
+          m.chanting.length > MAGIC_SYSTEM.chantSlots)
+        fail(`magic[${s2}] chanting invalid`);
+      const orders = new Set();
+      for (const c of m.chanting) {
+        if (!isObj(c) || !isInt(c.uid) || c.uid < 1 ||
+            !CARD_MAP[c.cardId]?.chantTurns ||
+            !isInt(c.remaining) || c.remaining < 1 ||
+            c.remaining > MAGIC_SYSTEM.chantMaxRemaining ||
+            !isInt(c.order) || c.order < 1 || orders.has(c.order) ||
+            !isInt(c.chainAtStart) || c.chainAtStart < 0 ||
+            typeof c.generated !== 'boolean' ||
+            !isInt(c.level) || c.level < 1 || c.level > CARD_MAX_LEVEL)
+          fail(`magic[${s2}] chanting entry invalid`);
+        orders.add(c.order);
+        if (c.order >= data.nextChantOrder)
+          fail('nextChantOrder must exceed chant orders');
+      }
+      if (m.lastSpell !== null && m.lastSpell !== undefined) {
+        if (!isObj(m.lastSpell) || !CARD_MAP[m.lastSpell.cardId] ||
+            !isInt(m.lastSpell.cost) || !isInt(m.lastSpell.turn))
+          fail(`magic[${s2}] lastSpell invalid`);
+      } else m.lastSpell = null;
+    }
+    if (data.handCostDelta === undefined)
+      data.handCostDelta = [[], []].map((_, s2) =>
+        (Array.isArray(data.hand?.[s2]) ? data.hand[s2] : []).map(() => 0));
+    pair(data.handCostDelta, 'handCostDelta');
+    for (let s2 = 0; s2 < 2; s2++) {
+      if (!Array.isArray(data.handCostDelta[s2]) ||
+          data.handCostDelta[s2].some(v => !isInt(v) || v < 0 || v > 99))
+        fail(`handCostDelta[${s2}] invalid`);
+      while (data.handCostDelta[s2].length <
+             (data.hand?.[s2]?.length ?? 0)) data.handCostDelta[s2].push(0);
+      data.handCostDelta[s2].length = data.hand?.[s2]?.length ?? 0;
     }
     if (data.turnStats === undefined)
       data.turnStats = [{ summons: 0, spells: 0 }, { summons: 0, spells: 0 }];
@@ -11128,7 +12127,9 @@ class Battle {
           if (!CARD_MAP[id]) fail(`unknown cardId ${id} in ${k}[${s}]`);
           if (CARD_MAP[id].token &&
               !(k === 'hand' && data.handGenerated[s][idx]) &&
-              !(k === 'deck' && data.deckGenerated[s][idx]))
+              !(k === 'deck' && data.deckGenerated[s][idx]) &&
+              !(k === 'graveyard' &&
+                data.graveyardInstances[s][idx]?.generated))
             fail(`token ${id} must not be in ${k}[${s}]`);
         });
       }
@@ -11209,9 +12210,11 @@ class Battle {
       // 山札内の生成カードはデッキ由来として数えない。
       const ownedBoard = [0, 1].flatMap(bs =>
         zones.board[bs].filter(u => u.deckOrigin && (u.ownerSide ?? bs) === s));
+      const chanting = data.magic[s].chanting.filter(c => !c.generated);
       const all = [...zones.deck[s].filter((_, i) => !data.deckGenerated[s][i]),
                    ...zones.hand[s].filter((_, i) => !data.handGenerated[s][i]),
                    ...ownedBoard.map(u => u.cardId),
+                   ...chanting.map(c => c.cardId),
                    ...zones.graveyard[s].filter((_, i) => !data.graveyardInstances[s][i].generated),
                    ...zones.burned[s]];
       const allLvList = [
@@ -11221,13 +12224,14 @@ class Battle {
         ...zones.hand[s].map((id, i) => [id, i]).filter(([, i]) => !data.handGenerated[s][i])
           .map(([id, i]) => lvlKey(id, data.handCardLevels[s][i])),
         ...ownedBoard.map(u => lvlKey(u.cardId, u.level)),
+        ...chanting.map(c => lvlKey(c.cardId, c.level)),
         ...data.graveyardInstances[s].filter(g => !g.generated).map(g => lvlKey(g.cardId, g.level)),
         ...zones.burned[s].map((id, i) => lvlKey(id, data.burnedCardLevels[s][i])),
       ];
       const expectLvList = cfg.decks[s].map(
         (id, i) => lvlKey(id, cfg.deckLevels[s][i]));
       const transformVanished = data.ledger.vanished.filter(
-        e => e.side === s && e.reason === 'transform');
+        e => e.side === s && ['transform', 'banish'].includes(e.reason));
       for (const e of transformVanished.filter(e => e.deckOrigin === true)) {
         all.push(e.cardId);
         allLvList.push(lvlKey(e.cardId, e.level ?? 1));
@@ -11270,6 +12274,7 @@ class Battle {
       }
     }
     const knownUids = [...uids,
+      ...data.magic.flatMap(m => m.chanting.map(c => c.uid)),
       ...data.ledger.generated.map(e => e.uid), ...data.ledger.vanished.map(e => e.uid)];
     if (knownUids.length && data.nextUid <= Math.max(...knownUids))
       fail('nextUid must exceed all unit uids');
@@ -11287,7 +12292,11 @@ class Battle {
       'return_to_deck','heal_unit','damage_leader','fuse_dolls',
       'keyword_granted','board_filled','tier_awaken','tier_blast','attack_trigger',
       'hand_choice_pending','hand_to_deck_bottom','copy_summoned',
-      'stats_modified','destroy_all','board_swapped']);
+      'stats_modified','destroy_all','board_swapped',
+      'magic_gain','magic_spend','magic_chain','magic_chain_extra','magic_chain_reset',
+      'magic_circle_installed','magic_circle_enhanced','magic_circle_destroyed',
+      'magic_circle_trigger','chant_start','chant_count_changed','chant_resolve',
+      'chant_cancelled','chant_triggered','banish','cost_reduced']);
     data.publicEvents.forEach((ev, i) => {
       if (!isObj(ev) || ev.seq !== i || !EVENT_TYPES.has(ev.type)) fail(`publicEvents[${i}] invalid`);
       if (ev.side !== undefined && ![0, 1].includes(ev.side)) fail(`publicEvents[${i}].side invalid`);
@@ -18082,6 +19091,21 @@ function scoreAction(obs, action, style = 'balanced') {
   }
   if (action.type === 'endTurn') return 0;
   if (action.type === 'leaderSkill') {
+    if (action.target?.circleId !== undefined) {
+      // 魔法陣展開: 盤面・手札・HPから選択（上書きは控えめに評価）
+      const spells = self.hand.filter(id =>
+        cardFor(id, selfLevels).kind === 'spell').length;
+      const cur = self.magic?.circle;
+      let v = 2.2;
+      if (action.target.circleId === 'flame') v += spells * 0.55;
+      else if (action.target.circleId === 'knowledge') v += spells * 0.7;
+      else if (action.target.circleId === 'amplification') v += spells * 0.45;
+      else if (action.target.circleId === 'healing')
+        v += self.hp <= self.maxHp - 6 ? 2.4 : self.hp < self.maxHp ? 0.8 : -1.5;
+      if (cur?.circleId === action.target.circleId) v -= 2.5; // 同種上書き回避
+      else if (cur) v -= 0.8;
+      return v * w.spell;
+    }
     if (action.target?.graveyardUid !== undefined) {
       const inst = (self.graveyardInstances ?? []).find(g => g.uid === action.target.graveyardUid);
       if (!inst) return -5;
@@ -18334,6 +19358,65 @@ function scoreAction(obs, action, style = 'balanced') {
         s += (opp.board.length ? 1.9 : 0.7) * w.removal;
       if (e.trigger === 'onTurnStart' && e.effect === 'buffSelf')
         s += 2.1 * w.summon; // 永劫の幼星の成長
+    }
+    // 魔法の国: 連鎖・詠唱・魔法陣の評価（既存ルールAIの拡張）
+    {
+      const chain = self.magic?.chain ?? 0;
+      const chainAfter = chain + (card.kind === 'spell' ? 1 : 0);
+      if (card.chantTurns) s += 1.6 * w.spell; // 詠唱は早めに開始
+      for (const e of card.effects) {
+        if (e.condition?.startsWith('chain>='))
+          s += chain >= Number(e.condition.slice(7)) ? 1.8 : -1.2;
+        if (e.condition === 'circleActive')
+          s += self.magic?.circle ? 1.4 : -0.8;
+        if (e.condition === 'chantingActive')
+          s += (self.magic?.chanting?.length ?? 0) ? 1.4 : -0.8;
+        if (e.effect === 'damageEnemyAny' || e.effect === 'consumeChainDamage') {
+          const amount = e.effect === 'consumeChainDamage' ? chainAfter
+            : chainAfter >= (e.chainThreshold ?? 0) ? e.value2 : e.value;
+          if (action.target?.kind === 'leader')
+            s += amount >= opp.hp ? 100 : amount * 0.85 * w.face;
+          else {
+            const t = opp.board.find(u => u.uid === action.target?.uid);
+            if (t) s += (t.hp <= amount ? unitValue(t) + 1
+              : amount * 0.7) * w.removal;
+          }
+          if (e.effect === 'consumeChainDamage' && chainAfter < 2) s -= 2;
+        }
+        if (e.effect === 'drawChain')
+          s += 2.4 * (chainAfter >= (e.chainThreshold ?? 0)
+            ? e.value2 : e.value) * w.draw;
+        if (e.effect === 'gainMagicOrHeal')
+          s += self.magic?.power !== null && self.magic?.power !== undefined
+            ? 1.6 : (self.hp < self.maxHp ? 1.2 : -1.5);
+        if (e.effect === 'buffAndGuard') s += 2.6 * w.guard;
+        if (e.effect === 'reduceChant' || e.effect === 'reduceAllChants')
+          s += (self.magic?.chanting?.length ?? 0) ? 2.2 : -2;
+        if (e.effect === 'delayChantDraw') s += 2.8 * w.draw;
+        if (e.effect === 'cancelEnemyChant') s += 3.2 * w.removal;
+        if (e.effect === 'enhanceCircle' || e.effect === 'enhanceCircleMax' ||
+            e.effect === 'enhanceCircleMaxAndRefill')
+          s += self.magic?.circle ? 2.4 : -1;
+        if (e.effect === 'triggerAllChants')
+          s += (self.magic?.chanting?.length ?? 0) * 2.6;
+        if (e.effect === 'banishAllEnemy')
+          s += opp.board.reduce((a, u) => a + unitValue(u), 0) * 0.8 * w.removal;
+        if (e.effect === 'copyLastSpell') s += 1.8 * w.draw;
+        if (e.effect === 'drawAndReduceHandSpell') s += 4.4 * w.draw;
+        if (e.effect === 'swapAtkHp') {
+          const t = opp.board.find(u => u.uid === action.target?.uid);
+          if (t) s += Math.max(0, t.atk - t.hp) * 0.9 * w.removal;
+        }
+        if (e.effect === 'generateCard' && e.generateCardId === 'mgc_t01')
+          s += e.value * 1.1 * w.spell;
+        if (e.trigger === 'static') s += 1.5 * w.spell;
+        if (e.trigger === 'onChant' && e.effect === 'damage')
+          s += opp.board.length * e.value * 0.55 * w.removal;
+        if (e.trigger === 'onChant' && e.effect === 'damageLeader')
+          s += e.value * 0.7 * w.face;
+        if (e.trigger === 'onChant' && e.effect === 'healLeader')
+          s += self.hp <= self.maxHp - e.value ? 2.2 * w.heal : -1;
+      }
     }
     return s;
   }
@@ -23726,6 +24809,7 @@ function factionLabel(card) {
   const f = card?.faction ?? card?.affiliation ?? card?.country;
   if (!f || f === 'neutral' || f === '無属性') return '無属性';
   if (f === 'toy' || f === 'toy-country' || f === 'おもちゃの国') return 'おもちゃの国';
+  if (f === 'magic' || f === '魔法の国') return '魔法の国';
   return String(f);
 }
 function isTokenCard(card, cardId) {
@@ -33187,6 +34271,10 @@ function leaderAuraLines(side) {
       return { aura,
         text: `付与効果「${name}」：敵ターン開始時、敵リーダーに${aura.value ?? 2}ダメージ（重複しない・戦闘終了まで）`,
         short: `付与効果「${name}」（継続${aura.value ?? 2}ダメージ）` };
+    if (aura.kind === 'drawEvery3Spells')
+      return { aura,
+        text: `付与効果「${name}」：自分のターン中にスペルを3回使用するたび、カードを${aura.value ?? 1}枚引く（重複しない・戦闘終了まで）`,
+        short: `付与効果「${name}」（スペル3回でドロー）` };
     if (aura.kind === 'drawIfHandLowAtTurnStart') {
       const hand = battle?.hand?.[side]?.length ?? 0;
       return { aura,
@@ -33365,7 +34453,8 @@ function leaderStandeeEl(side) {
     ? assetFile('char.toy-doll-girl', 'awakened')
     : portraitFor({ enemy: side === 1 ? battleCtx?.enemy : null,
         leaderId: L.leaderId, name, variant: LEADER_STATE_VARIANT[state] || 'normal' });
-  const faceAction = side === 1 && selection?.kind === 'unit'
+  const faceAction = side === 1 &&
+    (selection?.kind === 'unit' || selection?.kind === 'card')
     ? targetActions().find(a => isLeaderTarget(a, 1)) : null;
   const fig = el('div', 'leader-figure' + (faceAction ? ' leader-target' : ''));
   fig.id = `leader-${side}`;
@@ -33402,12 +34491,16 @@ function leaderStandeeEl(side) {
   }
   if (side === 0 && L.active) {
     const skillActions = legalNow().filter(a => a.type === 'leaderSkill');
-    const costLabel = L.active.gaugeCost
-      ? `ゲージ${L.active.gaugeCost}` : `${L.active.cost ?? 0}マナ`;
+    const costLabel = L.active.magicCost
+      ? `魔力${L.active.magicCost}`
+      : L.active.gaugeCost
+        ? `ゲージ${L.active.gaugeCost}` : `${L.active.cost ?? 0}マナ`;
     const skillLabel = `「${L.active.name}」 ${costLabel}`;
     const skill = btn(skillLabel.length >= 13 ? `「${L.active.name}」\n${costLabel}` : skillLabel, 'leader-skill', () => {
       if (skillActions.length === 1 && !skillActions[0].target) act(skillActions[0]);
-      else if (skillActions.some(a => a.target?.graveyardUid !== undefined)) {
+      else if (skillActions.some(a =>
+          a.target?.graveyardUid !== undefined ||
+          a.target?.circleId !== undefined)) {
         selection = selection?.kind === 'skill' ? null : { kind: 'skill' }; render();
       } else if (skillActions.length) act(skillActions[0]);
     }, 'small');
@@ -33438,6 +34531,53 @@ function leaderStandeeEl(side) {
     skill.setAttribute('aria-describedby', desc.id);
     wrap.append(skill, desc);
     plate.append(wrap);
+  }
+  // 魔法の国: 魔力ゲージ・魔法陣・詠唱枠（不要時は非表示）
+  {
+    const magic = battle.magic?.[side];
+    if (magic?.power !== null && magic?.power !== undefined) {
+      const pips = '●'.repeat(Math.min(magic.power, magic.maxPower)) +
+        '○'.repeat(Math.max(0, magic.maxPower - magic.power));
+      const g = el('div', 'magic-chip magic-power',
+        `魔力 ${pips} ${magic.power}/${magic.maxPower}`);
+      g.dataset.testid = side === 0 ? 'ally-magic-power' : 'enemy-magic-power';
+      plate.append(g);
+    }
+    if (magic?.circle) {
+      const def = (__sb_exports.MAGIC_CIRCLES || [])
+        .find(c => c.circleId === magic.circle.circleId);
+      const chip = el('div',
+        `magic-chip magic-circle circle-${magic.circle.circleId}`,
+        `${def?.name || magic.circle.circleId} Lv${magic.circle.level}`);
+      chip.dataset.testid = side === 0 ? 'ally-magic-circle' : 'enemy-magic-circle';
+      chip.title = def?.text?.[magic.circle.level - 1] || '';
+      plate.append(chip);
+    }
+    const chanting = magic?.chanting || [];
+    const showChant = chanting.length > 0 ||
+      (side === 0 && (battle.hand?.[0] || []).some(id => safeCard(id)?.chantTurns));
+    if (showChant) {
+      for (let i = 0; i < 2; i++) {
+        const entry = chanting[i];
+        const chip = el('div', 'magic-chip chant' +
+          (entry && candidateTargetActions().some(a =>
+            a.target?.chantUid === entry.uid) ? ' targetable' : ''),
+          entry ? `詠唱 ${cardName(entry.cardId)} 残り${entry.remaining}`
+            : '詠唱枠（空）');
+        chip.dataset.testid = side === 0 ? 'ally-chant-slot' : 'enemy-chant-slot';
+        if (entry) {
+          chip.dataset.chantUid = entry.uid;
+          chip.title = safeCard(entry.cardId)?.text || '';
+          chip.addEventListener('click', () => {
+            const action = candidateTargetActions()
+              .find(a => a.target?.chantUid === entry.uid);
+            if (action) act(action);
+            else showDetail(entry.cardId);
+          });
+        }
+        plate.append(chip);
+      }
+    }
   }
   for (const { text, short } of leaderAuraLines(side)) {
     const chip = el('div', 'leader-aura-chip', short);
@@ -34409,6 +35549,12 @@ function renderBattle(root) {
     manaBox.append(crystal);
   }
   manaBox.append(el('span', 'mana-count', `${battle.mana[0]}/${battle.maxMana[0]}`));
+  if ((battle.magic?.[0]?.chain ?? 0) > 0) {
+    const chainEl = el('span', 'chain-count',
+      `魔力連鎖 ${battle.magic[0].chain}`);
+    chainEl.dataset.testid = 'magic-chain';
+    manaBox.append(chainEl);
+  }
   leftInfo.append(manaBox);
   const deckLine = el('div', 'meta battle-deck-line',
     `山札 ${battle.deck?.[0]?.length ?? '?'}枚・墓地 ${battle.graveyard?.[0]?.length ?? battle.graveyardInstances?.[0]?.length ?? 0}枚` +
@@ -34466,6 +35612,16 @@ function renderBattle(root) {
   } else if (battle.current === 1 || busy) {
     ops.append(el('span', 'meta', `${enemyDisplayName()}のターン…`));
   } else {
+    if (selection?.kind === 'skill') {
+      for (const a of targetActions().filter(x => x.target?.circleId)) {
+        const def = (__sb_exports.MAGIC_CIRCLES || [])
+          .find(c => c.circleId === a.target.circleId);
+        const b = btn(`${def?.name || a.target.circleId}`,
+          `magic-circle-choice-${a.target.circleId}`, () => act(a), 'small');
+        b.title = def?.text?.[0] || '';
+        ops.append(b);
+      }
+    }
     if (selection) ops.append(btn('選択を取消（Esc）', 'selection-cancel',
       () => { selection = null; clearThread(); render(); }));
     const end = guardOnce(btn('ターン終了', 'end-turn', null, 'primary big'),
@@ -34507,7 +35663,10 @@ function battleMessage() {
   if (battle.pendingChoice?.side === 0)
     return '星屑の羅針盤：山札の底へ戻す手札1枚を選んでください（破壊扱いにはなりません）';
   if (battle.current === 1 || busy) return `${enemyDisplayName()}のターン…`;
-  if (selection?.kind === 'skill') return '墓地から再召喚するカードを選んでください';
+  if (selection?.kind === 'skill')
+    return battle.leaders?.[0]?.active?.effect === 'installMagicCircle'
+      ? '設置する魔法陣を選んでください'
+      : '墓地から再召喚するカードを選んでください';
   if (selection?.kind === 'card') {
     const cardId = handCardId(battle.hand?.[0]?.[selection.handIndex]);
     const partial = partialTargets().length;
@@ -34534,6 +35693,11 @@ function battleMessage() {
 }
 function clickHand(i) {
   if (autoDriving() && !autoActing) return;
+  if (selection?.kind === 'card' && selection.handIndex !== i) {
+    const action = candidateTargetActions()
+      .find(a => a.target?.handIndex === i);
+    if (action) { act(action); return; }
+  }
   showDetail(handCardId(battle.hand?.[0]?.[i]));
   if (battle.pendingChoice?.side === 0) {
     act({ type: 'chooseHand', handIndex: i });
@@ -36504,6 +37668,22 @@ if (DEV_MODE) {
       logSeen = 0; logLines.length = 0; screen = 'battle';
       render(); maybeEnemyTurn(battleGeneration);
       return battle;
+    },
+    // 魔法の国 DEV検証: 新カード付与・状態設定（検証セーブのみ）
+    grantMagicCards(count = 3) {
+      const ids = (__sb_exports.MAGIC_CARDS || []).map(c => c.cardId)
+        .concat((__sb_exports.MAGIC_LIMITED_CARDS || []).map(c => c.cardId));
+      const out = [];
+      for (let i = 0; i < count; i++) out.push(...grantCards(profile, ids));
+      saveCheckpoint('dev-magic-cards'); render();
+      return out;
+    },
+    setMagicState(side, patch) {
+      if (!battle) throw new Error('no battle');
+      Object.assign(battle.magic[side], patch);
+      battle = Battle.deserialize(battle.serialize());
+      render();
+      return battle.magic[side];
     },
     clearDevData() {
       const prefix = 'storybook-dev11:';
