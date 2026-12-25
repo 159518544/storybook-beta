@@ -1727,6 +1727,9 @@ body.battle-fullscreen #game{height:100dvh;display:flex;align-items:center;
   padding:1.6cqh 1.4cqw;border-radius:14px;color:#fdf3d8;
   background:rgba(26,19,58,.95);border:1px solid rgba(255,220,150,.7);
   box-shadow:0 2cqh 4cqh rgba(0,0,0,.6);max-width:62cqw;
+  /* Phase 38: スマホ横など小さいステージで詳細が画面外へ溢れないよう
+     最大高さを制限し、溢れる分はパネル内スクロールにする */
+  max-height:94cqh;overflow-y:auto;
   animation:library-reader-open .35s ease both}
 .library-detail-card{width:13.5cqw;flex:none}
 .library-detail-info{max-width:30cqw}
@@ -4159,7 +4162,7 @@ const TOY_CARDS = [
       fx('onSummon','self','buffByDestroyed',2,5), // 破壊累計 value体ごとに+1/+1、上限+value2
       fx('onDeath','none','summonToken',3,0,null,{ tokenId:'toy_t01' })],
     text:'防壁。登場時：味方破壊累計2体ごとに+1/+1（上限+5/+5）。破壊時：小型人形3体召喚', starter:0, drawPool:true, collectible:true, token:false },
-  { cardId:'toy_u08', name:'ぬいぐるみの守護者', kind:'unit', faction:'toy', rarity:'SR', cost:5, atk:2, hp:6, keywords:['guard'], effects:[fx('onDeath','none','summonToken',2,0,null,{ tokenId:'toy_t02' })], text:'防壁。破壊時：小型ぬいぐるみ2体召喚', starter:0, drawPool:false, collectible:true, token:false, bossReward:true },
+  { cardId:'toy_u08', name:'ぬいぐるみの守護者', kind:'unit', faction:'toy', rarity:'SR', cost:5, atk:2, hp:6, keywords:['guard'], effects:[fx('onDeath','none','summonToken',2,0,null,{ tokenId:'toy_t02' })], text:'防壁。破壊時：小型ぬいぐるみ2体召喚', starter:0, drawPool:false, collectible:true, token:false, bossReward:true, bossRewardKind:'midboss' },
   // ---- Closed Beta 0.2 新規おもちゃ15種（初期仮値。仮素材） ----
   { cardId:'toy_u09', name:'いたずら人形', kind:'unit', faction:'toy', rarity:'N', cost:1, atk:1, hp:1, keywords:[], effects:[fx('onDeath','enemyLeader','damageLeader',1)], text:'破壊時：敵リーダーに1ダメージ', starter:0, drawPool:true, collectible:true, token:false, provisionalArt:true },
   { cardId:'toy_u10', name:'修理見習い', kind:'unit', faction:'toy', rarity:'N', cost:1, atk:1, hp:2, keywords:[], effects:[fx('onSummon','allyUnit','healUnit',1)], text:'登場時：他の味方ユニット1体を1回復', starter:0, drawPool:true, collectible:true, token:false, provisionalArt:true },
@@ -4307,8 +4310,10 @@ const NEUTRAL_LIMITED_CARDS = [
 
 // ---- 魔法の国（第2の国・基盤実装。画像は仮素材、数値はLv1初期案） ----
 // 魔力蓄積・魔法陣は魔法の国リーダー固有、魔力連鎖・詠唱は全リーダー共通。
-// 通常28種は正式ルート・報酬表が未確定のため現行抽選プール（drawPool）には
-// 入れず、入手経路の接続点のみ用意する。限定10種は限定召喚のみ。
+// Phase 27で報酬はおもちゃの国準拠（枚数・金貨等同数、カードは魔法のみ）に
+// 確定。通常35種は魔法の国の報酬抽選・宝箱・イベントで入手でき（中ボス固定
+// mgc_sr01 は抽選除外、mgc_ur01 はUR枠＋初回完全手動クリア固定）、
+// 限定11種は魔法の国限定召喚のみ。drawPool は無属性・おもちゃ通常召喚用。
 const MAGIC_SYSTEM = {
   chantSlots: 2, chantMaxRemaining: 10, // Phase31 詠唱10対応
   circleMaxLevel: 2,
@@ -4396,9 +4401,11 @@ const MAGIC_CARDS = [
   mgc('mgc_r11','混沌の召喚術','spell','R',5,null,null,[],
     [fx('onChant','none','summonToken',2,0,null,{ tokenId:'mgc_t03' })],
     '詠唱2：3/3の魔法精霊を2体召喚', { chantTurns:2 }),
+  // Phase 27: 中ボス固定報酬（撃破のたび、通常抽選・宝箱・イベント除外）
   mgc('mgc_sr01','魔導学院の主席研究官','unit','SR',3,2,3,[],
     [fx('onSummon','none','reduceAllChants',1)],
-    '登場時：味方の詠唱すべてのカウントを1減らす'),
+    '登場時：味方の詠唱すべてのカウントを1減らす',
+    { bossReward:true, bossRewardKind:'midboss' }),
   mgc('mgc_sr02','連鎖を紡ぐ魔女','unit','SR',4,2,4,[],
     [fx('static','none','extraChainFirst',1)],
     '毎ターン最初のスペル使用時、魔力連鎖を追加で+1'),
@@ -4409,12 +4416,12 @@ const MAGIC_CARDS = [
   mgc('mgc_sr04','禁忌の解呪','spell','SR',3,null,null,[],
     [fx('onPlay','enemyChant','cancelEnemyChant',0,0,null,{ chainThreshold:3 })],
     '敵の詠唱1つを取消する。魔力連鎖3以上なら敵の魔法陣も破壊する'),
-  // UR01 は最終ボス初回討伐報酬の候補（正式報酬は未確定）
+  // Phase 27: UR01 は最終ボスUR枠抽選＋初回完全手動クリア固定報酬で正式化
   mgc('mgc_ur01','禁書を統べる少女','unit','UR',7,5,6,[],
     [fx('onSummon','none','triggerAllChants',0),
      fx('onTurnEnd','none','chainBlast',2,0,'chain>=3')],
     '登場時：自分の詠唱すべてを即時発動。自分のターン終了時、魔力連鎖3以上なら敵リーダーと敵ユニット全体に2ダメージ',
-    { bossReward:true }),
+    { bossReward:true, bossRewardKind:'finalboss' }),
   // Phase 31 新規通常ドロップ4種（繰り返し詠唱・リーダー付与）
   mgc('mgc_ur06','永劫の断罪','spell','UR',2,null,null,[],
     [fx('onChant','randomEnemyUnit','destroyRandomEnemyUnit',1)],
@@ -5283,7 +5290,7 @@ const COUNTRIES = [
     ],
     rewards: {
       firstClear: [
-        '中ボス初回：限定カード「ぬいぐるみの守護者」',
+        '中ボス撃破ごと：カード「ぬいぐるみの守護者」（手動撃破時）',
         '最終ボスNormal初回：リーダー「人形の少女」・世界法則「終わらない遊び」・上位国解放フラグ',
       ],
       cards: 'おもちゃの国カード26種＋無属性カード24種（報酬抽選・宝箱・イベント）',
@@ -5310,7 +5317,8 @@ const COUNTRIES = [
     ],
     rewards: {
       firstClear: [
-        '最終ボスNormal初回：リーダー「天才魔法少女（仮）」・世界法則「尽きない探求」',
+        '中ボス撃破ごと：カード「魔導学院の主席研究官」（手動撃破時）',
+        '最終ボスNormal初回：リーダー「天才魔法少女（仮）」・世界法則「尽きない探求」・カード「禁書を統べる少女」',
       ],
       cards: '魔法の国カードのみ（報酬抽選・宝箱・イベント。枚数・金貨等はおもちゃの国と同数）',
       byDifficulty: 'Normal：おもちゃの国準拠の報酬表。Hard：未実装のため未公開',
@@ -6295,8 +6303,9 @@ const { PythonRandom, hashSeedString, GAME_ID, GAME_VERSION, RULES_VERSION, SUPP
 
 // ---- カード抽選プール（無属性24＋おもちゃ25。中ボス報酬toy_u08・トークンは除外） ----
 // kind は一時強化の対象判定用。rarity/faction は報酬抽選用。
-const meta = (cardId, rarity, faction, kind, acquisition = 'standard') =>
-  ({ cardId, rarity, faction, kind, acquisition });
+const meta = (cardId, rarity, faction, kind, acquisition = 'standard',
+              bossRewardKind = null) =>
+  ({ cardId, rarity, faction, kind, acquisition, bossRewardKind });
 
 const CARD_POOL = [
   // 無属性24種（既存15＋Beta 0.2新規9）
@@ -6354,7 +6363,7 @@ const CARD_POOL = [
 
 // 中ボス撃破報酬カード（Phase 04.2: 初回限定を廃止し、撃破のたびに獲得処理を通る。
 // ランダム抽選・宝箱・イベント報酬には含めない）
-const LIMITED_CARD = meta('toy_u08', 'SR', 'toy', 'unit');
+const LIMITED_CARD = meta('toy_u08', 'SR', 'toy', 'unit', 'boss-reward', 'midboss');
 const LIMITED_CARD_ID = LIMITED_CARD.cardId;
 const MIDBOSS_REWARD_CARD_ID = LIMITED_CARD_ID;
 
@@ -6388,8 +6397,9 @@ const NEUTRAL_LIMITED_GACHA_CARDS = [
   meta('neu_l11', 'UR', 'neutral', 'unit', 'limited-gacha'),
   meta('neu_l12', 'UR', 'neutral', 'unit', 'limited-gacha'),
 ];
-// 魔法の国 通常ドロップ34種（Phase 27: 報酬はおもちゃ準拠・同数、カードは魔法のみ。
-// 中ボス固定報酬 mgc_sr01 は通常抽選から除外。Phase31新規4種・Phase34新規3種含む）
+// 魔法の国カード34種（Phase 27: 報酬はおもちゃ準拠・同数、カードは魔法のみ。
+// 中ボス固定報酬 mgc_sr01 を含み通常抽選からは除外、UR01 は別枠で追加。
+// Phase31新規4種・Phase34新規3種含む）
 const MAGIC_CARDS_META = [
   meta('mgc_n01', 'N', 'magic', 'unit'),
   meta('mgc_n02', 'N', 'magic', 'unit'),
@@ -6414,7 +6424,7 @@ const MAGIC_CARDS_META = [
   meta('mgc_r09', 'R', 'magic', 'spell'),
   meta('mgc_r10', 'R', 'magic', 'spell'),
   meta('mgc_r11', 'R', 'magic', 'spell'),
-  meta('mgc_sr01', 'SR', 'magic', 'unit'),
+  meta('mgc_sr01', 'SR', 'magic', 'unit', 'boss-reward', 'midboss'),
   meta('mgc_sr02', 'SR', 'magic', 'unit'),
   meta('mgc_sr03', 'SR', 'magic', 'unit'),
   meta('mgc_sr04', 'SR', 'magic', 'spell'),
@@ -6428,11 +6438,11 @@ const MAGIC_CARDS_META = [
 ];
 // Phase 27 中ボス固定報酬（おもちゃ toy_u08 相当。撃破のたびに獲得、
 // ランダム抽選・宝箱・イベント・オート・回想には含めない）
-const MAGIC_MIDBOSS_REWARD_CARD = meta('mgc_sr01', 'SR', 'magic', 'unit', 'boss-reward');
+const MAGIC_MIDBOSS_REWARD_CARD = meta('mgc_sr01', 'SR', 'magic', 'unit', 'boss-reward', 'midboss');
 const MAGIC_MIDBOSS_REWARD_CARD_ID = MAGIC_MIDBOSS_REWARD_CARD.cardId;
 // UR01 は最終ボス初回討伐の固定報酬兼、最終ボス等UR枠の抽選対象
 // （おもちゃ toy_u07 相当。限定URは含めない）
-const MAGIC_BOSS_REWARD_CARD = meta('mgc_ur01', 'UR', 'magic', 'unit', 'boss-reward');
+const MAGIC_BOSS_REWARD_CARD = meta('mgc_ur01', 'UR', 'magic', 'unit', 'boss-reward', 'finalboss');
 // 魔法の国 報酬抽選プール34種（通常34種から中ボス固定を除き、UR枠用にUR01を追加）
 const MAGIC_REWARD_POOL = [
   ...MAGIC_CARDS_META.filter(c => c.cardId !== MAGIC_MIDBOSS_REWARD_CARD_ID),
@@ -8186,7 +8196,8 @@ return { ASSET_MANIFEST_VERSION, ASSET_MANIFEST, BATTLE_THEMES, battleTheme, MAG
 // ===== src/data/library.js =====
 Object.assign(__sb_exports, (() => {
 const COLLECTIBLE_CARDS = __sb_exports["COLLECTIBLE_CARDS"];
-const { PythonRandom, hashSeedString, GAME_ID, GAME_VERSION, RULES_VERSION, SUPPORTED_GAME_VERSIONS, SUPPORTED_RULES_VERSIONS, STATE_SCHEMA, OBS_SCHEMA, ACTION_SCHEMA, SUPPORTED_OBS_SCHEMAS, SUPPORTED_ACTION_SCHEMAS, NEUTRAL_CARDS, TOY_CARDS, TOY_LIMITED_CARDS, NEUTRAL_LIMITED_CARDS, MAGIC_SYSTEM, MAGIC_CIRCLES, MAGIC_CARDS, MAGIC_LIMITED_CARDS, MAGIC_LIMITED_CARD_IDS, MAGIC_TOKEN_CARDS, NEUTRAL_LIMITED_CARD_IDS, LIMITED_GACHA_CARD_IDS, isLimitedGachaCard, TOKEN_CARDS, CARD_TAGS, TAG_LABELS, CARDS, CARD_FACTION_DEFS, CARD_FACTION_LABELS, cardFactionDef, factionFilterOptions, cardFactionSearchText, DRAW_POOL_CARDS, CARD_MAP, getCard, PLAYER_DECK, ENEMY_DECK, LEADERS, DOLL_GIRL_LEADER, ENEMY_LEADERS, MAGIC_LEADER, ALL_LEADERS, LEADER_MAP, getLeader, BLESSINGS, CURSES, LAWS, DECK_SIZE_CONFIG, PLAYER_DECK_SIZE, ENEMY_DECK_SIZE, LIMITS, MATERIAL_NAME, MEMORY_NAME, CARD_MAX_LEVEL, LEADER_MAX_LEVEL, CARD_UPGRADE_COSTS, cardUpgradeCost, cardUpgradeTotalCost, CARD_GROWTH_STEPS, growthStepLabel, nextGrowthLevel, cardTextFor, PERFORMANCE_LEVELS, performanceLevel, nextPerformanceLevel, resolveCard, cardGrowthTable, allCardGrowthTables, LEADER_EXP_TO_NEXT, LEADER_MAX_EXP, LEADER_CUMULATIVE_EXP, leaderLevelFromExp, leaderExpProgress, MEMORY_FRAGMENT_EXP, resolveLeader, leaderGrowthTable, PLAYER_LEADER_IDS, BATTLE_RESOURCE_REWARDS, CHEST_RESOURCE_REWARD, CLEAR_BONUS, FIRST_CLEAR_EXP_BONUS, EVENT_RESOURCE_REWARDS, CONDITION_REWARDS, WORLD_RANKS, COUNTRIES, DIFFICULTIES, ROUTE_GRAPH, isPlayableCountryDifficulty, OUTFITS, outfitDef, SYNERGY_TAGS, SYNERGY_TAG_MAP, SYNERGY_TAG_LABELS, synergyTagsOf, synergyTagsOfCard, synergyRolesOf, DECK_THEMES, DECK_THEME_MAP, CONSTELLATION_WORLD, TOY_CONSTELLATION_POSITIONS, MAGIC_CONSTELLATION_POSITIONS, CONSTELLATION_DEFS, constellationDef, MAP_GENERATION_CONFIG, RANDOM_NODE_TYPES, NODE_FACILITY, MAGIC_NODE_FACILITY, nodeFacilityFor, NODE_STAR_ASSET, CONSTELLATION_REWARDS, ENEMIES, MAGIC_ENEMIES, ALL_ENEMIES, MAGIC_ENEMY_IDS, MAGIC_NORMAL_ENEMY_IDS, MAGIC_ELITE_ENEMY_IDS, MAGIC_MIDBOSS_ENEMY_ID, MAGIC_FINALBOSS_ENEMY_ID, BOSS_PUBLIC_INFO, ENEMY_MAP, getEnemy, NORMAL_ENEMY_IDS, ELITE_ENEMY_IDS, MIDBOSS_ENEMY_ID, FINALBOSS_ENEMY_ID, ENEMY_LEVEL5_PRIORITY, enemyDeckLevels, ENEMY_TACTICS, FUSION_ABILITY_TEXT, MAGIC_ROUTE_LAYERS, MAGIC_ROUTE_FIRST_LAYER_ENEMIES, MAGIC_ROUTE_SECOND_LAYER_ENEMIES, MAGIC_ROUTE_ELITE_ENEMIES, MAGIC_ROUTE_MIDBOSS_ID, MAGIC_ROUTE_FINALBOSS_ID, generateMagicRoute, enumerateMagicRoutes, validateMagicRoute, planMagicRoute, magicRouteBattleCount, CARD_POOL, LIMITED_CARD, LIMITED_CARD_ID, MIDBOSS_REWARD_CARD_ID, TOKEN_IDS, LIMITED_GACHA_CARDS, NEUTRAL_LIMITED_GACHA_CARDS, MAGIC_CARDS_META, MAGIC_MIDBOSS_REWARD_CARD, MAGIC_MIDBOSS_REWARD_CARD_ID, MAGIC_BOSS_REWARD_CARD, MAGIC_REWARD_POOL, MAGIC_LIMITED_GACHA_CARDS, CARD_META, COLLECTIBLE_CARD_IDS, INITIAL_UNLOCKED_CARDS, INITIAL_DECK, BETA02_MIGRATION_GRANT, LEGACY_PLAYER_DECK_SIZE, DUPLICATE_MATERIALS, REWARD_TABLE, CHEST_TABLE, PLAYER_LEADERS, WORLD_LAWS, MAGIC_LAW_ID, FINALBOSS_LAW_ID, FINALBOSS_LEADER_ID, TEMP_BUFFS, BLESSING_MAP, CURSE_MAP, TEMP_BUFF_MAP, ALTERNATIVE_COINS, EVENTS, EVENT_MAP, EVENT_IDS, getEvent, ASSET_MANIFEST_VERSION, ASSET_MANIFEST, BATTLE_THEMES, battleTheme, MAGIC_BATTLE_BACKGROUNDS, MAGIC_BATTLE_FLOORS, magicBattleFloor, magicBattleBackgroundForFloor, MAGIC_CIRCLE_ASSET_IDS, magicCircleAssetFile, WORLD_LAW_ASSET_IDS, worldLawAssetFile, CARD_ART, cardArt, CARD_UI_ASSETS, cardFrameFile, cardUiFile, cardUiArt, VFX_ASSETS, vfxFile, STATION_FX_ASSETS, stationFxFile, WORLD_SELECT_ASSETS, worldSelectFile, CONSTELLATION_ASSETS, constellationFile, WORKSHOP_ASSETS, workshopFile, LIBRARY_ASSETS, libraryFile, DECK_ROOM_ASSETS, deckRoomFile, REST_ROOM_ASSETS, restRoomFile, TICKET_OFFICE_ASSETS, ticketOfficeFile, TICKET_POST_ASSETS, ticketPostFile, STORY_ASSETS, storyAssetFile, TUTORIAL_ASSETS, tutorialFile, OUTFIT_ASSET_IDS, outfitAssetFile, CHARACTER_ASSET_IDS, assetFile, characterAssetFile, assetInventory } = __sb_exports;
+const cardFactionDef = __sb_exports["cardFactionDef"];
+const { PythonRandom, hashSeedString, GAME_ID, GAME_VERSION, RULES_VERSION, SUPPORTED_GAME_VERSIONS, SUPPORTED_RULES_VERSIONS, STATE_SCHEMA, OBS_SCHEMA, ACTION_SCHEMA, SUPPORTED_OBS_SCHEMAS, SUPPORTED_ACTION_SCHEMAS, NEUTRAL_CARDS, TOY_CARDS, TOY_LIMITED_CARDS, NEUTRAL_LIMITED_CARDS, MAGIC_SYSTEM, MAGIC_CIRCLES, MAGIC_CARDS, MAGIC_LIMITED_CARDS, MAGIC_LIMITED_CARD_IDS, MAGIC_TOKEN_CARDS, NEUTRAL_LIMITED_CARD_IDS, LIMITED_GACHA_CARD_IDS, isLimitedGachaCard, TOKEN_CARDS, CARD_TAGS, TAG_LABELS, CARDS, CARD_FACTION_DEFS, CARD_FACTION_LABELS, factionFilterOptions, cardFactionSearchText, DRAW_POOL_CARDS, CARD_MAP, getCard, PLAYER_DECK, ENEMY_DECK, LEADERS, DOLL_GIRL_LEADER, ENEMY_LEADERS, MAGIC_LEADER, ALL_LEADERS, LEADER_MAP, getLeader, BLESSINGS, CURSES, LAWS, DECK_SIZE_CONFIG, PLAYER_DECK_SIZE, ENEMY_DECK_SIZE, LIMITS, MATERIAL_NAME, MEMORY_NAME, CARD_MAX_LEVEL, LEADER_MAX_LEVEL, CARD_UPGRADE_COSTS, cardUpgradeCost, cardUpgradeTotalCost, CARD_GROWTH_STEPS, growthStepLabel, nextGrowthLevel, cardTextFor, PERFORMANCE_LEVELS, performanceLevel, nextPerformanceLevel, resolveCard, cardGrowthTable, allCardGrowthTables, LEADER_EXP_TO_NEXT, LEADER_MAX_EXP, LEADER_CUMULATIVE_EXP, leaderLevelFromExp, leaderExpProgress, MEMORY_FRAGMENT_EXP, resolveLeader, leaderGrowthTable, PLAYER_LEADER_IDS, BATTLE_RESOURCE_REWARDS, CHEST_RESOURCE_REWARD, CLEAR_BONUS, FIRST_CLEAR_EXP_BONUS, EVENT_RESOURCE_REWARDS, CONDITION_REWARDS, WORLD_RANKS, COUNTRIES, DIFFICULTIES, ROUTE_GRAPH, isPlayableCountryDifficulty, OUTFITS, outfitDef, SYNERGY_TAGS, SYNERGY_TAG_MAP, SYNERGY_TAG_LABELS, synergyTagsOf, synergyTagsOfCard, synergyRolesOf, DECK_THEMES, DECK_THEME_MAP, CONSTELLATION_WORLD, TOY_CONSTELLATION_POSITIONS, MAGIC_CONSTELLATION_POSITIONS, CONSTELLATION_DEFS, constellationDef, MAP_GENERATION_CONFIG, RANDOM_NODE_TYPES, NODE_FACILITY, MAGIC_NODE_FACILITY, nodeFacilityFor, NODE_STAR_ASSET, CONSTELLATION_REWARDS, ENEMIES, MAGIC_ENEMIES, ALL_ENEMIES, MAGIC_ENEMY_IDS, MAGIC_NORMAL_ENEMY_IDS, MAGIC_ELITE_ENEMY_IDS, MAGIC_MIDBOSS_ENEMY_ID, MAGIC_FINALBOSS_ENEMY_ID, BOSS_PUBLIC_INFO, ENEMY_MAP, getEnemy, NORMAL_ENEMY_IDS, ELITE_ENEMY_IDS, MIDBOSS_ENEMY_ID, FINALBOSS_ENEMY_ID, ENEMY_LEVEL5_PRIORITY, enemyDeckLevels, ENEMY_TACTICS, FUSION_ABILITY_TEXT, MAGIC_ROUTE_LAYERS, MAGIC_ROUTE_FIRST_LAYER_ENEMIES, MAGIC_ROUTE_SECOND_LAYER_ENEMIES, MAGIC_ROUTE_ELITE_ENEMIES, MAGIC_ROUTE_MIDBOSS_ID, MAGIC_ROUTE_FINALBOSS_ID, generateMagicRoute, enumerateMagicRoutes, validateMagicRoute, planMagicRoute, magicRouteBattleCount, CARD_POOL, LIMITED_CARD, LIMITED_CARD_ID, MIDBOSS_REWARD_CARD_ID, TOKEN_IDS, LIMITED_GACHA_CARDS, NEUTRAL_LIMITED_GACHA_CARDS, MAGIC_CARDS_META, MAGIC_MIDBOSS_REWARD_CARD, MAGIC_MIDBOSS_REWARD_CARD_ID, MAGIC_BOSS_REWARD_CARD, MAGIC_REWARD_POOL, MAGIC_LIMITED_GACHA_CARDS, CARD_META, COLLECTIBLE_CARD_IDS, INITIAL_UNLOCKED_CARDS, INITIAL_DECK, BETA02_MIGRATION_GRANT, LEGACY_PLAYER_DECK_SIZE, DUPLICATE_MATERIALS, REWARD_TABLE, CHEST_TABLE, PLAYER_LEADERS, WORLD_LAWS, MAGIC_LAW_ID, FINALBOSS_LAW_ID, FINALBOSS_LEADER_ID, TEMP_BUFFS, BLESSING_MAP, CURSE_MAP, TEMP_BUFF_MAP, ALTERNATIVE_COINS, EVENTS, EVENT_MAP, EVENT_IDS, getEvent, ASSET_MANIFEST_VERSION, ASSET_MANIFEST, BATTLE_THEMES, battleTheme, MAGIC_BATTLE_BACKGROUNDS, MAGIC_BATTLE_FLOORS, magicBattleFloor, magicBattleBackgroundForFloor, MAGIC_CIRCLE_ASSET_IDS, magicCircleAssetFile, WORLD_LAW_ASSET_IDS, worldLawAssetFile, CARD_ART, cardArt, CARD_UI_ASSETS, cardFrameFile, cardUiFile, cardUiArt, VFX_ASSETS, vfxFile, STATION_FX_ASSETS, stationFxFile, WORLD_SELECT_ASSETS, worldSelectFile, CONSTELLATION_ASSETS, constellationFile, WORKSHOP_ASSETS, workshopFile, LIBRARY_ASSETS, libraryFile, DECK_ROOM_ASSETS, deckRoomFile, REST_ROOM_ASSETS, restRoomFile, TICKET_OFFICE_ASSETS, ticketOfficeFile, TICKET_POST_ASSETS, ticketPostFile, STORY_ASSETS, storyAssetFile, TUTORIAL_ASSETS, tutorialFile, OUTFIT_ASSET_IDS, outfitAssetFile, CHARACTER_ASSET_IDS, assetFile, characterAssetFile, assetInventory } = __sb_exports;
 // 『境界列車と幻想の絵本』Phase 03.3B 時空の記憶書庫（コレクション施設）定義。
 // 絵本・章・収集報酬のデータ管理のみを担い、戦闘・カード性能・報酬量・
 // ドロップ率・解放条件は変更しない。未確定の報酬量・称号名・外見は
@@ -8313,23 +8324,28 @@ const TOTAL_COLLECTION_REWARDS = [5, 10, 20, 30, 50, 100].map(count => ({
   grants: [],
 }));
 
-// カードの入手方法（既存仕様の範囲で表示。未入手カードでは公開しない）
+// カードの入手方法（入手経路メタデータ acquisition / bossRewardKind と
+// 所属国マスター CARD_FACTION_DEFS から汎用生成する。未入手カードでは
+// 公開しない。Phase 38: 魔法の国もPhase 27確定仕様（報酬はおもちゃ準拠・
+// カードは魔法のみ、中ボス固定mgc_sr01、最終ボスUR枠＋初回固定mgc_ur01）
+// に合わせて表示する）
 function cardObtainMethod(card) {
   if (!card) return '未公開';
+  const countryName = cardFactionDef(card.faction)?.countryName || '';
+  if (card.token || card.acquisition === 'token')
+    return '生成専用（収集対象外）';
   if (card.acquisition === 'limited-gacha')
-    return card.faction === 'neutral'
-      ? '無属性限定召喚（限定カード）'
-      : card.faction === 'magic'
-        ? '魔法の国限定召喚（限定カード）'
-        : 'おもちゃの国限定召喚（限定カード）';
-  if (card.faction === 'magic')
-    return card.bossReward
-      ? '魔法の国最終ボス討伐報酬（候補・正式報酬は未確定）'
-      : '魔法の国の報酬（正式な入手表は未確定）';
-  if (card.bossReward || card.special) return '中ボス討伐報酬（撃破のたびに獲得、所持上限3枚）';
+    return `${countryName}限定召喚（限定カード）`;
+  if (card.bossReward || card.acquisition === 'boss-reward') {
+    if (card.bossRewardKind === 'finalboss')
+      return `${countryName}最終ボス討伐報酬（初回完全手動クリア固定）・` +
+        `${countryName}報酬抽選のUR枠`;
+    return `${countryName}中ボス討伐報酬（撃破のたびに獲得、所持上限3枚）`;
+  }
   if ((card.starter || 0) > 0) return '初期所持';
-  if (card.faction === 'neutral') return '冒険の報酬抽選・宝箱・イベント・通常召喚・交換所';
-  return 'おもちゃの国の報酬抽選・宝箱・イベント（通常召喚の対象外）';
+  if (card.faction === 'neutral')
+    return '冒険の報酬抽選・宝箱・イベント・通常召喚・交換所';
+  return `${countryName}の報酬抽選・宝箱・イベント（通常召喚の対象外）`;
 }
 
 // 収集状況の集計（表示・判定共用の純粋関数。入力は変更しない）
@@ -8946,7 +8962,8 @@ const summonBannerDef = id =>
 const CARD_OBTAIN_ROUTES = {
   neutral: ['normal-summon', 'reward'],          // 無属性: 通常召喚・既存報酬
   country: ['country-reward', 'designated-summon'], // 国固有: 攻略・指定召喚
-  bossFirst: ['boss-first-reward'],              // ボス初回討伐報酬
+  bossFirst: ['boss-reward'],                    // 中ボス固定報酬（撃破のたび）
+  bossFinal: ['boss-first-reward', 'country-reward'], // 最終ボス初回固定＋報酬抽選UR枠
   summonLimited: ['limited-gacha'], // 限定召喚のみ（Phase 10）
   exchangeLimited: ['exchange-shop'],            // 交換所限定（未制作）
   token: ['token'],                              // トークン（収集対象外）
@@ -8955,6 +8972,8 @@ function cardObtainRouteKind(cardMeta, limitedCardId, tokenIds) {
   if (!cardMeta) return null;
   if (tokenIds.includes(cardMeta.cardId)) return 'token';
   if (cardMeta.acquisition === 'limited-gacha') return 'summonLimited';
+  if (cardMeta.acquisition === 'boss-reward')
+    return cardMeta.bossRewardKind === 'finalboss' ? 'bossFinal' : 'bossFirst';
   if (cardMeta.cardId === limitedCardId) return 'bossFirst';
   if (cardMeta.faction === 'neutral') return 'neutral';
   return 'country';
@@ -17819,7 +17838,7 @@ function settleNode(run, node, record) {
 // ---------------------------------------------------------------- 報酬抽選
 // Phase 27: 魔法の国報酬はおもちゃの国準拠で枚数・金貨・素材・EXP等は同数、
 // カードは魔法の国カードのみ（無属性・おもちゃ混入なし）。
-// UR枠は mgc_ur01（toy_u07相当）、中ボス固定 mgc_sr01 と限定10種・生成専用は
+// UR枠は mgc_ur01（toy_u07相当）、中ボス固定 mgc_sr01 と限定11種・生成専用は
 // 通常抽選に含めない。
 const REWARD_POOL = [...CARD_POOL, ...MAGIC_REWARD_POOL];
 function drawOneCard(table, rng, factionOverride = null, excluded = [],
@@ -18258,8 +18277,8 @@ function completeBattle(profile, run, nodeId, { winner, endHp } = {}) {
   }
   if (node.type === 'finalboss' && isFirstClear && runCountry === 'magic') {
     // Phase 26: 魔法Normal初回完全手動クリアで魔法リーダーと
-    // 世界法則「尽きない探求」を解放する。正式固定報酬は未確定のため、
-    // ボス報酬候補 mgc_ur01 は仮報酬として付与し報告書に明記する。
+    // 世界法則「尽きない探求」を解放する。Phase 27で正式化した固定報酬
+    // mgc_ur01（最終ボスUR枠抽選対象でもある）を付与する。
     if (!profile.unlockedLeaders.includes('magic-girl')) {
       profile.unlockedLeaders.push('magic-girl');
       ensureDeckRoom(profile);
@@ -26637,7 +26656,7 @@ let savePanelOpen = false; // セーブJSONは駅画面下へ追加表示せず�
 // Closed Beta 0.1: タイトル画面と保存メタ情報
 let pendingResume = null, hasExistingSave = false, titleConfirm = null;
 let devModeConfirmOpen = false; // Phase 13 検証モード確認（リンクのみ、検証ロジックなし）
-const BUILD_PHASE_LABEL = 'Phase 37';
+const BUILD_PHASE_LABEL = 'Phase 38';
 let lastSavedAt = null, playSecondsBase = 0;
 // Phase 26 国解放判定（魔法の国はおもちゃNormalクリア後解放）
 const countryUnlockOf = country => country?.playable
