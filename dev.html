@@ -4269,7 +4269,7 @@ const NEUTRAL_LIMITED_CARDS = [
 // 通常28種は正式ルート・報酬表が未確定のため現行抽選プール（drawPool）には
 // 入れず、入手経路の接続点のみ用意する。限定10種は限定召喚のみ。
 const MAGIC_SYSTEM = {
-  chantSlots: 2, chantMaxRemaining: 5,
+  chantSlots: 2, chantMaxRemaining: 10, // Phase31 詠唱10対応
   circleMaxLevel: 2,
 };
 const MAGIC_CIRCLES = [
@@ -4374,6 +4374,25 @@ const MAGIC_CARDS = [
      fx('onTurnEnd','none','chainBlast',2,0,'chain>=3')],
     '登場時：自分の詠唱すべてを即時発動。自分のターン終了時、魔力連鎖3以上なら敵リーダーと敵ユニット全体に2ダメージ',
     { bossReward:true }),
+  // Phase 31 新規通常ドロップ4種（繰り返し詠唱・リーダー付与）
+  mgc('mgc_ur06','永劫の断罪','spell','UR',2,null,null,[],
+    [fx('onChant','randomEnemyUnit','destroyRandomEnemyUnit',1)],
+    '詠唱4：ランダムな敵フォロワー1体を破壊し、詠唱4を再開する（解除まで繰り返す）',
+    { chantTurns:4, chantRepeat:true }),
+  mgc('mgc_sr11','繰り返す災禍','spell','SR',4,null,null,[],
+    [fx('onChant','allEnemyUnits','damage',4)],
+    '詠唱3：敵フォロワーすべてに4ダメージ。詠唱3を再開する（解除まで繰り返す）',
+    { chantTurns:3, chantRepeat:true }),
+  mgc('mgc_sr12','魔力の奔流','spell','SR',5,null,null,[],
+    [fx('onPlay','none','grantLeaderAura',1,0,null,
+      { auraId:'magic-torrent', auraKind:'consumeMagicBlastAtTurnEnd' })],
+    'リーダー付与：ターン終了時、蓄積魔力を全て消費し同値のダメージを敵リーダーと敵フォロワー全体に与える'),
+  mgc('mgc_r12','魔導の刻印','spell','R',5,null,null,[],
+    [fx('onPlay','enemyUnit','destroyUnit',0),
+     fx('onPlay','none','grantLeaderAura',1,0,null,
+       { auraId:'magic-mark', auraKind:'generateCardAtTurnStart',
+         generateCardId:'mgc_t07' })],
+    '敵フォロワー1体を破壊。リーダー付与：ターン開始時「魔導弾」1枚を手札に加える（重複しない）'),
 ];
 const MAGIC_LIMITED_CARDS = [
   mgc('mgc_sr05','翠玉の魔導騎士','unit','SR',3,3,2,['rush'],
@@ -4423,6 +4442,12 @@ const MAGIC_LIMITED_CARDS = [
      fx('onPlay','none','enhanceCircleMax',0)],
     '敵ユニット全体を消滅させ、自分の詠唱すべてを即時発動し、既存の魔法陣をLv2に強化する',
     { acquisition:'limited-gacha', limitedGachaId:'limited-magic' }),
+  // Phase 31 ガチャ限定UR（通常ドロップ混入なし）
+  mgc('mgc_ur07','世界終焉の大魔法','spell','UR',8,null,null,[],
+    [fx('onChant','allEnemyUnits','damage',15),
+     fx('onChant','enemyLeader','damageLeader',15)],
+    '詠唱10：敵リーダーと敵フォロワーすべてに15ダメージ',
+    { chantTurns:10, acquisition:'limited-gacha', limitedGachaId:'limited-magic' }),
 ];
 const MAGIC_LIMITED_CARD_IDS = MAGIC_LIMITED_CARDS.map(c => c.cardId);
 // 生成専用（収集・ガチャ・通常デッキ構築の対象外）
@@ -4452,6 +4477,11 @@ const MAGIC_TOKEN_CARDS = [
     text:'詠唱3：敵フォロワー全体を消滅させ、自分の魔法陣をLv2に強化する（仮効果）',
     starter:0, drawPool:false, collectible:false, token:true, provisionalArt:true,
     chantTurns:3 },
+  // Phase 31 魔導の刻印の生成専用スペル
+  { cardId:'mgc_t07', name:'魔導弾', kind:'spell', faction:'magic', rarity:'TOKEN', cost:1, atk:null, hp:null, keywords:[],
+    effects:[fx('onPlay','enemyAny','damageEnemyAny',2,2,null,{ chainThreshold:0 })],
+    text:'敵リーダーまたは敵フォロワー1体に2ダメージ',
+    starter:0, drawPool:false, collectible:false, token:true, provisionalArt:true },
 ];
 
 const NEUTRAL_LIMITED_CARD_IDS = NEUTRAL_LIMITED_CARDS.map(c => c.cardId);
@@ -4499,11 +4529,11 @@ for (const c of [...NEUTRAL_CARDS, ...TOY_CARDS, ...TOY_LIMITED_CARDS, ...NEUTRA
     c.acquisition = c.token ? 'token' : c.bossReward ? 'boss-reward' : 'standard';
 }
 // CARDS = 全マスター（無属性24＋おもちゃ26＋おもちゃ限定7＋無属性限定12＋
-// 魔法28＋魔法限定10＋トークン4＋魔法生成5 = 116種）
+// 魔法32＋魔法限定11＋トークン4＋魔法生成7 = 122種（Phase31新規6種含む））
 const CARDS = [...NEUTRAL_CARDS, ...TOY_CARDS, ...TOY_LIMITED_CARDS,
   ...NEUTRAL_LIMITED_CARDS, ...MAGIC_CARDS, ...MAGIC_LIMITED_CARDS,
   ...TOKEN_CARDS, ...MAGIC_TOKEN_CARDS];
-const COLLECTIBLE_CARDS = CARDS.filter(c => c.collectible); // 107種（従来69＋魔法38）
+const COLLECTIBLE_CARDS = CARDS.filter(c => c.collectible); // 112種（従来69＋魔法43、Phase31）
 // Phase 30: カード所属国マスター。検索・フィルターの国選択肢はここから生成する。
 // 新国追加時はここへ1件追加し、カードの faction を合わせるだけで
 // デッキ編成・工房・冒険中編集など全画面の国フィルターへ反映される。
@@ -4765,6 +4795,11 @@ const CARD_GROWTH_STEPS = {
   mgc_ur02: ['-', '-', '-', '-', '-', '-', '-', '-', 'c'],
   mgc_ur04: ['-', '-', '-', '-', '-', '-', '-', '-', 'c'],
   mgc_ur05: ['-', '-', '-', '-', '-', '-', '-', '-', 'c'],
+  mgc_r12: ['-', '-', '-', '-', '-', '-', '-', '-', 'c'],
+  mgc_sr11: ['-', '-', '-', '-', '-', '-', '-', '-', 'c'],
+  mgc_sr12: ['-', '-', '-', '-', '-', '-', '-', '-', 'c'],
+  mgc_ur06: ['-', '-', '-', '-', '-', '-', '-', '-', 'c'],
+  mgc_ur07: ['-', '-', '-', '-', '-', '-', '-', '-', 'c'],
   mgc_n05: ['-', '-', '-', '-', '-', '-', '-', '-', '-'],
   mgc_n08: ['-', '-', '-', '-', '-', '-', '-', '-', '-'],
   mgc_n10: ['-', '-', '-', '-', '-', '-', '-', '-', '-'],
@@ -6258,8 +6293,8 @@ const NEUTRAL_LIMITED_GACHA_CARDS = [
   meta('neu_l11', 'UR', 'neutral', 'unit', 'limited-gacha'),
   meta('neu_l12', 'UR', 'neutral', 'unit', 'limited-gacha'),
 ];
-// 魔法の国 通常28種（Phase 27: 報酬はおもちゃ準拠・同数、カードは魔法のみ。
-// 中ボス固定報酬 mgc_sr01 は通常抽選から除外し、残り27種が抽選対象）
+// 魔法の国 通常ドロップ31種（Phase 27: 報酬はおもちゃ準拠・同数、カードは魔法のみ。
+// 中ボス固定報酬 mgc_sr01 は通常抽選から除外。Phase31新規4種含む）
 const MAGIC_CARDS_META = [
   meta('mgc_n01', 'N', 'magic', 'unit'),
   meta('mgc_n02', 'N', 'magic', 'unit'),
@@ -6288,6 +6323,10 @@ const MAGIC_CARDS_META = [
   meta('mgc_sr02', 'SR', 'magic', 'unit'),
   meta('mgc_sr03', 'SR', 'magic', 'unit'),
   meta('mgc_sr04', 'SR', 'magic', 'spell'),
+  meta('mgc_r12', 'R', 'magic', 'spell'),
+  meta('mgc_sr11', 'SR', 'magic', 'spell'),
+  meta('mgc_sr12', 'SR', 'magic', 'spell'),
+  meta('mgc_ur06', 'UR', 'magic', 'spell'),
 ];
 // Phase 27 中ボス固定報酬（おもちゃ toy_u08 相当。撃破のたびに獲得、
 // ランダム抽選・宝箱・イベント・オート・回想には含めない）
@@ -6296,12 +6335,12 @@ const MAGIC_MIDBOSS_REWARD_CARD_ID = MAGIC_MIDBOSS_REWARD_CARD.cardId;
 // UR01 は最終ボス初回討伐の固定報酬兼、最終ボス等UR枠の抽選対象
 // （おもちゃ toy_u07 相当。限定URは含めない）
 const MAGIC_BOSS_REWARD_CARD = meta('mgc_ur01', 'UR', 'magic', 'unit', 'boss-reward');
-// 魔法の国 報酬抽選プール27種（通常28種から中ボス固定を除き、UR枠用にUR01を追加）
+// 魔法の国 報酬抽選プール31種（通常31種から中ボス固定を除き、UR枠用にUR01を追加）
 const MAGIC_REWARD_POOL = [
   ...MAGIC_CARDS_META.filter(c => c.cardId !== MAGIC_MIDBOSS_REWARD_CARD_ID),
   MAGIC_BOSS_REWARD_CARD,
 ];
-// 魔法の国 限定召喚カード10種（入手は魔法の国限定召喚のみ）
+// 魔法の国 限定召喚カード11種（入手は魔法の国限定召喚のみ）
 const MAGIC_LIMITED_GACHA_CARDS = [
   meta('mgc_sr05', 'SR', 'magic', 'unit', 'limited-gacha'),
   meta('mgc_sr06', 'SR', 'magic', 'unit', 'limited-gacha'),
@@ -6313,12 +6352,13 @@ const MAGIC_LIMITED_GACHA_CARDS = [
   meta('mgc_ur03', 'UR', 'magic', 'unit', 'limited-gacha'),
   meta('mgc_ur04', 'UR', 'magic', 'spell', 'limited-gacha'),
   meta('mgc_ur05', 'UR', 'magic', 'spell', 'limited-gacha'),
+  meta('mgc_ur07', 'UR', 'magic', 'spell', 'limited-gacha'),
 ];
 const LIMITED_GACHA_CARD_IDS = [
   ...LIMITED_GACHA_CARDS, ...NEUTRAL_LIMITED_GACHA_CARDS,
   ...MAGIC_LIMITED_GACHA_CARDS].map(c => c.cardId);
 
-// 収集可能カード全107種のメタ（抽選プール49＋中ボス報酬1＋限定召喚19＋魔法38）
+// 収集可能カード全112種のメタ（抽選プール49＋中ボス報酬1＋限定召喚19＋魔法43）
 const CARD_META = Object.fromEntries(
   [...CARD_POOL, LIMITED_CARD, ...LIMITED_GACHA_CARDS,
    ...NEUTRAL_LIMITED_GACHA_CARDS, ...MAGIC_CARDS_META,
@@ -7275,6 +7315,10 @@ const CARD_ART = {
   mgc_t04: { file: 'assets/units/mgc_t04.webp', status: 'provisional', icon: '😈' },
   mgc_t05: cardArtPending('📕'), // Phase 21 禁書解放（生成詠唱・カード絵未制作）
   mgc_t06: cardArtPending('🌌'), // Phase 24 世界改変の詠唱（生成詠唱・カード絵未制作）
+  // Phase 31 新規スペル6種（盤面に出ないため仮アイコン。カード絵は別登録）
+  mgc_ur06: cardArtPending('⚔️'), mgc_sr11: cardArtPending('🔥'),
+  mgc_sr12: cardArtPending('🌊'), mgc_r12: cardArtPending('🔮'),
+  mgc_ur07: cardArtPending('☄️'), mgc_t07: cardArtPending('✨'),
 };
 const cardArt = cardId => CARD_ART[cardId] || cardArtPending('🃏');
 
@@ -7451,6 +7495,14 @@ const CARD_UI_ASSETS = {
     mgc_t02: cardUiAsset('assets/cards/art/mgc_t02.webp', 'provisional'),
     mgc_t03: cardUiAsset('assets/cards/art/mgc_t03.webp', 'provisional'),
     mgc_t04: cardUiAsset('assets/cards/art/mgc_t04.webp', 'provisional'),
+    // Phase 31 新規6種（provisional。原本・SHAは asset_manifest.json の
+    // phase31_magic_card_art_20261225）
+    mgc_ur06: cardUiAsset('assets/cards/art/mgc_ur06.webp', 'provisional'),
+    mgc_sr11: cardUiAsset('assets/cards/art/mgc_sr11.webp', 'provisional'),
+    mgc_sr12: cardUiAsset('assets/cards/art/mgc_sr12.webp', 'provisional'),
+    mgc_r12: cardUiAsset('assets/cards/art/mgc_r12.webp', 'provisional'),
+    mgc_ur07: cardUiAsset('assets/cards/art/mgc_ur07.webp', 'provisional'),
+    mgc_t07: cardUiAsset('assets/cards/art/mgc_t07.webp', 'provisional'),
   },
   layout: {
     art: { left: 0.045, top: 0.05, width: 0.91, height: 0.6 },
@@ -8597,22 +8649,22 @@ const GACHA_MASTERS = [
     bannerTitle: '禁書に刻まれた叡智',
     kind: 'limited', countryId: 'magic', ticketId: 'summon', active: true,
     // Phase 26: 魔法の国解放（おもちゃNormalクリア）と同時に開催。
-    // 暫定: SR3%・UR1%（既存限定召喚と同率）。N/R枠は魔法通常N12/R11。
+    // 暫定: SR3%・UR1%（既存限定召喚と同率）。N/R枠は魔法通常N12/R12。Phase31で限定UR1種追加。
     // Phase 28 バナー名「禁書に刻まれた叡智」（バナー画像は未添付のため現行表示維持）。排出率は仮値。
     rates: { N: 70, R: 26, SR: 3, UR: 1 },
     poolCardIds: [
       'mgc_n01', 'mgc_n02', 'mgc_n03', 'mgc_n04', 'mgc_n05', 'mgc_n06',
       'mgc_n07', 'mgc_n08', 'mgc_n09', 'mgc_n10', 'mgc_n11', 'mgc_n12',
       'mgc_r01', 'mgc_r02', 'mgc_r03', 'mgc_r04', 'mgc_r05', 'mgc_r06',
-      'mgc_r07', 'mgc_r08', 'mgc_r09', 'mgc_r10', 'mgc_r11',
+      'mgc_r07', 'mgc_r08', 'mgc_r09', 'mgc_r10', 'mgc_r11', 'mgc_r12',
       'mgc_sr05', 'mgc_sr06', 'mgc_sr07', 'mgc_sr08', 'mgc_sr09', 'mgc_sr10',
-      'mgc_ur02', 'mgc_ur03', 'mgc_ur04', 'mgc_ur05',
+      'mgc_ur02', 'mgc_ur03', 'mgc_ur04', 'mgc_ur05', 'mgc_ur07',
     ],
     poolFaction: 'magic',
     bannerCardIds: ['mgc_ur03', 'mgc_ur05', 'mgc_sr07', 'mgc_ur04'],
     unlockCondition: 'magic-country-release',
     pity: null, exchangePointsPerSummon: 0,
-    text: '魔法の国の限定カード10種類が排出されます（排出率は仮値）。' },
+    text: '魔法の国の限定カード11種類が排出されます（排出率は仮値）。' },
   // 将来枠（未開催）。限定カードの追加開催はここへ定義を追加する。
   { gachaId: 'limited-card', name: '限定召喚（限定カード）',
     bannerTitle: '限定召喚',
@@ -10975,7 +11027,16 @@ class Battle {
         this._resolve(); // 各詠唱効果の解決後に勝敗判定
       }
     } finally { this._chainContext = prevContext; }
-    this._chantToGraveyard(side, entry);
+    // Phase 31 繰り返し詠唱: 発動後に元の詠唱時間へ戻り同じ枠で再開する。
+    // 再発動コスト・魔力・連鎖加算なし。取消（_cancelChantEntry）でループ終了。
+    // 勝敗確定時は再開せず墓地へ送り保存則を維持する。
+    const repeat = !!card.chantRepeat && this.winner === null;
+    if (repeat) {
+      entry.remaining = card.chantTurns;
+      this.magic[side].chanting.push(entry);
+      this._emit('chant_restart', { side, uid: entry.uid,
+        cardId: entry.cardId, remaining: entry.remaining });
+    } else this._chantToGraveyard(side, entry);
     if (this.winner !== null) return;
     // 星詠みの預言者
     for (const u of [...this.board[side]]) {
@@ -10999,12 +11060,14 @@ class Battle {
     // 開始順に即時発動（発動中に増えた詠唱も開始順で続けて発動）。
     // Phase 24: protectedFromOwnerInstant の詠唱は所有者自身の即時発動対象外。
     let guard = 0;
+    const triggeredUids = new Set(); // Phase31 繰り返し詠唱の同一呼出し内再発動防止
     while (this.winner === null) {
       const eligible = this.magic[side].chanting
-        .filter(x => !x.protectedFromOwnerInstant);
+        .filter(x => !x.protectedFromOwnerInstant && !triggeredUids.has(x.uid));
       if (!eligible.length) break;
       if (++guard > 50) throw new Error('chant trigger loop');
       const entry = [...eligible].sort((a, b) => a.order - b.order)[0];
+      triggeredUids.add(entry.uid);
       this.magic[side].chanting =
         this.magic[side].chanting.filter(x => x.uid !== entry.uid);
       this._emit('chant_triggered', { side, uid: entry.uid,
@@ -11251,6 +11314,19 @@ class Battle {
         if (this.winner !== null) return;
       }
     }
+    // Phase 31 魔導の刻印: 自ターン開始時に生成カードを手札へ加える
+    // （初ターン含む。手札上限時は生成処理側で不発）。
+    for (const aura of [...this.leaderAuras[p]]) {
+      if (aura.kind !== 'generateCardAtTurnStart') continue;
+      this._trackEffect('leaderAura');
+      this._emit('leader_aura_trigger', { side: p, auraId: aura.id,
+        sourceCardId: aura.sourceCardId, kind: aura.kind,
+        cardId: aura.generateCardId,
+        destroyedCount: this.destroyedCount[p] });
+      for (let i = 0; i < (aura.value ?? 1); i++)
+        this._generateCard(p, aura.generateCardId, aura.sourceCardId);
+      if (this.winner !== null) return;
+    }
     // Phase 10 継続ダメージ: 相手リーダー付与（dotEnemyLeader）は
     // このターン開始時に、ドロー解決後・ボス特殊行動前に発動する。
     for (const aura of [...this.leaderAuras[this._other(p)]]) {
@@ -11411,6 +11487,33 @@ class Battle {
         this._generateCard(side, aura.generateCardId, aura.sourceCardId);
       if (this.winner !== null) return;
     }
+    // Phase 31 魔力の奔流: 自ターン終了時に蓄積魔力をすべて消費し、
+    // 消費量と同じダメージを敵リーダーと敵フォロワーすべてに与える。
+    // 魔力ゲージが無いリーダー（power===null）では機能しない。
+    for (const aura of [...this.leaderAuras[side]]) {
+      if (aura.kind !== 'consumeMagicBlastAtTurnEnd') continue;
+      const m = this.magic[side];
+      if (m.power === null || m.power <= 0) continue;
+      const amount = m.power;
+      m.power = 0;
+      const enemy = this._other(side);
+      this._trackEffect('leaderAura');
+      this._emit('leader_aura_trigger', { side, auraId: aura.id,
+        sourceCardId: aura.sourceCardId, kind: aura.kind, amount,
+        destroyedCount: this.destroyedCount[side] });
+      this._emit('magic_spend', { side, amount, power: 0,
+        source: aura.sourceCardId });
+      this.hp[enemy] -= amount;
+      this._emit('damage_leader', { side: enemy, amount,
+        hp: this.hp[enemy], sourceCardId: aura.sourceCardId });
+      for (const u of [...this.board[enemy]]) {
+        u.hp -= amount;
+        this._emit('damage', { side: enemy, uid: u.uid, cardId: u.cardId,
+          amount, hp: u.hp, sourceCardId: aura.sourceCardId });
+      }
+      this._resolve();
+      if (this.winner !== null) return;
+    }
   }
   // ---------- legal actions ----------
   _targetUnits(side, targetKind, selfUid = null) {
@@ -11488,7 +11591,11 @@ class Battle {
            this.magic[side].circle.level >= MAGIC_SYSTEM.circleMaxLevel)) return;
       // Phase 17: 付与済みで使用不可なのは付与のみのスペルだけ。
       // ユニット（演出家・終幕・車掌等）は付与済みでも召喚できる。
+      // Phase 31: 付与以外の効果も持つスペル（魔導の刻印）は付与済みでも
+      // 使用でき、付与のみ重複しない。付与のみのスペルは従来どおり使用不可。
       if (card.kind === 'spell' &&
+          card.effects.filter(e => e.trigger === 'onPlay')
+            .every(e => e.effect === 'grantLeaderAura') &&
           card.effects.some(e => e.effect === 'grantLeaderAura' &&
             this.leaderAuras[side].some(a => a.id === e.auraId))) return;
       if (card.kind === 'unit' && this.board[side].length >= LIMITS.maxBoard) return;
@@ -12416,6 +12523,20 @@ class Battle {
             amount: u.hp - before, hp: u.hp,
             sourceCardId: sourceUnit?.cardId ?? sourceCardId });
         }
+        break;
+      }
+      case 'destroyRandomEnemyUnit': {
+        // Phase 31 永劫の断罪: ランダムな敵フォロワー1体を確定破壊
+        const pool = [...this.board[enemy]];
+        if (!pool.length) {
+          this._emit('effect_fizzle', { side, effect: e.effect,
+            source: sourceCardId, reason: 'no_target' });
+          break;
+        }
+        const picked = pool[this.rng.randbelow(pool.length)];
+        this._emit('destroy_unit', { side: enemy, uid: picked.uid,
+          cardId: picked.cardId, sourceCardId, random: true });
+        picked.hp = 0;
         break;
       }
       case 'damageRandomEnemy': {
@@ -13551,7 +13672,7 @@ class Battle {
       'magic_gain','magic_spend','magic_chain','magic_chain_extra','magic_chain_reset',
       'magic_circle_installed','magic_circle_enhanced','magic_circle_destroyed',
       'magic_circle_trigger','chant_start','chant_count_changed','chant_resolve',
-      'chant_cancelled','chant_triggered','banish','cost_reduced']);
+      'chant_cancelled','chant_triggered','chant_restart','banish','cost_reduced']);
     data.publicEvents.forEach((ev, i) => {
       if (!isObj(ev) || ev.seq !== i || !EVENT_TYPES.has(ev.type)) fail(`publicEvents[${i}] invalid`);
       if (ev.side !== undefined && ![0, 1].includes(ev.side)) fail(`publicEvents[${i}].side invalid`);
@@ -20844,6 +20965,11 @@ function scoreAction(obs, action, style = 'balanced') {
           s += (already ? 0.2 : 3.0) * w.draw;
         else if (e.auraKind === 'drawIfHandLowAtTurnStart')
           s += (already ? 0.2 : 2.7) * w.draw;
+        else if (e.auraKind === 'generateCardAtTurnStart')
+          s += (already ? 0.2 : 3.4) * w.token;
+        else if (e.auraKind === 'consumeMagicBlastAtTurnEnd')
+          s += (already ? 0.2 : self.magic?.power !== null &&
+            self.magic?.power !== undefined ? 3.6 : -1) * w.face;
         else
           s += (already ? 0.2 : destroyed >= 5 ? 3.2 : 0) * w.token; // 5体未満登場では付与されない
       }
@@ -20996,6 +21122,11 @@ function scoreAction(obs, action, style = 'balanced') {
           s += opp.board.length * e.value * 0.55 * w.removal;
         if (e.trigger === 'onChant' && e.effect === 'damageLeader')
           s += e.value * 0.7 * w.face;
+        if (e.trigger === 'onChant' && e.effect === 'destroyRandomEnemyUnit')
+          s += opp.board.length
+            ? opp.board.reduce((a, u) => a + unitValue(u), 0) /
+              opp.board.length * 0.9 * w.removal : 0.5;
+        if (card.chantRepeat) s += 2.2 * w.spell; // Phase31 繰り返し詠唱
         if (e.trigger === 'onChant' && e.effect === 'healLeader')
           s += self.hp <= self.maxHp - e.value ? 2.2 * w.heal : -1;
       }
@@ -21977,6 +22108,8 @@ function simHandCardValue(entry, w) {
     if (e.effect === 'drawUpTo') v += 3.2 * w.draw;
     if (e.effect === 'destroyAllUnits') v += 3.6 * w.removal;
     if (e.effect === 'swapBoards') v += 3.4 * w.removal;
+    if (e.effect === 'destroyRandomEnemyUnit') v += 4.0 * w.removal;
+    if (e.effect === 'grantLeaderAura') v += 2.8 * w.token;
   }
   return v;
 }
@@ -26201,7 +26334,7 @@ let savePanelOpen = false; // セーブJSONは駅画面下へ追加表示せず�
 // Closed Beta 0.1: タイトル画面と保存メタ情報
 let pendingResume = null, hasExistingSave = false, titleConfirm = null;
 let devModeConfirmOpen = false; // Phase 13 検証モード確認（リンクのみ、検証ロジックなし）
-const BUILD_PHASE_LABEL = 'Phase 30';
+const BUILD_PHASE_LABEL = 'Phase 31';
 let lastSavedAt = null, playSecondsBase = 0;
 // Phase 26 国解放判定（魔法の国はおもちゃNormalクリア後解放）
 const countryUnlockOf = country => country?.playable
@@ -35748,6 +35881,10 @@ function fmtEvent(ev) {
         return `${who}のリーダーに「${nm(ev.sourceCardId)}」の永続効果が付与された（各ターン、最初に味方のデッキ由来ユニットが破壊されたとき1枚引く）。`;
       if (ev.kind === 'dotEnemyLeader')
         return `${who}のリーダーに「${nm(ev.sourceCardId)}」の永続効果が付与された（敵ターン開始時、敵リーダーに2ダメージ）。`;
+      if (ev.kind === 'generateCardAtTurnStart')
+        return `${who}のリーダーに「${nm(ev.sourceCardId)}」の永続効果が付与された（自分のターン開始時、「${nm(ev.cardId)}」1枚を手札に加える）。`;
+      if (ev.kind === 'consumeMagicBlastAtTurnEnd')
+        return `${who}のリーダーに「${nm(ev.sourceCardId)}」の永続効果が付与された（自分のターン終了時、蓄積魔力をすべて消費して敵全体にダメージ）。`;
       return `${who}のリーダーに「${nm(ev.sourceCardId)}」の永続効果が付与された（自分のターン終了時、味方累計破壊数5体以上で小型人形カード1枚を手札へ追加）。`;
     case 'leader_aura_not_granted':
       return `「${nm(ev.sourceCardId)}」は味方累計破壊数が5体未満（現在${ev.destroyedCount ?? ''}体）のため、永続効果は付与されなかった。`;
@@ -35760,6 +35897,10 @@ function fmtEvent(ev) {
         return `${who}のリーダー付与効果「${nm(ev.sourceCardId)}」が発動し、カードを引いた。`;
       if (ev.kind === 'dotEnemyLeader')
         return `${who}のリーダー付与効果「${nm(ev.sourceCardId)}」が発動した。`;
+      if (ev.kind === 'generateCardAtTurnStart')
+        return `${who}のリーダー付与効果「${nm(ev.sourceCardId)}」が発動し、「${nm(ev.cardId)}」を手札に加えた。`;
+      if (ev.kind === 'consumeMagicBlastAtTurnEnd')
+        return `${who}のリーダー付与効果「${nm(ev.sourceCardId)}」が発動し、魔力${ev.amount ?? ''}を消費して敵全体に${ev.amount ?? ''}ダメージを与えた。`;
       return `${who}のリーダー付与効果「${nm(ev.sourceCardId)}」が発動した（味方累計破壊数${ev.destroyedCount ?? ''}体）。`;
     case 'keyword_granted':
       return `「${nm(ev.cardId)}」は${ev.keyword === 'rush' ? '疾走' : ev.keyword}を得た。`;
@@ -36034,6 +36175,16 @@ function leaderAuraLines(side) {
       return { aura,
         text: `付与効果「${name}」：敵ターン開始時、敵リーダーに${aura.value ?? 2}ダメージ（重複しない・戦闘終了まで）`,
         short: `付与効果「${name}」（継続${aura.value ?? 2}ダメージ）` };
+    if (aura.kind === 'generateCardAtTurnStart')
+      return { aura,
+        text: `付与効果「${name}」：自分のターン開始時、「${cardName(aura.generateCardId)}」${aura.value ?? 1}枚を手札に加える（重複しない・戦闘終了まで）`,
+        short: `付与効果「${name}」（開始時「${cardName(aura.generateCardId)}」生成）` };
+    if (aura.kind === 'consumeMagicBlastAtTurnEnd') {
+      const power = battle?.magic?.[side]?.power;
+      return { aura,
+        text: `付与効果「${name}」：自分のターン終了時、蓄積魔力をすべて消費し、消費量と同じダメージを敵リーダーと敵フォロワーすべてに与える（現在魔力${power ?? 'なし'}、重複しない・戦闘終了まで）`,
+        short: `付与効果「${name}」（終了時魔力消費ダメージ）` };
+    }
     if (aura.kind === 'drawEvery3Spells')
       return { aura,
         text: `付与効果「${name}」：自分のターン中にスペルを3回使用するたび、カードを${aura.value ?? 1}枚引く（重複しない・戦闘終了まで）`,
@@ -36396,7 +36547,7 @@ function leaderStandeeEl(side) {
         const chip = el('div', 'magic-chip chant' +
           (entry && candidateTargetActions().some(a =>
             a.target?.chantUid === entry.uid) ? ' targetable' : ''),
-          entry ? `詠唱 ${cardName(entry.cardId)} 残り${entry.remaining}`
+          entry ? `詠唱 ${cardName(entry.cardId)} 残り${entry.remaining}${safeCard(entry.cardId)?.chantRepeat ? '（繰り返し）' : ''}`
             : '詠唱枠（空）');
         chip.dataset.testid = side === 0 ? 'ally-chant-slot' : 'enemy-chant-slot';
         if (entry) {
