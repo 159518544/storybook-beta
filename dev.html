@@ -5489,8 +5489,10 @@ const MAGIC_CONSTELLATION_POSITIONS = [
 const CONSTELLATION_DEFS = {
   magic: {
     countryId: 'magic',
-    name: '魔法の国（星座名未確定）',
-    silhouetteAssetId: 'world.magic',
+    name: '魔導書座',
+    silhouetteAssetId: 'constellation.magic-book',
+    // 魔導書座は横長素材のため表示高さを個別指定（表示専用）
+    silhouetteHeight: 760,
     backgroundAssetId: 'bg.magic-academy-city',
     positions: MAGIC_CONSTELLATION_POSITIONS,
     structure: [3, 3, 1, 3, 1],
@@ -5540,15 +5542,15 @@ const NODE_FACILITY = {
   arrival: { assetId: 'icon.train', name: '到着駅', label: '到着駅' },
 };
 
-// Phase 26 魔法の国マス施設名（仮。施設画像は既存素材を仮流用）
+// Phase 28 魔法の国マス施設（ユーザー提供アイコン7点・施設名も割り当て表に統一）
 const MAGIC_NODE_FACILITY = {
-  battle: { assetId: 'map.facility.town', name: '浮遊学院都市', label: '通常戦' },
-  elite: { assetId: 'map.facility.factory', name: '禁術区画', label: '強敵' },
-  event: { assetId: 'map.facility.shop', name: '魔法市場（仮）', label: 'イベント' },
-  chest: { assetId: 'map.facility.chest', name: '秘宝庫', label: '宝箱' },
-  rest: { assetId: 'map.facility.garden', name: '星見の休憩所', label: '休憩' },
-  midboss: { assetId: 'map.facility.fortress', name: '禁書保管庫', label: '中ボス' },
-  finalboss: { assetId: 'map.facility.castle', name: '天穹の魔導宮', label: '最終ボス' },
+  battle: { assetId: 'map.facility.magic-town', name: '学院街', label: '通常戦' },
+  elite: { assetId: 'map.facility.magic-tower', name: '禁忌の研究塔', label: '強敵' },
+  event: { assetId: 'map.facility.magic-lab', name: '魔法研究室', label: 'イベント' },
+  chest: { assetId: 'map.facility.magic-chest', name: '魔導宝箱', label: '宝箱' },
+  rest: { assetId: 'map.facility.magic-spring', name: '魔力の泉', label: '休憩' },
+  midboss: { assetId: 'map.facility.magic-archive', name: '禁書保管庫', label: '中ボス' },
+  finalboss: { assetId: 'map.facility.magic-palace', name: '天穹の魔導宮', label: '最終ボス' },
   arrival: { assetId: 'icon.train', name: '到着駅', label: '到着駅' },
 };
 const nodeFacilityFor = (countryId, type) =>
@@ -5996,9 +5998,9 @@ const MAGIC_ROUTE_LAYERS = [
   { layer: 3, types: ['midboss'], themeId: 'magic-forbidden-archive',
     backgroundName: '禁書保管庫' },
   { layer: 4, types: ['elite', 'rest', 'chest'], themeId: 'magic-sky-palace',
-    backgroundName: '天穹の魔導宮（素材pending）' },
+    backgroundName: '天穹の魔導宮' },
   { layer: 5, types: ['finalboss'], themeId: 'magic-sky-palace',
-    backgroundName: '天穹の魔導宮（素材pending）' },
+    backgroundName: '天穹の魔導宮' },
 ];
 const MAGIC_ROUTE_FIRST_LAYER_ENEMIES =
   ['lost-magic-creature', 'runaway-student'];
@@ -7007,15 +7009,19 @@ const ASSET_MANIFEST = {
       sha256: '4201098de237c998641363fa3a882ba35bcd16c3156b6de50f0d7057bd458c66',
       source: 'Phase 21 ユーザー提供（provisional。WebP化のみ、原本保持）' } },
   },
+  // Phase 28 高解像度版へ差し替え（旧v1ファイル・原本は保持）
   'bg.magic-forbidden-archive': {
     label: '禁書保管庫 戦闘背景', status: 'provisional', fallback: 'normal',
-    variants: { normal: { file: 'assets/backgrounds/magic_forbidden_archive_battle_v1.webp', status: 'provisional',
-      sha256: '494cfc138bf5d7d9cb354bc8279e1207f961ae19bc01bb087095f5bd1cddacd0',
-      source: 'Phase 21 ユーザー提供（provisional。WebP化のみ、原本保持）' } },
+    variants: { normal: { file: 'assets/backgrounds/magic_forbidden_archive_battle_v2.webp', status: 'provisional',
+      sha256: '40adff7726955a97ca276295a56b595d38501805bf1ba6790b459da60a6dad54',
+      source: 'Phase 28 ユーザー提供（provisional。WebP化のみ、原本保持）' } },
   },
+  // Phase 28 素材提供によりpending解消
   'bg.magic-celestial-palace': {
-    label: '天穹の魔導宮 戦闘背景', status: 'pending', fallback: 'normal',
-    variants: { normal: pending() },
+    label: '天穹の魔導宮 戦闘背景', status: 'provisional', fallback: 'normal',
+    variants: { normal: { file: 'assets/backgrounds/magic_celestial_palace_battle_v1.webp', status: 'provisional',
+      sha256: '226b48c085d5a7cfe8cce5092d466f82938364c0dfc10650aa3fe0d6f6542aaf',
+      source: 'Phase 28 ユーザー提供（provisional。WebP化のみ、原本保持）' } },
   },
 };
 
@@ -7037,10 +7043,10 @@ const BATTLE_THEMES = {
     backgroundAssetId: 'bg.magic-forbidden-archive',
     palette: { ally: '#2e5fa3', enemy: '#6b2e8f', accent: '#c9930a', thread: '#b79cff' },
   },
-  // 第4・5階層 天穹の魔導宮は素材pendingのため禁書保管庫背景で仮対応
+  // 第4・5階層 天穹の魔導宮（Phase 28 素材差し替え済み）
   'magic-sky-palace': {
-    label: '天穹の魔導宮（背景素材pending・仮）',
-    backgroundAssetId: 'bg.magic-forbidden-archive',
+    label: '天穹の魔導宮',
+    backgroundAssetId: 'bg.magic-celestial-palace',
     palette: { ally: '#2e5fa3', enemy: '#6b2e8f', accent: '#c9930a', thread: '#d8c8ff' },
   },
 };
@@ -7053,12 +7059,13 @@ const MAGIC_BATTLE_BACKGROUNDS = {
     name: '浮遊学院都市', file: 'assets/backgrounds/magic_academy_city_battle_v1.webp',
     status: 'provisional' },
   'magic-forbidden-archive': { assetId: 'bg.magic-forbidden-archive',
-    name: '禁書保管庫', file: 'assets/backgrounds/magic_forbidden_archive_battle_v1.webp',
+    name: '禁書保管庫', file: 'assets/backgrounds/magic_forbidden_archive_battle_v2.webp',
     status: 'provisional',
-    note: '提供素材290×163のため拡大表示。高解像度版があれば同名差し替え可能' },
+    note: 'Phase 28 高解像度版（1672×941）へ差し替え' },
   'magic-celestial-palace': { assetId: 'bg.magic-celestial-palace',
-    name: '天穹の魔導宮', file: null, status: 'pending',
-    note: '素材未提供（紫の星空・崩壊する魔法王国）' },
+    name: '天穹の魔導宮', file: 'assets/backgrounds/magic_celestial_palace_battle_v1.webp',
+    status: 'provisional',
+    note: 'Phase 28 素材提供によりpending解消' },
 };
 const MAGIC_BATTLE_FLOORS = [
   { floor: 1, name: '浮遊学院都市', backgroundId: 'magic-academy-city' },
@@ -7543,8 +7550,8 @@ const worldSelectFile = id => WORLD_SELECT_ASSETS[id]?.file ?? null;
 // map_facility_sheet_20261221.png / teddy_constellation_source_20261221.png。
 // 絵柄・色は改変していない。地形背景は既存 bg.toy-country で仮対応し、
 // 星座専用の地形背景は未制作。）
-const constellationAsset = (file, label, use, sha256) => ({
-  file, status: 'approved', label, use, sha256,
+const constellationAsset = (file, label, use, sha256, status = 'approved') => ({
+  file, status, label, use, sha256,
 });
 const CONSTELLATION_ASSETS = {
   'constellation.teddy': constellationAsset('assets/constellation/teddy_constellation.webp',
@@ -7584,6 +7591,40 @@ const CONSTELLATION_ASSETS = {
     '楕円の光軌跡', '選択・移動エフェクト', 'c20a11737d53147a9ae60fc91793ee3bdd97718c7d01091dde34f61415941e2f'),
   'map.fx.stardust': constellationAsset('assets/constellation/fx_stardust.webp',
     '星屑', '星座完成演出', '2d11033e457035ec4f337d4d44ed18cc199ca09baad94f048701453319a54fa5'),
+  // Phase 28 魔法の国マップ素材（provisional。原本シートは
+  // assets/cards/reference/phase28_*_source_20261225.png に保持）
+  'constellation.magic-book': constellationAsset(
+    'assets/constellation/magic_book_constellation.webp',
+    '魔導書座シルエット', '魔法の国マップ全体の巨大な半透明装飾',
+    '3ffa6e49f677b215462366e1983e0cb8ce0061372fbcd77db7ddfefc7e8f0a25', 'provisional'),
+  'map.facility.magic-town': constellationAsset(
+    'assets/constellation/facility_magic_town.webp',
+    '学院街', '魔法の国 通常戦マス',
+    'cd6e1e3d545fc6f2b5306bf715e3c0cb1edeed619093c825542ab0b5762b64ec', 'provisional'),
+  'map.facility.magic-tower': constellationAsset(
+    'assets/constellation/facility_magic_tower.webp',
+    '禁忌の研究塔', '魔法の国 強敵マス',
+    '7ce6370f927d0412c01b5e66f0dab3ae48dd3cbe646a572ecab321b6b49fab68', 'provisional'),
+  'map.facility.magic-lab': constellationAsset(
+    'assets/constellation/facility_magic_lab.webp',
+    '魔法研究室', '魔法の国 イベントマス',
+    'b1c68c11194db60ad173640f1f47e0764a967b41edb2241ff39a29903228b24c', 'provisional'),
+  'map.facility.magic-chest': constellationAsset(
+    'assets/constellation/facility_magic_chest.webp',
+    '魔導宝箱', '魔法の国 宝箱マス',
+    '646883a907d62113a3681dcc2fa02b7983e8f0b9ca2d6d171afbee7b136d7340', 'provisional'),
+  'map.facility.magic-spring': constellationAsset(
+    'assets/constellation/facility_magic_spring.webp',
+    '魔力の泉', '魔法の国 休憩マス',
+    'f0dfddb31b7a8fb91de5a4d1fb2de45670fdb1ad0b75448d7614cbcfb60f945f', 'provisional'),
+  'map.facility.magic-archive': constellationAsset(
+    'assets/constellation/facility_magic_archive.webp',
+    '禁書保管庫', '魔法の国 中ボスマス',
+    'd71e3e8c408ee7849dbff23ea74d0f85911d86a816c41c82310b6bac2d05000c', 'provisional'),
+  'map.facility.magic-palace': constellationAsset(
+    'assets/constellation/facility_magic_palace.webp',
+    '天穹の魔導宮', '魔法の国 最終ボスマス',
+    '746e4272cef7f1ef256bb77d264d34b00e6fa7a87fbc624deed2d24e55bc4951', 'provisional'),
 };
 const constellationFile = id =>
   CONSTELLATION_ASSETS[id]?.file ?? WORLD_SELECT_ASSETS[id]?.file ?? assetFile(id);
@@ -8531,11 +8572,11 @@ const GACHA_MASTERS = [
     pity: null, exchangePointsPerSummon: 0,
     text: 'おもちゃの国の限定カード7種類が排出されます。確定枠はありません。天井ポイント交換があります。' },
   { gachaId: 'limited-magic', name: '魔法の国限定召喚',
-    bannerTitle: '魔法の国限定召喚（仮）',
+    bannerTitle: '禁書に刻まれた叡智',
     kind: 'limited', countryId: 'magic', ticketId: 'summon', active: true,
     // Phase 26: 魔法の国解放（おもちゃNormalクリア）と同時に開催。
     // 暫定: SR3%・UR1%（既存限定召喚と同率）。N/R枠は魔法通常N12/R11。
-    // 排出率・バナー名は仮値（正式決定は判断待ち）。
+    // Phase 28 バナー名「禁書に刻まれた叡智」（バナー画像は未添付のため現行表示維持）。排出率は仮値。
     rates: { N: 70, R: 26, SR: 3, UR: 1 },
     poolCardIds: [
       'mgc_n01', 'mgc_n02', 'mgc_n03', 'mgc_n04', 'mgc_n05', 'mgc_n06',
@@ -26129,7 +26170,7 @@ let savePanelOpen = false; // セーブJSONは駅画面下へ追加表示せず�
 // Closed Beta 0.1: タイトル画面と保存メタ情報
 let pendingResume = null, hasExistingSave = false, titleConfirm = null;
 let devModeConfirmOpen = false; // Phase 13 検証モード確認（リンクのみ、検証ロジックなし）
-const BUILD_PHASE_LABEL = 'Phase 27';
+const BUILD_PHASE_LABEL = 'Phase 28';
 let lastSavedAt = null, playSecondsBase = 0;
 // Phase 26 国解放判定（魔法の国はおもちゃNormalクリア後解放）
 const countryUnlockOf = country => country?.playable
@@ -35290,7 +35331,7 @@ function renderMap(root) {
   silImg.dataset.testid = 'constellation-silhouette';
   silImg.style.left = `${sil.x}px`;
   silImg.style.top = `${sil.y}px`;
-  silImg.style.height = `${sil.height}px`;
+  silImg.style.height = `${def.silhouetteHeight ?? sil.height}px`;
   silImg.style.opacity = pendingConstellationComplete ? sil.glowOpacity : sil.opacity;
   if (pendingConstellationComplete) silImg.classList.add('glowing');
   world.append(silImg);
@@ -40345,10 +40386,11 @@ function initDevPanel() {
   island.style.cssText = 'width:180px;display:block;margin:4px 0';
   panel.append(island);
   panel.append(el('p', '浮遊島アイコン登録済み（通常出発は未解放のまま）。' +
-    '階層: 第1=浮遊学院都市 / 第2・3=禁書保管庫 / 第4・5=天穹の魔導宮（素材pending）'));
+    '階層: 第1=浮遊学院都市 / 第2・3=禁書保管庫 / 第4・5=天穹の魔導宮'));
   const bgSelect = select('戦闘背景（階層）', [
     ['magic-academy-city', '第1階層 浮遊学院都市（青空）'],
     ['magic-forbidden-archive', '第2・3階層 禁書保管庫（書庫）'],
+    ['magic-sky-palace', '第4・5階層 天穹の魔導宮（紫星空）'],
     ['toy', 'おもちゃの国（絵本）'],
   ], 'dev21-bg');
   btn('選択中の敵で戦闘開始（背景切替）', () => {
