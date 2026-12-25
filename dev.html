@@ -26574,7 +26574,7 @@ let savePanelOpen = false; // セーブJSONは駅画面下へ追加表示せず�
 // Closed Beta 0.1: タイトル画面と保存メタ情報
 let pendingResume = null, hasExistingSave = false, titleConfirm = null;
 let devModeConfirmOpen = false; // Phase 13 検証モード確認（リンクのみ、検証ロジックなし）
-const BUILD_PHASE_LABEL = 'Phase 35';
+const BUILD_PHASE_LABEL = 'Phase 36';
 let lastSavedAt = null, playSecondsBase = 0;
 // Phase 26 国解放判定（魔法の国はおもちゃNormalクリア後解放）
 const countryUnlockOf = country => country?.playable
@@ -27281,8 +27281,20 @@ function wireCardImages(e) {
 // キーワードの意味、条件・対象条件を表示する。戦闘画面は既存の詳細ボックス、
 // 編成室は右パネル詳細を使うため対象外。画面外へ出ないよう位置を調整する。
 let cardPopEl = null, cardPopPinned = false, cardPopSuppressClickUntil = 0;
+let cardPopAnchor = null, cardPopObserver = null;
 function closeCardDetailPop() {
+  cardPopObserver?.disconnect(); cardPopObserver = null;
   cardPopEl?.remove(); cardPopEl = null; cardPopPinned = false;
+  cardPopAnchor = null;
+  // Phase 36: 参照を失った残留ポップも確実に除去する
+  document.querySelectorAll('.card-detail-pop').forEach(n => n.remove());
+}
+// Phase 36: 画面遷移時に過渡オーバーレイを確実に閉じる共通処理。
+// 詳細ポップは document.body 直下にあるため #game の差し替えでは消えず、
+// アンカー要素が再描画で外れると mouseout も発火しないため残留していた。
+function closeTransientOverlays() {
+  closeCardDetailPop();
+  clearThread();
 }
 function showCardDetailPop(cardId, anchor, pinned = false) {
   const level = Number(anchor?.dataset?.level) || displayLevel(cardId);
@@ -27339,6 +27351,17 @@ function showCardDetailPop(cardId, anchor, pinned = false) {
   y = Math.max(8, Math.min(y, innerHeight - ph - 8));
   pop.style.left = `${x}px`; pop.style.top = `${y}px`;
   cardPopEl = pop; cardPopPinned = pinned;
+  cardPopAnchor = anchor || null;
+  // Phase 36: フィルター再描画等でアンカーがDOMから外れたらポップも閉じる
+  // （画面遷移は render() の closeTransientOverlays が同期的に閉じる）。
+  if (cardPopAnchor && typeof MutationObserver === 'function') {
+    cardPopObserver = new MutationObserver(() => {
+      if (cardPopAnchor && !cardPopAnchor.isConnected)
+        closeCardDetailPop();
+    });
+    cardPopObserver.observe(document.body,
+      { childList: true, subtree: true });
+  }
 }
 function cardPopExcluded() {
   return screen === 'battle' || screen === 'rundeck' ||
@@ -39729,6 +39752,10 @@ function initKeyboardNav() {
 function render() {
   const root = $('#game');
   if (!root) return;
+  // Phase 36: 画面遷移・再描画のたびに詳細ポップ等の過渡オーバーレイを
+  // 閉じる（工房・図鑑・編成など全画面共通。残留防止）。
+  closeTransientOverlays();
+  if (screen !== 'battle') detailCard = null;
   document.body.classList.toggle('battle-fullscreen',
     screen === 'battle' && !!battle);
   stationFxHandle?.stop(); stationFxHandle = null;
