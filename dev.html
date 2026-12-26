@@ -5374,8 +5374,8 @@ const COUNTRIES = [
         '最終ボスNormal初回：リーダー「人形の少女」・世界法則「終わらない遊び」・上位国解放フラグ',
       ],
       cards: 'おもちゃの国カード26種＋無属性カード24種（報酬抽選・宝箱・イベント）',
-      byDifficulty: 'Normal：既存の報酬抽選表。Hard：最終ボス直接対決1戦（報酬はNormal最終ボス報酬の2倍。初回固定報酬・衣装は後日）。Expert／Lunatic：準備中',
-      outfit: '限定衣装：Hard初回攻略報酬予定（未制作・名称未確定）',
+      byDifficulty: 'Normal：既存の報酬抽選表。Hard：最終ボス直接対決1戦（報酬はNormal最終ボス報酬の2倍。初回完全手動クリアで限定衣装解放、衣装以外の初回固定報酬は未決定）。Expert／Lunatic：準備中',
+      outfit: '限定衣装：Hard初回完全手動クリア「黒薔薇のドレス（仮）」／Expert（準備中）初回完全手動クリア「桜の振袖（仮）」。その他5種は入手方法未決定',
     } },
   // Phase 26 魔法の国: 解放条件はおもちゃの国Normalクリア。
   // playable は実装済みを表し、解放可否は countryUnlockStatus（run.js）が
@@ -5402,7 +5402,7 @@ const COUNTRIES = [
       ],
       cards: '魔法の国カードのみ（報酬抽選・宝箱・イベント。枚数・金貨等はおもちゃの国と同数）',
       byDifficulty: 'Normal：おもちゃの国準拠の報酬表。Hard以降：最終ボス直接対決1戦（準備中・報酬未確定）',
-      outfit: '限定衣装：未制作・名称未確定',
+      outfit: '限定衣装：天才魔法少女の衣装8種は入手方法未決定（名称は仮名）',
     } },
 ];
 // Phase 39/40 難易度4種。Normalは既存ルート攻略、Hard以降は最終ボス
@@ -8181,10 +8181,10 @@ const WORLD_SELECT_ASSETS = {
   'world.locked': worldSelectAsset('assets/world-select/world_locked.webp',
     '未解放の国の浮遊島', '世界選択・未解放の国',
     'ea48c6a0e38bbd19bbf73e2c80d6f4133c518bb30de0abdc8f04c101f9615020'),
-  // Phase 21 魔法の国浮遊島（provisional。通常出発は未解放のまま）
+  // Phase 21 魔法の国浮遊島（provisional。Phase 26で通常出発可能）
   'world.magic': { file: 'assets/world-select/world_magic.webp',
     status: 'provisional', label: '魔法の国の浮遊島',
-    use: '世界選択・魔法の国（未解放）',
+    use: '世界選択・魔法の国（おもちゃの国Normalクリアで解放）',
     sha256: 'e8e1710bab389ded74acf93f05a36bb93af68a55fe611af5a5959b817fa5ccbd' },
   'ui.rank_dial': worldSelectAsset('assets/world-select/rank_dial.webp',
     'ランク切替ダイヤル', '世界ランク切替（針は個別レイヤー）',
@@ -8193,7 +8193,7 @@ const WORLD_SELECT_ASSETS = {
     'Normal乗車切符', '難易度選択 Normal',
     '0685f998991ee799d623449934e8d21a818a2bb4a91738ca0d466514e45b08b3'),
   'ticket.hard': worldSelectAsset('assets/world-select/ticket_hard.webp',
-    'Hard乗車切符', '難易度選択 Hard（未実装・出発不可）',
+    'Hard乗車切符', '難易度選択 Hard',
     'fa88dd1fed20b8027ffcde3f2f92044b0836856badc879067aeb74a4891bf612'),
   // Phase 39 Expert/Lunatic切符（provisional。名称・鍵・NEWはUI表示）
   'ticket.expert': { file: 'assets/world-select/ticket_expert.webp',
@@ -27936,7 +27936,7 @@ let savePanelOpen = false; // セーブJSONは駅画面下へ追加表示せず�
 // Closed Beta 0.1: タイトル画面と保存メタ情報
 let pendingResume = null, hasExistingSave = false, titleConfirm = null;
 let devModeConfirmOpen = false; // Phase 13 検証モード確認（リンクのみ、検証ロジックなし）
-const BUILD_PHASE_LABEL = 'Phase 45';
+const BUILD_PHASE_LABEL = 'Phase 46';
 let lastSavedAt = null, playSecondsBase = 0;
 // Phase 26 国解放判定（魔法の国はおもちゃNormalクリア後解放）
 const countryUnlockOf = country => country?.playable
