@@ -19292,13 +19292,16 @@ function syncDifficultyRewardOutfits(profile) {
   }
   return newly;
 }
-function selectOutfit(profile, leaderId, outfitId) {
+function selectOutfit(profile, leaderId, outfitId, opts = {}) {
   ensureProfileFields(profile);
   const outfit = OUTFITS.find(o => o.outfitId === outfitId);
   if (!outfit) throw new Error(`unknown outfitId: ${outfitId}`);
   if (outfit.leaderId !== leaderId) throw new Error(`outfit ${outfitId} is not for ${leaderId}`);
   if (!profile.unlockedLeaders.includes(leaderId)) throw new Error(`leader not unlocked: ${leaderId}`);
-  if (!profile.unlockedOutfits.includes(outfitId))
+  // Phase 45: 検証版のみ opts.allowLockedOutfitSelection で未解放衣装の
+  // 着せ替え確認を許可する（解放済みにはしない）。通常版はopts空で拒否。
+  if (!profile.unlockedOutfits.includes(outfitId) &&
+      !opts.allowLockedOutfitSelection)
     throw new Error(`outfit not unlocked: ${outfitId}`);
   const changed = profile.selectedOutfit[leaderId] !== outfitId;
   profile.selectedOutfit[leaderId] = outfitId;
@@ -19992,7 +19995,7 @@ function deepEqual(a, b) {
   return keysA.every((k) => Object.hasOwn(b, k) && deepEqual(a[k], b[k]));
 }
 
-function validateProfileData(p) {
+function validateProfileData(p, opts = {}) {
   const fail = (msg) => { throw new Error(`invalid profile: ${msg}`); };
   if (!isPlainObject(p)) fail('not an object');
   if (p.version !== PROFILE_VERSION) fail(`version must be ${PROFILE_VERSION}`);
@@ -20374,7 +20377,11 @@ function validateProfileData(p) {
   if (!isPlainObject(p.selectedOutfit)) fail('selectedOutfit must be an object');
   for (const id of PLAYER_LEADER_IDS) {
     const outfit = OUTFITS.find((o) => o.outfitId === p.selectedOutfit[id]);
-    if (!outfit || outfit.leaderId !== id || !p.unlockedOutfits.includes(outfit.outfitId))
+    // Phase 45: 検証版opts時のみ未解放衣装の選択状態を認める。
+    // unlockedOutfits側の厳格検証（未決定・Expert等の解放偽装拒否）は不変。
+    if (!outfit || outfit.leaderId !== id ||
+        (!p.unlockedOutfits.includes(outfit.outfitId) &&
+         !opts.allowLockedOutfitSelection))
       fail(`selectedOutfit.${id} invalid`);
   }
   if (typeof p.legacyUnknown !== 'boolean') fail('legacyUnknown must be a boolean');
@@ -21086,13 +21093,13 @@ function applyBeta02Migration(p) {
   syncProfileDeckMirror(p);
   return p;
 }
-function migrateProfileData(data) {
+function migrateProfileData(data, opts = {}) {
   if (!isPlainObject(data)) throw new Error('invalid profile: not an object');
   if (data.version === PROFILE_VERSION) {
     const p = clone(data); ensureAffection(p); ensureTutorial(p);
     // Phase 09: 旧セーブの special.pink / ticketPost を初期値補完＋初期配布
     ensureTicketOffice(p); ensureTicketPost(p); ensureTutorial(p);
-    ensurePhase26Fields(p); validateProfileData(p); return p;
+    ensurePhase26Fields(p); validateProfileData(p, opts); return p;
   }
   if (data.version === PHASE06_PROFILE_VERSION) {
     // Phase 06.1: オート項目を初期値で追加（過去のオート実績は捏造しない）
@@ -21101,7 +21108,7 @@ function migrateProfileData(data) {
     ensureAutoProgress(p);
     ensureAffection(p);
     ensureTicketOffice(p); ensureTicketPost(p); ensureTutorial(p);
-    ensurePhase26Fields(p); validateProfileData(p);
+    ensurePhase26Fields(p); validateProfileData(p, opts);
     return p;
   }
   if (data.version === BETA02_PROFILE_VERSION) {
@@ -21113,7 +21120,7 @@ function migrateProfileData(data) {
     ensureAutoProgress(p);
     ensureAffection(p);
     ensureTicketOffice(p); ensureTicketPost(p); ensureTutorial(p);
-    ensurePhase26Fields(p); validateProfileData(p);
+    ensurePhase26Fields(p); validateProfileData(p, opts);
     return p;
   }
   if (data.version === BETA01_PROFILE_VERSION) {
@@ -21127,7 +21134,7 @@ function migrateProfileData(data) {
     ensureAutoProgress(p);
     ensureAffection(p);
     ensureTicketOffice(p); ensureTicketPost(p); ensureTutorial(p);
-    ensurePhase26Fields(p); validateProfileData(p);
+    ensurePhase26Fields(p); validateProfileData(p, opts);
     return p;
   }
   if ([PHASE033E_PROFILE_VERSION, PREV_PROFILE_VERSION, PHASE033C_PROFILE_VERSION,
@@ -21162,7 +21169,7 @@ function migrateProfileData(data) {
     ensureAutoProgress(p);
     ensureAffection(p);
     ensureTicketOffice(p); ensureTicketPost(p); ensureTutorial(p);
-    ensurePhase26Fields(p); validateProfileData(p);
+    ensurePhase26Fields(p); validateProfileData(p, opts);
     return p;
   }
   if (data.version !== LEGACY_PROFILE_VERSION)
@@ -21197,7 +21204,7 @@ function migrateProfileData(data) {
   ensureAutoProgress(p);
   ensureAffection(p);
     ensureTicketOffice(p); ensureTicketPost(p); ensureTutorial(p);
-    ensurePhase26Fields(p); validateProfileData(p);
+    ensurePhase26Fields(p); validateProfileData(p, opts);
   return p;
 }
 // 旧形式の召喚pending結果（重複=即変換）へ kind 等を補う。所持枚数の
@@ -21265,9 +21272,9 @@ function migrateRunData(data) {
   return r;
 }
 // プロフィールとランの照合（スナップショット改変・未解放デッキ等の拒否）
-function validateProfileRun(profile, run) {
+function validateProfileRun(profile, run, opts = {}) {
   const fail = (msg) => { throw new Error(`invalid profile/run: ${msg}`); };
-  validateProfileData(profile);
+  validateProfileData(profile, opts);
   validateRunData(run);
   if (!profile.unlockedLeaders.includes(run.leaderId)) fail('run leader is not unlocked');
   if (run.lawId !== null && !profile.unlockedLaws.includes(run.lawId)) fail('run law is not unlocked');
@@ -21292,23 +21299,23 @@ function validateProfileRun(profile, run) {
   return true;
 }
 
-function serializeProfile(profile) {
+function serializeProfile(profile, opts = {}) {
   // 書庫収集は保存直前に同期する（入力は変更しない）。達成・遭遇の
   // 同期漏れを改変と誤判定しないための措置で、読込側の検証は厳格なまま。
   let data = clone(profile);
   if (isPlainObject(data) && data.version !== PROFILE_VERSION)
-    data = migrateProfileData(data);
+    data = migrateProfileData(data, opts);
   if (isPlainObject(data?.library)) syncLibraryCollection(data);
   if (isPlainObject(data)) { ensurePhase26Fields(data); ensureDeckRoom(data); ensureRestRoom(data); ensureTicketOffice(data); ensureTicketPost(data); ensureOwnedCardCounts(data); ensureSkipProgress(data); ensureAutoProgress(data); ensureTutorial(data); }
-  validateProfileData(data);
+  validateProfileData(data, opts);
   return JSON.stringify(data);
 }
 
-function deserializeProfile(json) {
+function deserializeProfile(json, opts = {}) {
   let data;
   try { data = typeof json === 'string' ? JSON.parse(json) : json; }
   catch { throw new Error('invalid profile: not JSON'); }
-  return migrateProfileData(data);
+  return migrateProfileData(data, opts);
 }
 
 function serializeRun(run) {
@@ -21353,13 +21360,13 @@ function validateBattleCheckpoint(battle, run) {
   return clone(battle);
 }
 
-function serializeCheckpoint(profile, run = null, battle = null, meta = {}) {
+function serializeCheckpoint(profile, run = null, battle = null, meta = {}, opts = {}) {
   // serializeProfile が同期済みコピーを検証して返す。run との照合も保存前に行い、
   // 検証失敗時は既存チェックポイントに一切触らない。
-  const p = JSON.parse(serializeProfile(profile));
+  const p = JSON.parse(serializeProfile(profile, opts));
   const normalizedRun = run === null ? null : clone(run);
   if (normalizedRun?.version === RUN_VERSION) migrateRunControl(normalizedRun);
-  if (normalizedRun !== null) validateProfileRun(p, normalizedRun);
+  if (normalizedRun !== null) validateProfileRun(p, normalizedRun, opts);
   const b = validateBattleCheckpoint(battle, normalizedRun);
   return JSON.stringify({
     schema: 'storybook-checkpoint',
@@ -21370,7 +21377,7 @@ function serializeCheckpoint(profile, run = null, battle = null, meta = {}) {
     profile: p, run: normalizedRun, battle: b,
   });
 }
-function deserializeCheckpoint(json) {
+function deserializeCheckpoint(json, opts = {}) {
   let data;
   try { data = typeof json === 'string' ? JSON.parse(json) : json; }
   catch { throw new Error('invalid checkpoint: not JSON'); }
@@ -21381,47 +21388,47 @@ function deserializeCheckpoint(json) {
   if (schemaVersion > SAVE_SCHEMA_VERSION)
     throw new Error(`invalid checkpoint: unsupported schemaVersion ${schemaVersion} (data is preserved)`);
   const rawProfile = Object.hasOwn(data, 'profile') ? data.profile : data;
-  const p = deserializeProfile(rawProfile);
+  const p = deserializeProfile(rawProfile, opts);
   const r = data.run === null || data.run === undefined ? null : deserializeRun(data.run);
   if (r !== null && rawProfile?.version !== PROFILE_VERSION)
     ensureOwnedCardCounts(p, [r.deck]); // 移行時のみ進行中デッキ分を所持へ
-  if (r !== null) validateProfileRun(p, r);
+  if (r !== null) validateProfileRun(p, r, opts);
   const battle = validateBattleCheckpoint(data.battle ?? null, r);
   return { profile: p, run: r, battle,
     schemaVersion, gameVersion: data.gameVersion ?? null,
     savedAt: typeof data.savedAt === 'string' ? data.savedAt : null,
     playSeconds: Number.isFinite(data.playSeconds) ? data.playSeconds : 0 };
 }
-function writeCheckpoint(storage, profile, run = null, battle = null, meta = {}) {
-  const raw = serializeCheckpoint(profile, run, battle, meta);
+function writeCheckpoint(storage, profile, run = null, battle = null, meta = {}, opts = {}) {
+  const raw = serializeCheckpoint(profile, run, battle, meta, opts);
   storage.setItem(CHECKPOINT_KEY, raw);
   return raw;
 }
-function readCheckpoint(storage) {
+function readCheckpoint(storage, opts = {}) {
   const current = storage.getItem(CHECKPOINT_KEY);
   if (current !== null) {
     // 新キーが壊れていても古いスナップショットへ暗黙に巻き戻さない。
-    return deserializeCheckpoint(current);
+    return deserializeCheckpoint(current, opts);
   }
   const oldProfile = storage.getItem(OLD_PROFILE_KEY);
   const oldRun = storage.getItem(OLD_RUN_KEY);
   if (oldProfile === null && oldRun === null) return { profile: null, run: null, battle: null, savedAt: null, playSeconds: 0 };
   if (oldProfile === null) throw new Error('invalid checkpoint: profile is missing');
-  const p = deserializeProfile(oldProfile);
+  const p = deserializeProfile(oldProfile, opts);
   if (oldRun === null) return { profile: p, run: null, battle: null, savedAt: null, playSeconds: 0 };
   try {
     const r = deserializeRun(oldRun);
     ensureOwnedCardCounts(p, [r.deck]);
-    validateProfileRun(p, r);
+    validateProfileRun(p, r, opts);
     return { profile: p, run: r, battle: null, savedAt: null, playSeconds: 0 };
   } catch (e) {
     // 旧形式でランだけ破損した場合、正当な恒久進捗は保持し、復旧候補原本も残す。
     return { profile: p, run: null, battle: null, savedAt: null, playSeconds: 0, warning: `旧ランを復元できません：${e.message}` };
   }
 }
-function prepareResume(profile, run = null, battle = null) {
+function prepareResume(profile, run = null, battle = null, opts = {}) {
   // 呼び出し側のオブジェクトを変更せず、JSON取込・自動復元で同じ復帰条件を使う。
-  const s = deserializeCheckpoint(serializeCheckpoint(profile, run, battle));
+  const s = deserializeCheckpoint(serializeCheckpoint(profile, run, battle, {}, opts), opts);
   if (!s.run) return { ...s, battle: null, screen: 'station', returned: false };
   if (s.run.status !== 'active') {
     finishReturn(s.profile, s.run);
@@ -27929,7 +27936,7 @@ let savePanelOpen = false; // セーブJSONは駅画面下へ追加表示せず�
 // Closed Beta 0.1: タイトル画面と保存メタ情報
 let pendingResume = null, hasExistingSave = false, titleConfirm = null;
 let devModeConfirmOpen = false; // Phase 13 検証モード確認（リンクのみ、検証ロジックなし）
-const BUILD_PHASE_LABEL = 'Phase 44';
+const BUILD_PHASE_LABEL = 'Phase 45';
 let lastSavedAt = null, playSecondsBase = 0;
 // Phase 26 国解放判定（魔法の国はおもちゃNormalクリア後解放）
 const countryUnlockOf = country => country?.playable
@@ -27941,9 +27948,18 @@ const sessionStartedAt = Date.now();
 const errorLog = [];
 let storage = localStorage;
 let DEV_MODE = false;
+// Phase 45: 未解放衣装の着せ替え確認は検証版でのみ有効化する。
+// 有効化コードは検証専用ブロック内にあり通常ビルドからは除去されるため、
+// 通常版では常に無効（未解放は？表示・使用不可）のまま。
+let lockedOutfitPreview = false;
+let lockedOutfitPreviewLabel = '';
+let saveValidationOpts = {};
 /*__DEV_ONLY_START__*/
 DEV_MODE = typeof window !== 'undefined' && window.__STORYBOOK_DEV__ === true;
 if (DEV_MODE) {
+  lockedOutfitPreview = true;
+  lockedOutfitPreviewLabel = '（検証用・未解放）';
+  saveValidationOpts = { allowLockedOutfitSelection: true };
   const prefix = 'storybook-dev11:';
   storage = {
     getItem: k => localStorage.getItem(prefix + k),
@@ -28430,7 +28446,8 @@ function saveCheckpoint(reason = '', opts = {}) {
     // Phase 06.7.1: 保存前に戦闘チェックポイントが実際に復元できることを保証
     if (bc) Battle.deserialize(structuredClone(bc.state));
     writeCheckpoint(storage, profile, run && !returnedFlag ? run : null,
-      bc, { savedAt, playSeconds: currentPlaySeconds() });
+      bc, { savedAt, playSeconds: currentPlaySeconds() },
+      saveValidationOpts);
     try { lastCheckpointRaw = storage.getItem(CHECKPOINT_KEY); }
     catch { /* noop */ }
     lastSavedAt = savedAt; hasExistingSave = true;
@@ -28483,7 +28500,7 @@ function commitSave(reason, applyFn, opts = {}) {
 }
 function loadSaved() {
   try {
-    const saved = readCheckpoint(storage);
+    const saved = readCheckpoint(storage, saveValidationOpts);
     try { lastCheckpointRaw = storage.getItem(CHECKPOINT_KEY); }
     catch { lastCheckpointRaw = null; }
     lastSavedAt = saved.savedAt ?? null;
@@ -33450,27 +33467,33 @@ function restCostumePanel(st, leaderId, currentOutfitId, fxLayer, stage) {
   const list = el('div', 'rest-costume-list');
   for (const outfit of OUTFITS.filter(o => o.leaderId === leaderId)) {
     const owned = profile.unlockedOutfits?.includes(outfit.outfitId);
+    // Phase 45: 検証版では未解放衣装も立ち絵表示・試着・着せ替え可能
+    const usable = owned || lockedOutfitPreview;
     const selected = currentOutfitId === outfit.outfitId;
     const item = el('button', 'rest-costume-item' +
       (previewId === outfit.outfitId ? ' previewing' : '') +
-      (owned ? '' : ' locked'));
+      (usable ? '' : ' locked') +
+      (!owned && usable ? ' preview-locked' : ''));
     item.dataset.testid = 'outfit-select';
     item.dataset.outfitId = outfit.outfitId;
+    if (!owned) item.dataset.locked = '1';
     item.setAttribute('aria-label',
-      owned ? outfit.name : `未解放衣装（${outfit.unlockText}）`);
+      usable ? outfit.name + (owned ? '' : lockedOutfitPreviewLabel)
+             : `未解放衣装（${outfit.unlockText}）`);
     const frame = imgEl(restRoomFile('room.costume-frame'),
       'rest-costume-frame', '');
     item.append(frame);
-    const file = owned ? outfitAssetFile(outfit.outfitId) : null;
+    const file = usable ? outfitAssetFile(outfit.outfitId) : null;
     if (file) item.append(imgEl(file, 'rest-costume-img', outfit.name));
     else item.append(el('div', 'rest-costume-silhouette', '？'));
     item.append(el('span', 'rest-costume-name',
-      owned ? outfit.name + (selected ? '（着用中）' : '')
+      usable ? outfit.name + (selected ? '（着用中）' : '') +
+               (owned ? '' : lockedOutfitPreviewLabel)
             : '未解放衣装'));
     item.append(el('span', 'rest-costume-unlock', outfit.unlockText || ''));
     item.addEventListener('click', () => {
       if (st.busy) return;
-      if (!owned) {
+      if (!usable) {
         st.message = `未解放の衣装は使用できません。${outfit.unlockText || ''}`;
         render(); return;
       }
@@ -33500,7 +33523,7 @@ function restCostumePanel(st, leaderId, currentOutfitId, fxLayer, stage) {
     if (st.busy || previewId === currentOutfitId) return;
     try {
       const committed = commitSave('衣装変更', () =>
-        selectOutfit(profile, leaderId, previewId));
+        selectOutfit(profile, leaderId, previewId, saveValidationOpts));
       if (!committed.ok) throw committed.error;
     } catch (e) {
       st.message = `着替えできません：${e.message}`; render(); return;
@@ -33563,8 +33586,12 @@ function restAppreciatePanel(st, leaderId, currentOutfitId) {
   }, 'small');
   controls.append(zoomOut, zoomVal, zoomIn);
   for (const outfit of OUTFITS.filter(o => o.leaderId === leaderId &&
-      profile.unlockedOutfits?.includes(o.outfitId))) {
-    const b = btn(outfit.name, 'rest-appreciate-outfit', () => {
+      (lockedOutfitPreview ||
+       profile.unlockedOutfits?.includes(o.outfitId)))) {
+    const b = btn(outfit.name +
+      (profile.unlockedOutfits?.includes(outfit.outfitId)
+        ? '' : lockedOutfitPreviewLabel),
+      'rest-appreciate-outfit', () => {
       st.appreciateOutfitId = outfit.outfitId; render();
     }, 'small' + (outfitId === outfit.outfitId ? ' selected' : ''));
     b.dataset.outfitId = outfit.outfitId;
@@ -36857,7 +36884,8 @@ function renderSaveDebug(root, opts = {}) {
       try {
         ta.value = JSON.stringify(JSON.parse(serializeCheckpoint(
           profile, run && !returnedFlag ? run : null, battleCheckpoint(),
-          { savedAt: lastSavedAt, playSeconds: currentPlaySeconds() })), null, 2);
+          { savedAt: lastSavedAt, playSeconds: currentPlaySeconds() },
+          saveValidationOpts)), null, 2);
         ta.select();
         notice = 'セーブJSONを書き出しました。コピーして保管してください。'; renderMessage();
       } catch (e) { notice = `書き出し失敗：${e.message}`; renderMessage(); }
@@ -36867,7 +36895,8 @@ function renderSaveDebug(root, opts = {}) {
       try {
         const raw = serializeCheckpoint(profile,
           run && !returnedFlag ? run : null, battleCheckpoint(),
-          { savedAt: lastSavedAt, playSeconds: currentPlaySeconds() });
+          { savedAt: lastSavedAt, playSeconds: currentPlaySeconds() },
+          saveValidationOpts);
         downloadText('storybook-save.json', raw);
         notice = 'セーブJSONファイルを書き出しました。'; renderMessage();
       } catch (e) { notice = `書き出し失敗：${e.message}`; renderMessage(); }
@@ -36952,8 +36981,9 @@ function downloadText(filename, text) {
 function importSave(text) {
   try {
     // 全体を一時候補として検証してから採用する。失敗時は現在の状態・保存を保持。
-    const candidate = deserializeCheckpoint(text);
-    const resume = prepareResume(candidate.profile, candidate.run, candidate.battle);
+    const candidate = deserializeCheckpoint(text, saveValidationOpts);
+    const resume = prepareResume(candidate.profile, candidate.run,
+      candidate.battle, saveValidationOpts);
     try { saveStore.backupCurrent(); } catch { /* best effort */ }
     playSecondsBase = candidate.playSeconds ?? playSecondsBase;
     pendingResume = null;
@@ -39971,7 +40001,8 @@ function renderReward(root) {
       try {
         downloadText('storybook-save.json', serializeCheckpoint(
           profile, run && !returnedFlag ? run : null, null,
-          { savedAt: lastSavedAt, playSeconds: currentPlaySeconds() }));
+          { savedAt: lastSavedAt, playSeconds: currentPlaySeconds() },
+          saveValidationOpts));
         notice = 'セーブJSONファイルを書き出しました。';
       } catch (e) { notice = `書き出し失敗：${e.message}`; }
       renderMessage();
@@ -41156,7 +41187,8 @@ function saveFailureDialogEl() {
     try {
       downloadText('storybook-save.json', serializeCheckpoint(
         profile, run && !returnedFlag ? run : null, battleCheckpoint(),
-        { savedAt: lastSavedAt, playSeconds: currentPlaySeconds() }));
+        { savedAt: lastSavedAt, playSeconds: currentPlaySeconds() },
+        saveValidationOpts));
       notice = 'セーブJSONファイルを書き出しました。';
     } catch (e) {
       // 通常JSONを書き出せない場合は復旧調査用データを退避（正常セーブ扱いしない）
@@ -41488,7 +41520,7 @@ function render() {
     ta.rows = 5; ta.readOnly = true;
     ta.dataset.testid = 'emergency-save-json';
     try {
-      ta.value = serializeCheckpoint(profile, run && !returnedFlag ? run : null, battleCheckpoint(), { playSeconds: currentPlaySeconds() });
+      ta.value = serializeCheckpoint(profile, run && !returnedFlag ? run : null, battleCheckpoint(), { playSeconds: currentPlaySeconds() }, saveValidationOpts);
       fallback.append(ta, btn('JSONを選択（コピー用）', 'emergency-save-select', () => ta.select()));
     } catch (e) {
       fallback.append(el('p', 'meta', `書き出し失敗：${e.message}`));
@@ -41584,7 +41616,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (typeof setInterval === 'function') { setInterval(persistClocks, 5000); setInterval(activeReport, 60000); }
   const saved = loadSaved();
   const resume = prepareResume(saved.profile || createProfile(),
-    saved.run ?? null, saved.battle ?? null);
+    saved.run ?? null, saved.battle ?? null, saveValidationOpts);
   pendingResume = resume;
   profile = resume.profile; run = resume.run;
   trackGameStart();
@@ -42301,15 +42333,20 @@ function simulateMagicRun(profile, opts = {}) {
 }
 
 
+// Phase 45: 検証版では未解放衣装の選択状態を保存・復元できる。
+// 解放済み扱いにはせず、通常版検証では同じセーブを拒否する。
+const DEV_OUTFIT_PREVIEW_OPTS =
+  { allowLockedOutfitSelection: true };
 // セーブ往復（現行構造準拠の確認用）
 function devCheckpointRoundTrip(profile) {
   const raw = serializeCheckpoint(profile, null, null,
-    { savedAt: new Date().toISOString(), playSeconds: 0 });
-  return deserializeCheckpoint(raw);
+    { savedAt: new Date().toISOString(), playSeconds: 0 },
+    DEV_OUTFIT_PREVIEW_OPTS);
+  return deserializeCheckpoint(raw, DEV_OUTFIT_PREVIEW_OPTS);
 }
 
 
-return { generateMagicRoute, planMagicRoute, CARDS, COLLECTIBLE_CARDS, DEV_STORAGE_PREFIX, DEV_KEYS, createPrefixedStorage, clearDevStorage, createDevProfile, syncDevFlags, applyDevGrants, grantMagicCards, setCardLevel, setAllCardLevels, expForLeaderLevel, setLeaderLevel, setBondRank, setUnlocks, simulateGacha, checkOverflowConversion, checkSummonRollback, devEnemyList, buildDevBattleConfig, buildCustomBattleState, exportBattleJson, importBattleJson, createDevBattleState, runAiBattles, simulateMagicRun, devCheckpointRoundTrip };
+return { generateMagicRoute, planMagicRoute, CARDS, COLLECTIBLE_CARDS, DEV_STORAGE_PREFIX, DEV_KEYS, createPrefixedStorage, clearDevStorage, createDevProfile, syncDevFlags, applyDevGrants, grantMagicCards, setCardLevel, setAllCardLevels, expForLeaderLevel, setLeaderLevel, setBondRank, setUnlocks, simulateGacha, checkOverflowConversion, checkSummonRollback, devEnemyList, buildDevBattleConfig, buildCustomBattleState, exportBattleJson, importBattleJson, createDevBattleState, runAiBattles, simulateMagicRun, DEV_OUTFIT_PREVIEW_OPTS, devCheckpointRoundTrip };
 })());
 
 // ===== src/dev/dev-panel.js =====
@@ -42337,7 +42374,7 @@ const generateMagicRoute = __sb_exports["generateMagicRoute"];
 const getEnemy = __sb_exports["getEnemy"];
 const performSummon = __sb_exports["performSummon"];
 const acknowledgeSummonResult = __sb_exports["acknowledgeSummonResult"];
-const { PythonRandom, hashSeedString, GAME_ID, GAME_VERSION, RULES_VERSION, SUPPORTED_GAME_VERSIONS, SUPPORTED_RULES_VERSIONS, STATE_SCHEMA, OBS_SCHEMA, ACTION_SCHEMA, SUPPORTED_OBS_SCHEMAS, SUPPORTED_ACTION_SCHEMAS, NEUTRAL_CARDS, TOY_CARDS, TOY_LIMITED_CARDS, NEUTRAL_LIMITED_CARDS, MAGIC_SYSTEM, MAGIC_CIRCLES, MAGIC_CARDS, MAGIC_LIMITED_CARDS, MAGIC_LIMITED_CARD_IDS, MAGIC_TOKEN_CARDS, NEUTRAL_LIMITED_CARD_IDS, LIMITED_GACHA_CARD_IDS, isLimitedGachaCard, TOKEN_CARDS, CARD_TAGS, TAG_LABELS, CARDS, COLLECTIBLE_CARDS, CARD_FACTION_DEFS, CARD_FACTION_LABELS, cardFactionDef, factionFilterOptions, cardFactionSearchText, DRAW_POOL_CARDS, CARD_MAP, getCard, PLAYER_DECK, ENEMY_DECK, LEADERS, DOLL_GIRL_LEADER, ENEMY_LEADERS, MAGIC_LEADER, ALL_LEADERS, LEADER_MAP, getLeader, BLESSINGS, CURSES, LAWS, DECK_SIZE_CONFIG, PLAYER_DECK_SIZE, ENEMY_DECK_SIZE, LIMITS, MATERIAL_NAME, MEMORY_NAME, CARD_MAX_LEVEL, LEADER_MAX_LEVEL, CARD_UPGRADE_COSTS, cardUpgradeCost, cardUpgradeTotalCost, CARD_GROWTH_STEPS, growthStepLabel, nextGrowthLevel, cardTextFor, PERFORMANCE_LEVELS, performanceLevel, nextPerformanceLevel, resolveCard, cardGrowthTable, allCardGrowthTables, LEADER_EXP_TO_NEXT, LEADER_MAX_EXP, LEADER_CUMULATIVE_EXP, leaderLevelFromExp, leaderExpProgress, MEMORY_FRAGMENT_EXP, resolveLeader, leaderGrowthTable, PLAYER_LEADER_IDS, BATTLE_RESOURCE_REWARDS, CHEST_RESOURCE_REWARD, CLEAR_BONUS, FIRST_CLEAR_EXP_BONUS, HARD_REWARD_MULTIPLIER, EVENT_RESOURCE_REWARDS, CONDITION_REWARDS, WORLD_RANKS, COUNTRIES, DIFFICULTIES, ROUTE_GRAPH, isPlayableCountryDifficulty, OUTFITS, outfitDef, SYNERGY_TAGS, SYNERGY_TAG_MAP, SYNERGY_TAG_LABELS, synergyTagsOf, synergyTagsOfCard, synergyRolesOf, DECK_THEMES, DECK_THEME_MAP, CONSTELLATION_WORLD, TOY_CONSTELLATION_POSITIONS, MAGIC_CONSTELLATION_POSITIONS, CONSTELLATION_DEFS, constellationDef, MAP_GENERATION_CONFIG, RANDOM_NODE_TYPES, NODE_FACILITY, MAGIC_NODE_FACILITY, nodeFacilityFor, NODE_STAR_ASSET, CONSTELLATION_REWARDS, ENEMIES, MAGIC_ENEMIES, ALL_ENEMIES, MAGIC_ENEMY_IDS, MAGIC_NORMAL_ENEMY_IDS, MAGIC_ELITE_ENEMY_IDS, MAGIC_MIDBOSS_ENEMY_ID, MAGIC_FINALBOSS_ENEMY_ID, TOY_HARD_BOSS, TOY_HARD_BOSS_PUBLIC_INFO, BOSS_PUBLIC_INFO, ENEMY_MAP, NORMAL_ENEMY_IDS, ELITE_ENEMY_IDS, MIDBOSS_ENEMY_ID, FINALBOSS_ENEMY_ID, ENEMY_LEVEL5_PRIORITY, enemyDeckLevels, ENEMY_TACTICS, FUSION_ABILITY_TEXT, MAGIC_ROUTE_LAYERS, MAGIC_ROUTE_FIRST_LAYER_ENEMIES, MAGIC_ROUTE_SECOND_LAYER_ENEMIES, MAGIC_ROUTE_ELITE_ENEMIES, MAGIC_ROUTE_MIDBOSS_ID, MAGIC_ROUTE_FINALBOSS_ID, enumerateMagicRoutes, validateMagicRoute, planMagicRoute, magicRouteBattleCount, CARD_POOL, LIMITED_CARD, LIMITED_CARD_ID, MIDBOSS_REWARD_CARD_ID, TOKEN_IDS, LIMITED_GACHA_CARDS, NEUTRAL_LIMITED_GACHA_CARDS, MAGIC_CARDS_META, MAGIC_MIDBOSS_REWARD_CARD, MAGIC_MIDBOSS_REWARD_CARD_ID, MAGIC_BOSS_REWARD_CARD, MAGIC_REWARD_POOL, MAGIC_LIMITED_GACHA_CARDS, CARD_META, COLLECTIBLE_CARD_IDS, INITIAL_UNLOCKED_CARDS, INITIAL_DECK, BETA02_MIGRATION_GRANT, LEGACY_PLAYER_DECK_SIZE, DUPLICATE_MATERIALS, REWARD_TABLE, CHEST_TABLE, PLAYER_LEADERS, WORLD_LAWS, MAGIC_LAW_ID, FINALBOSS_LAW_ID, FINALBOSS_LEADER_ID, TEMP_BUFFS, BLESSING_MAP, CURSE_MAP, TEMP_BUFF_MAP, ALTERNATIVE_COINS, EVENTS, EVENT_MAP, EVENT_IDS, getEvent, ASSET_MANIFEST_VERSION, ASSET_MANIFEST, BATTLE_THEMES, battleTheme, MAGIC_BATTLE_BACKGROUNDS, MAGIC_BATTLE_FLOORS, magicBattleFloor, magicBattleBackgroundForFloor, MAGIC_CIRCLE_ASSET_IDS, magicCircleAssetFile, WORLD_LAW_ASSET_IDS, worldLawAssetFile, CARD_ART, cardArt, CARD_UI_ASSETS, cardFrameFile, cardUiFile, cardUiArt, VFX_ASSETS, vfxFile, STATION_FX_ASSETS, stationFxFile, WORLD_SELECT_ASSETS, worldSelectFile, CONSTELLATION_ASSETS, constellationFile, WORKSHOP_ASSETS, workshopFile, LIBRARY_ASSETS, libraryFile, DECK_ROOM_ASSETS, deckRoomFile, REST_ROOM_ASSETS, restRoomFile, TICKET_OFFICE_ASSETS, ticketOfficeFile, TICKET_POST_ASSETS, ticketPostFile, STORY_ASSETS, storyAssetFile, TUTORIAL_ASSETS, tutorialFile, OUTFIT_ASSET_IDS, outfitAssetFile, CHARACTER_ASSET_IDS, assetFile, characterAssetFile, assetInventory, LIBRARY_BOOKS, libraryBook, LIBRARY_CHAPTERS, LIBRARY_PEOPLE, LIBRARY_STORIES, collectionTargetCards, ALL_COLLECTION_TARGETS, COUNTRY_COLLECTION_REWARDS, TOTAL_COLLECTION_REWARDS, cardObtainMethod, collectionStatusFor, totalCollectionStatus, REST_ROOM_DEFS, REST_ROOM_FURNITURE, REST_ROOM_PROPS, REST_ROOM_ROOMS, CONVERSATION_TRIGGERS, LEVEL_MILESTONES, CONVERSATIONS, CONVERSATION_MAP, conversationsFor, QUEST_CONFIG, QUEST_TICKETS, QUEST_TICKET_IDS, questTicketDef, QUESTS, QUEST_IDS, questDef, questDifficultyDef, implementedQuests, expandQuestEnemyDeck, validateQuestMasters, GACHA_MASTERS, GACHA_IDS, gachaMasterDef, gachaRatesTotal, TICKET_OFFICE_CONFIG, ROUTES, SPECIAL_TICKETS, SPECIAL_TICKET_IDS, specialTicketDef, SUMMON_RARITY_RATES, SUMMON_BANNERS, SUMMON_BANNER_IDS, summonBannerDef, CARD_OBTAIN_ROUTES, cardObtainRouteKind, SHOP_PERMANENT_PRODUCTS, SHOP_ROTATING_TEMPLATES, SHOP_ROTATING_SLOTS, SHOP_LIMITED_PRODUCTS, MEMORIAL_TICKETS, MEMORIAL_TICKET_IDS, TICKET_OFFICE_AREAS, SKIP_CONFIG, skipDifficultyConfig, skipBaseReward, AUTO_POLICIES, AUTO_POLICY_LABELS, AUTO_SPEEDS, AUTO_SPEED_LABELS, AUTO_RUN_COUNT_OPTIONS, AUTO_STOP_KEYS, AUTO_STOP_LABELS, AUTO_CONFIG, fullAutoSettings, autoStopSummary, normalizeAutoSettings, RARITY_ANIMATION, COMMON_ANIMATIONS, CARD_ANIMATION_DEFS, SPELL_VFX_DEFS, spellVfxDefFor, VFX_RECIPES, vfxRecipeFor, ANIMATION_MODES, animationDefFor, rarityAnimation, animationDuration, AFFECTION_CONFIG, AFFECTION_CHARACTERS, GIFTS, GIFT_MAP, GIFT_PREFERENCES, GIFT_DROP_TABLE, FIRST_CLEAR_GIFT, BOND_REWARD_SLOTS, BOND_REWARD_TYPES, SPECIAL_CONVERSATIONS, OUTINGS, CHARACTER_STORIES, STORY_BACKGROUNDS, STORY_CGS, STORY_CG_MAP, STORY_EPISODES, STORY_EPISODE_MAP, DEFAULT_EFFECT_CHAIN_LIMIT, ENEMY_ABILITIES, ENEMY_AWAKENINGS, battleTelemetryDetails, Battle, createBattle, nextBattleConfig, emptyAffectionProgress, ensureAffection, isAffectionTarget, affectionUnlocked, pointsForRank, cumulativePointsForRank, affectionRank, syncBondRewardOutfits, characterDisplayName, affectionStatus, addAffection, bondRewardStatus, claimBondReward, giftPointsFor, grantGift, sendGift, grantGiftCommon, rollGiftDrops, rollGiftDrop, completeAffectionEvent, validateAffectionData, validateStoryProgress, buyGift, emptyQuestStats, emptyTicketPostProgress, ensureTicketPost, questTicketCount, questStatsOf, questChallengeStatus, questTicketShortage, settleQuestBattle, recordQuestSettings, buildQuestBattleConfig, validateTicketPostData, storyRead, storyEpisodeStatus, canReadStory, markStoryCgSeen, storyCgUnlocked, storyGalleryStatus, saveStoryResume, storyResumeOf, clearStoryResume, completeStory, TUTORIAL_VERSION, TUTORIAL_MODES, TUTORIAL_MODE_DEFS, TUTORIAL_STAGES, TUTORIAL_REWARD, TUTORIAL_REMOVE_CARD_ID, TUTORIAL_ENEMY_ID, TUTORIAL_ENEMY_HP, TUTORIAL_DECK_ORDER, TUTORIAL_ENEMY_DECK, buildTutorialBattleConfig, nextTutorialEnemyAction, applyTutorialGuardAdjustment, emptyTutorial, TUTORIAL_INITIAL_COINS, isProgressedProfile, ensureTutorial, validateTutorialData, grantTutorialReward, validateTutorialDeck, TUTORIAL_STEPS, tutorialStepById, DIFFICULTY_IDS, difficultyDef, countryDef, difficultyDescription, hardStarCompletionText, tutorialTicketDifficulties, tutorialTicketState, emptyDifficultyCountryProgress, emptyDifficultyProgress, syncDifficultyProgress, ensureDifficultyProgress, difficultyCountryState, visibleDifficultyIds, difficultyStatus, initialTicketWindow, selectDifficulty, moveTicketWindow, recordDifficultyFirstClear, consumePendingDifficultyFx, pendingDifficultyFx, PROFILE_VERSION, PHASE06_PROFILE_VERSION, BETA02_PROFILE_VERSION, BETA01_PROFILE_VERSION, PHASE033E_PROFILE_VERSION, RUN_VERSION, PHASE06_RUN_VERSION, PREV_PROFILE_VERSION, PHASE033C_PROFILE_VERSION, PHASE033B_PROFILE_VERSION, PHASE032_PROFILE_VERSION, PHASE03_PROFILE_VERSION, PREV_RUN_VERSION, LEGACY_PROFILE_VERSION, LEGACY_RUN_VERSION, CARD_OWNED_MAX, ownedCountOf, ensureOwnedCardCounts, emptyConstellationProgress, emptyLibraryProgress, emptyRestRoomProgress, ensureRestRoom, queueConversation, recordConversationSeen, emptyTicketOfficeProgress, generateRotatingProducts, ensureTicketOffice, ticketConditionSatisfied, syncMemorialTickets, memorialTicketStatus, countryUnlockStatus, isCountryUnlocked, routeStatus, isRouteUnlocked, purchaseRoute, purchaseSpecialTicket, purchaseQuestTicket, consumeSpecialTicketForDeparture, shopStatus, refreshShopOnReturn, purchaseShopProduct, buySummonTickets, summonPoolCards, rollSummonRarity, drawSummonCard, summonUnlockStatus, summonStatus, exchangeSummonPoints, exchangeCeilingPoints, ceilingExchangeCost, cardObtainRoutes, ticketOfficeStatus, DECK_SLOTS_PER_LEADER, DECK_DISPLAY_MODES, DECK_NAME_MAX_LENGTH, deckCardCounts, expandDeckCards, sameDeckCounts, normalizeDeckName, validateSavedDeckCards, listSavedDecks, getSavedDeck, getSelectedSavedDeck, syncProfileDeckMirror, validateDeckLawId, lawUnlockStatus, unlockLawForCountryClear, setSavedDeckLaw, selectedDeckLawId, ensureDeckRoom, validateCoverCardId, setSavedDeckCover, createSavedDeck, duplicateSavedDeck, renameSavedDeck, saveSavedDeck, selectSavedDeck, deleteSavedDeck, selectProfileLeader, setDeckDisplayMode, deckRoomStatus, emptySkipProgress, ensureSkipProgress, applySkipLegacyCompensation, autoUnlockStatus, emptyAutoProgress, normalizeLastDeparture, recordLastDeparture, lastDepartureOf, ensureAutoProgress, emptyRunControl, ensureRunControl, runControlClass, markRunManual, markRunAutoUsed, beginRunBattleControl, battleControlClass, nodeResolvedManually, recordRunControlStats, createProfile, ensureProfileFields, ensurePhase26Fields, countryStats, cardLevelOf, leaderExpOf, leaderLevelOf, constellationProgress, constellationStatus, recordConstellationStar, syncLibraryCollection, libraryStatus, claimLibraryReward, recordLibraryEncounter, recordLibraryEvent, generateLegacyMap, validateLegacyMap, enumerateRoutes, generateMap, generateBossMap, isToyHardRun, validateConstellationMap, validateMap, planRoute, simulateRunPolicy, createRun, getNode, availableNodes, nodePublicInfo, drawRewards, grantCards, grantLeaderExp, conditionRewardStatus, pendingExchangeOffers, syncRunDeckToSavedDeck, applyExchange, applyExchangeDeckEdit, openBossPrep, closeBossPrep, bossPrepDeckEdit, upgradeCard, upgradeCardTo, useMemoryFragments, outfitUnlockConditionSatisfied, syncDifficultyRewardOutfits, selectOutfit, completeBattle, openChest, getEventState, applyEventChoice, validateDeckEdit, restChoice, retreat, finishReturn, buildBattleConfig, applyBeta02Migration, migrateProfileData, migrateRunData, validateProfileRun, serializeProfile, deserializeProfile, serializeRun, deserializeRun, CHECKPOINT_KEY, OLD_PROFILE_KEY, OLD_RUN_KEY, SAVE_SCHEMA_VERSION, GAME_VERSION_LABEL, SAVE_BACKUP_KEY, serializeCheckpoint, deserializeCheckpoint, writeCheckpoint, readCheckpoint, prepareResume, AUTO_DECK_WEIGHTS, AUTO_DECK_CURVE, AUTO_DECK_CONFIG, AI_DECK_EXCLUDED_CARD_IDS, autoDeckCandidates, buildAutoDeck, buildDeckDraft, DECK_CODE_PREFIX, encodeDeckCode, decodeDeckCode, validateDeckCodeImport, importDeckCode, skipStatus, executeSkip, AI_STYLES, scoreAction, chooseActionLegacy, RuleAgent, buildSimState, simLegalActions, simApply, evaluateSim, searchBestAction, getLastSearchStats, chooseAction, chooseActionWithStats, createAutoBattleAgent, autoBattleAgent, chooseMulligan, chooseRouteNode, autoStopReasonForNode, chooseEventChoice, autoSpeedTiming, planAnimationSteps, AnimationManager, createDisabledAnimationManager, STATION_FX_DEFS, createStationFx, WORLD_SELECT_DEFS, worldSlotsForRank, clampWorldRank, dialAngleForRank, slotLayoutOverlaps, CONSTELLATION_MAP_DEFS, fitCamera, focusCamera, clampCamera, starAssetForNode, facilityOverlaps, ensureVisibleCamera, frameCamera, overviewCamera, WORKSHOP_DEFS, rarityFx, maxAffordableLevel, planUpgrade, filterWorkshopCards, workshopTargets, upgradeFxTier, upgradeDiff, LIBRARY_DEFS, visibleBooks, spreadPage, libraryStarDisplayPos, personRevealed, DECK_ROOM_DEFS, FACTION_LABELS, KIND_LABELS, RARITY_ORDER, DECK_SORTS, deckTotalCount, ownedCardEntries, filterOwnedCards, sortOwnedCards, deckEntries, canAddToDeck, addToDeckCounts, removeFromDeckCounts, deckWarnings, analyzeDeck, cardRelationTags, LEADER_RELATIONS, leaderRelatedCards, autoCoverCardId, deckCoverCardId, deckAverageLevel, createDeckHistory, pushDeckHistory, undoDeckHistory, redoDeckHistory, KEYWORD_DEFS, KEYWORD_ORDER, cardKeywords, keywordIconSvg, cardShortText, cardFullText, CARD_NAME_FONT_STEPS_CQW, cardNameWidth, cardNameLayout, MEMORY_MODES, nextLeaderGrowthLevel, leaderGrowthDiff, planMemoryUse, eligibleTriggers, pickConversation, KB_DIRECTIONS, spatialMove, nextInGroup, isTypingTarget, shouldActivate, kbKeyOf, createKeyboardNav, SAVE_STORE_KEYS, createSaveStore, buildTestReport, ANALYTICS_CONFIG, ANALYTICS_EVENTS, sanitizeParams, createAnalytics, AUDIO_SETTINGS_KEY, AUDIO_DEFAULT_SETTINGS, BGM_TRACKS, SE_TRACKS, normalizeAudioSettings, loadAudioSettings, bgmForScene, createAudioManager, SAVE_STATES, SAVE_TRANSITIONS, UNRESOLVED_STATES, SAVE_KINDS, SaveTransitionError, SaveMachine, saveMachineFor, peekSaveMachine, allSaveMachines, commitTransaction, retrySave, clearPendingSave, commitInFlight, saveMachineState, pendingSave, hasUnresolvedSave, saveMachineHistory, DEV_STORAGE_PREFIX, DEV_KEYS, createPrefixedStorage, clearDevStorage, syncDevFlags, expForLeaderLevel, devCheckpointRoundTrip } = __sb_exports;
+const { PythonRandom, hashSeedString, GAME_ID, GAME_VERSION, RULES_VERSION, SUPPORTED_GAME_VERSIONS, SUPPORTED_RULES_VERSIONS, STATE_SCHEMA, OBS_SCHEMA, ACTION_SCHEMA, SUPPORTED_OBS_SCHEMAS, SUPPORTED_ACTION_SCHEMAS, NEUTRAL_CARDS, TOY_CARDS, TOY_LIMITED_CARDS, NEUTRAL_LIMITED_CARDS, MAGIC_SYSTEM, MAGIC_CIRCLES, MAGIC_CARDS, MAGIC_LIMITED_CARDS, MAGIC_LIMITED_CARD_IDS, MAGIC_TOKEN_CARDS, NEUTRAL_LIMITED_CARD_IDS, LIMITED_GACHA_CARD_IDS, isLimitedGachaCard, TOKEN_CARDS, CARD_TAGS, TAG_LABELS, CARDS, COLLECTIBLE_CARDS, CARD_FACTION_DEFS, CARD_FACTION_LABELS, cardFactionDef, factionFilterOptions, cardFactionSearchText, DRAW_POOL_CARDS, CARD_MAP, getCard, PLAYER_DECK, ENEMY_DECK, LEADERS, DOLL_GIRL_LEADER, ENEMY_LEADERS, MAGIC_LEADER, ALL_LEADERS, LEADER_MAP, getLeader, BLESSINGS, CURSES, LAWS, DECK_SIZE_CONFIG, PLAYER_DECK_SIZE, ENEMY_DECK_SIZE, LIMITS, MATERIAL_NAME, MEMORY_NAME, CARD_MAX_LEVEL, LEADER_MAX_LEVEL, CARD_UPGRADE_COSTS, cardUpgradeCost, cardUpgradeTotalCost, CARD_GROWTH_STEPS, growthStepLabel, nextGrowthLevel, cardTextFor, PERFORMANCE_LEVELS, performanceLevel, nextPerformanceLevel, resolveCard, cardGrowthTable, allCardGrowthTables, LEADER_EXP_TO_NEXT, LEADER_MAX_EXP, LEADER_CUMULATIVE_EXP, leaderLevelFromExp, leaderExpProgress, MEMORY_FRAGMENT_EXP, resolveLeader, leaderGrowthTable, PLAYER_LEADER_IDS, BATTLE_RESOURCE_REWARDS, CHEST_RESOURCE_REWARD, CLEAR_BONUS, FIRST_CLEAR_EXP_BONUS, HARD_REWARD_MULTIPLIER, EVENT_RESOURCE_REWARDS, CONDITION_REWARDS, WORLD_RANKS, COUNTRIES, DIFFICULTIES, ROUTE_GRAPH, isPlayableCountryDifficulty, OUTFITS, outfitDef, SYNERGY_TAGS, SYNERGY_TAG_MAP, SYNERGY_TAG_LABELS, synergyTagsOf, synergyTagsOfCard, synergyRolesOf, DECK_THEMES, DECK_THEME_MAP, CONSTELLATION_WORLD, TOY_CONSTELLATION_POSITIONS, MAGIC_CONSTELLATION_POSITIONS, CONSTELLATION_DEFS, constellationDef, MAP_GENERATION_CONFIG, RANDOM_NODE_TYPES, NODE_FACILITY, MAGIC_NODE_FACILITY, nodeFacilityFor, NODE_STAR_ASSET, CONSTELLATION_REWARDS, ENEMIES, MAGIC_ENEMIES, ALL_ENEMIES, MAGIC_ENEMY_IDS, MAGIC_NORMAL_ENEMY_IDS, MAGIC_ELITE_ENEMY_IDS, MAGIC_MIDBOSS_ENEMY_ID, MAGIC_FINALBOSS_ENEMY_ID, TOY_HARD_BOSS, TOY_HARD_BOSS_PUBLIC_INFO, BOSS_PUBLIC_INFO, ENEMY_MAP, NORMAL_ENEMY_IDS, ELITE_ENEMY_IDS, MIDBOSS_ENEMY_ID, FINALBOSS_ENEMY_ID, ENEMY_LEVEL5_PRIORITY, enemyDeckLevels, ENEMY_TACTICS, FUSION_ABILITY_TEXT, MAGIC_ROUTE_LAYERS, MAGIC_ROUTE_FIRST_LAYER_ENEMIES, MAGIC_ROUTE_SECOND_LAYER_ENEMIES, MAGIC_ROUTE_ELITE_ENEMIES, MAGIC_ROUTE_MIDBOSS_ID, MAGIC_ROUTE_FINALBOSS_ID, enumerateMagicRoutes, validateMagicRoute, planMagicRoute, magicRouteBattleCount, CARD_POOL, LIMITED_CARD, LIMITED_CARD_ID, MIDBOSS_REWARD_CARD_ID, TOKEN_IDS, LIMITED_GACHA_CARDS, NEUTRAL_LIMITED_GACHA_CARDS, MAGIC_CARDS_META, MAGIC_MIDBOSS_REWARD_CARD, MAGIC_MIDBOSS_REWARD_CARD_ID, MAGIC_BOSS_REWARD_CARD, MAGIC_REWARD_POOL, MAGIC_LIMITED_GACHA_CARDS, CARD_META, COLLECTIBLE_CARD_IDS, INITIAL_UNLOCKED_CARDS, INITIAL_DECK, BETA02_MIGRATION_GRANT, LEGACY_PLAYER_DECK_SIZE, DUPLICATE_MATERIALS, REWARD_TABLE, CHEST_TABLE, PLAYER_LEADERS, WORLD_LAWS, MAGIC_LAW_ID, FINALBOSS_LAW_ID, FINALBOSS_LEADER_ID, TEMP_BUFFS, BLESSING_MAP, CURSE_MAP, TEMP_BUFF_MAP, ALTERNATIVE_COINS, EVENTS, EVENT_MAP, EVENT_IDS, getEvent, ASSET_MANIFEST_VERSION, ASSET_MANIFEST, BATTLE_THEMES, battleTheme, MAGIC_BATTLE_BACKGROUNDS, MAGIC_BATTLE_FLOORS, magicBattleFloor, magicBattleBackgroundForFloor, MAGIC_CIRCLE_ASSET_IDS, magicCircleAssetFile, WORLD_LAW_ASSET_IDS, worldLawAssetFile, CARD_ART, cardArt, CARD_UI_ASSETS, cardFrameFile, cardUiFile, cardUiArt, VFX_ASSETS, vfxFile, STATION_FX_ASSETS, stationFxFile, WORLD_SELECT_ASSETS, worldSelectFile, CONSTELLATION_ASSETS, constellationFile, WORKSHOP_ASSETS, workshopFile, LIBRARY_ASSETS, libraryFile, DECK_ROOM_ASSETS, deckRoomFile, REST_ROOM_ASSETS, restRoomFile, TICKET_OFFICE_ASSETS, ticketOfficeFile, TICKET_POST_ASSETS, ticketPostFile, STORY_ASSETS, storyAssetFile, TUTORIAL_ASSETS, tutorialFile, OUTFIT_ASSET_IDS, outfitAssetFile, CHARACTER_ASSET_IDS, assetFile, characterAssetFile, assetInventory, LIBRARY_BOOKS, libraryBook, LIBRARY_CHAPTERS, LIBRARY_PEOPLE, LIBRARY_STORIES, collectionTargetCards, ALL_COLLECTION_TARGETS, COUNTRY_COLLECTION_REWARDS, TOTAL_COLLECTION_REWARDS, cardObtainMethod, collectionStatusFor, totalCollectionStatus, REST_ROOM_DEFS, REST_ROOM_FURNITURE, REST_ROOM_PROPS, REST_ROOM_ROOMS, CONVERSATION_TRIGGERS, LEVEL_MILESTONES, CONVERSATIONS, CONVERSATION_MAP, conversationsFor, QUEST_CONFIG, QUEST_TICKETS, QUEST_TICKET_IDS, questTicketDef, QUESTS, QUEST_IDS, questDef, questDifficultyDef, implementedQuests, expandQuestEnemyDeck, validateQuestMasters, GACHA_MASTERS, GACHA_IDS, gachaMasterDef, gachaRatesTotal, TICKET_OFFICE_CONFIG, ROUTES, SPECIAL_TICKETS, SPECIAL_TICKET_IDS, specialTicketDef, SUMMON_RARITY_RATES, SUMMON_BANNERS, SUMMON_BANNER_IDS, summonBannerDef, CARD_OBTAIN_ROUTES, cardObtainRouteKind, SHOP_PERMANENT_PRODUCTS, SHOP_ROTATING_TEMPLATES, SHOP_ROTATING_SLOTS, SHOP_LIMITED_PRODUCTS, MEMORIAL_TICKETS, MEMORIAL_TICKET_IDS, TICKET_OFFICE_AREAS, SKIP_CONFIG, skipDifficultyConfig, skipBaseReward, AUTO_POLICIES, AUTO_POLICY_LABELS, AUTO_SPEEDS, AUTO_SPEED_LABELS, AUTO_RUN_COUNT_OPTIONS, AUTO_STOP_KEYS, AUTO_STOP_LABELS, AUTO_CONFIG, fullAutoSettings, autoStopSummary, normalizeAutoSettings, RARITY_ANIMATION, COMMON_ANIMATIONS, CARD_ANIMATION_DEFS, SPELL_VFX_DEFS, spellVfxDefFor, VFX_RECIPES, vfxRecipeFor, ANIMATION_MODES, animationDefFor, rarityAnimation, animationDuration, AFFECTION_CONFIG, AFFECTION_CHARACTERS, GIFTS, GIFT_MAP, GIFT_PREFERENCES, GIFT_DROP_TABLE, FIRST_CLEAR_GIFT, BOND_REWARD_SLOTS, BOND_REWARD_TYPES, SPECIAL_CONVERSATIONS, OUTINGS, CHARACTER_STORIES, STORY_BACKGROUNDS, STORY_CGS, STORY_CG_MAP, STORY_EPISODES, STORY_EPISODE_MAP, DEFAULT_EFFECT_CHAIN_LIMIT, ENEMY_ABILITIES, ENEMY_AWAKENINGS, battleTelemetryDetails, Battle, createBattle, nextBattleConfig, emptyAffectionProgress, ensureAffection, isAffectionTarget, affectionUnlocked, pointsForRank, cumulativePointsForRank, affectionRank, syncBondRewardOutfits, characterDisplayName, affectionStatus, addAffection, bondRewardStatus, claimBondReward, giftPointsFor, grantGift, sendGift, grantGiftCommon, rollGiftDrops, rollGiftDrop, completeAffectionEvent, validateAffectionData, validateStoryProgress, buyGift, emptyQuestStats, emptyTicketPostProgress, ensureTicketPost, questTicketCount, questStatsOf, questChallengeStatus, questTicketShortage, settleQuestBattle, recordQuestSettings, buildQuestBattleConfig, validateTicketPostData, storyRead, storyEpisodeStatus, canReadStory, markStoryCgSeen, storyCgUnlocked, storyGalleryStatus, saveStoryResume, storyResumeOf, clearStoryResume, completeStory, TUTORIAL_VERSION, TUTORIAL_MODES, TUTORIAL_MODE_DEFS, TUTORIAL_STAGES, TUTORIAL_REWARD, TUTORIAL_REMOVE_CARD_ID, TUTORIAL_ENEMY_ID, TUTORIAL_ENEMY_HP, TUTORIAL_DECK_ORDER, TUTORIAL_ENEMY_DECK, buildTutorialBattleConfig, nextTutorialEnemyAction, applyTutorialGuardAdjustment, emptyTutorial, TUTORIAL_INITIAL_COINS, isProgressedProfile, ensureTutorial, validateTutorialData, grantTutorialReward, validateTutorialDeck, TUTORIAL_STEPS, tutorialStepById, DIFFICULTY_IDS, difficultyDef, countryDef, difficultyDescription, hardStarCompletionText, tutorialTicketDifficulties, tutorialTicketState, emptyDifficultyCountryProgress, emptyDifficultyProgress, syncDifficultyProgress, ensureDifficultyProgress, difficultyCountryState, visibleDifficultyIds, difficultyStatus, initialTicketWindow, selectDifficulty, moveTicketWindow, recordDifficultyFirstClear, consumePendingDifficultyFx, pendingDifficultyFx, PROFILE_VERSION, PHASE06_PROFILE_VERSION, BETA02_PROFILE_VERSION, BETA01_PROFILE_VERSION, PHASE033E_PROFILE_VERSION, RUN_VERSION, PHASE06_RUN_VERSION, PREV_PROFILE_VERSION, PHASE033C_PROFILE_VERSION, PHASE033B_PROFILE_VERSION, PHASE032_PROFILE_VERSION, PHASE03_PROFILE_VERSION, PREV_RUN_VERSION, LEGACY_PROFILE_VERSION, LEGACY_RUN_VERSION, CARD_OWNED_MAX, ownedCountOf, ensureOwnedCardCounts, emptyConstellationProgress, emptyLibraryProgress, emptyRestRoomProgress, ensureRestRoom, queueConversation, recordConversationSeen, emptyTicketOfficeProgress, generateRotatingProducts, ensureTicketOffice, ticketConditionSatisfied, syncMemorialTickets, memorialTicketStatus, countryUnlockStatus, isCountryUnlocked, routeStatus, isRouteUnlocked, purchaseRoute, purchaseSpecialTicket, purchaseQuestTicket, consumeSpecialTicketForDeparture, shopStatus, refreshShopOnReturn, purchaseShopProduct, buySummonTickets, summonPoolCards, rollSummonRarity, drawSummonCard, summonUnlockStatus, summonStatus, exchangeSummonPoints, exchangeCeilingPoints, ceilingExchangeCost, cardObtainRoutes, ticketOfficeStatus, DECK_SLOTS_PER_LEADER, DECK_DISPLAY_MODES, DECK_NAME_MAX_LENGTH, deckCardCounts, expandDeckCards, sameDeckCounts, normalizeDeckName, validateSavedDeckCards, listSavedDecks, getSavedDeck, getSelectedSavedDeck, syncProfileDeckMirror, validateDeckLawId, lawUnlockStatus, unlockLawForCountryClear, setSavedDeckLaw, selectedDeckLawId, ensureDeckRoom, validateCoverCardId, setSavedDeckCover, createSavedDeck, duplicateSavedDeck, renameSavedDeck, saveSavedDeck, selectSavedDeck, deleteSavedDeck, selectProfileLeader, setDeckDisplayMode, deckRoomStatus, emptySkipProgress, ensureSkipProgress, applySkipLegacyCompensation, autoUnlockStatus, emptyAutoProgress, normalizeLastDeparture, recordLastDeparture, lastDepartureOf, ensureAutoProgress, emptyRunControl, ensureRunControl, runControlClass, markRunManual, markRunAutoUsed, beginRunBattleControl, battleControlClass, nodeResolvedManually, recordRunControlStats, createProfile, ensureProfileFields, ensurePhase26Fields, countryStats, cardLevelOf, leaderExpOf, leaderLevelOf, constellationProgress, constellationStatus, recordConstellationStar, syncLibraryCollection, libraryStatus, claimLibraryReward, recordLibraryEncounter, recordLibraryEvent, generateLegacyMap, validateLegacyMap, enumerateRoutes, generateMap, generateBossMap, isToyHardRun, validateConstellationMap, validateMap, planRoute, simulateRunPolicy, createRun, getNode, availableNodes, nodePublicInfo, drawRewards, grantCards, grantLeaderExp, conditionRewardStatus, pendingExchangeOffers, syncRunDeckToSavedDeck, applyExchange, applyExchangeDeckEdit, openBossPrep, closeBossPrep, bossPrepDeckEdit, upgradeCard, upgradeCardTo, useMemoryFragments, outfitUnlockConditionSatisfied, syncDifficultyRewardOutfits, selectOutfit, completeBattle, openChest, getEventState, applyEventChoice, validateDeckEdit, restChoice, retreat, finishReturn, buildBattleConfig, applyBeta02Migration, migrateProfileData, migrateRunData, validateProfileRun, serializeProfile, deserializeProfile, serializeRun, deserializeRun, CHECKPOINT_KEY, OLD_PROFILE_KEY, OLD_RUN_KEY, SAVE_SCHEMA_VERSION, GAME_VERSION_LABEL, SAVE_BACKUP_KEY, serializeCheckpoint, deserializeCheckpoint, writeCheckpoint, readCheckpoint, prepareResume, AUTO_DECK_WEIGHTS, AUTO_DECK_CURVE, AUTO_DECK_CONFIG, AI_DECK_EXCLUDED_CARD_IDS, autoDeckCandidates, buildAutoDeck, buildDeckDraft, DECK_CODE_PREFIX, encodeDeckCode, decodeDeckCode, validateDeckCodeImport, importDeckCode, skipStatus, executeSkip, AI_STYLES, scoreAction, chooseActionLegacy, RuleAgent, buildSimState, simLegalActions, simApply, evaluateSim, searchBestAction, getLastSearchStats, chooseAction, chooseActionWithStats, createAutoBattleAgent, autoBattleAgent, chooseMulligan, chooseRouteNode, autoStopReasonForNode, chooseEventChoice, autoSpeedTiming, planAnimationSteps, AnimationManager, createDisabledAnimationManager, STATION_FX_DEFS, createStationFx, WORLD_SELECT_DEFS, worldSlotsForRank, clampWorldRank, dialAngleForRank, slotLayoutOverlaps, CONSTELLATION_MAP_DEFS, fitCamera, focusCamera, clampCamera, starAssetForNode, facilityOverlaps, ensureVisibleCamera, frameCamera, overviewCamera, WORKSHOP_DEFS, rarityFx, maxAffordableLevel, planUpgrade, filterWorkshopCards, workshopTargets, upgradeFxTier, upgradeDiff, LIBRARY_DEFS, visibleBooks, spreadPage, libraryStarDisplayPos, personRevealed, DECK_ROOM_DEFS, FACTION_LABELS, KIND_LABELS, RARITY_ORDER, DECK_SORTS, deckTotalCount, ownedCardEntries, filterOwnedCards, sortOwnedCards, deckEntries, canAddToDeck, addToDeckCounts, removeFromDeckCounts, deckWarnings, analyzeDeck, cardRelationTags, LEADER_RELATIONS, leaderRelatedCards, autoCoverCardId, deckCoverCardId, deckAverageLevel, createDeckHistory, pushDeckHistory, undoDeckHistory, redoDeckHistory, KEYWORD_DEFS, KEYWORD_ORDER, cardKeywords, keywordIconSvg, cardShortText, cardFullText, CARD_NAME_FONT_STEPS_CQW, cardNameWidth, cardNameLayout, MEMORY_MODES, nextLeaderGrowthLevel, leaderGrowthDiff, planMemoryUse, eligibleTriggers, pickConversation, KB_DIRECTIONS, spatialMove, nextInGroup, isTypingTarget, shouldActivate, kbKeyOf, createKeyboardNav, SAVE_STORE_KEYS, createSaveStore, buildTestReport, ANALYTICS_CONFIG, ANALYTICS_EVENTS, sanitizeParams, createAnalytics, AUDIO_SETTINGS_KEY, AUDIO_DEFAULT_SETTINGS, BGM_TRACKS, SE_TRACKS, normalizeAudioSettings, loadAudioSettings, bgmForScene, createAudioManager, SAVE_STATES, SAVE_TRANSITIONS, UNRESOLVED_STATES, SAVE_KINDS, SaveTransitionError, SaveMachine, saveMachineFor, peekSaveMachine, allSaveMachines, commitTransaction, retrySave, clearPendingSave, commitInFlight, saveMachineState, pendingSave, hasUnresolvedSave, saveMachineHistory, DEV_STORAGE_PREFIX, DEV_KEYS, createPrefixedStorage, clearDevStorage, syncDevFlags, expForLeaderLevel, DEV_OUTFIT_PREVIEW_OPTS, devCheckpointRoundTrip } = __sb_exports;
 // Phase 11 開発者用検証パネル（開発ビルド専用・公開ビルドには含めない）
 
 
