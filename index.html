@@ -4392,17 +4392,18 @@ const NEUTRAL_LIMITED_CARDS = [
 // 限定11種は魔法の国限定召喚のみ。drawPool は無属性・おもちゃ通常召喚用。
 const MAGIC_SYSTEM = {
   chantSlots: 2, chantMaxRemaining: 10, // Phase31 詠唱10対応
-  circleMaxLevel: 2,
+  // Phase 43: 魔法陣は最大2つまで展開でき、Lv上限は3（効果は線形に増加）
+  circleSlots: 2, circleMaxLevel: 3,
 };
 const MAGIC_CIRCLES = [
   { circleId:'flame', name:'炎の魔法陣', color:'red', pattern:'flame',
-    text:['スペルのダメージ+1', 'スペルのダメージ+2'] },
+    text:['スペルのダメージ+1', 'スペルのダメージ+2', 'スペルのダメージ+3'] },
   { circleId:'healing', name:'癒しの魔法陣', color:'green', pattern:'leaf',
-    text:['自分のターン終了時、リーダーHPを2回復', '自分のターン終了時、リーダーHPを4回復'] },
+    text:['自分のターン終了時、リーダーHPを2回復', '自分のターン終了時、リーダーHPを4回復', '自分のターン終了時、リーダーHPを6回復'] },
   { circleId:'knowledge', name:'知識の魔法陣', color:'blue', pattern:'book',
-    text:['毎ターン最初のスペル使用時、1枚引く', '毎ターン最初のスペル使用時、2枚引く'] },
+    text:['毎ターン最初のスペル使用時、1枚引く', '毎ターン最初のスペル使用時、2枚引く', '毎ターン最初のスペル使用時、3枚引く'] },
   { circleId:'amplification', name:'増幅の魔法陣', color:'purple', pattern:'spiral',
-    text:['毎ターン最初のスペル使用時、魔力+1', '毎ターン最初のスペル使用時、魔力+2'] },
+    text:['毎ターン最初のスペル使用時、魔力+1', '毎ターン最初のスペル使用時、魔力+2', '毎ターン最初のスペル使用時、魔力+3'] },
 ];
 const mgc = (cardId, name, kind, rarity, cost, atk, hp, keywords, effects, text, extra = {}) =>
   ({ cardId, name, kind, faction:'magic', rarity, cost, atk, hp, keywords, effects, text,
@@ -4470,7 +4471,7 @@ const MAGIC_CARDS = [
     '魔力連鎖をすべて消費し、その数だけ敵1体にダメージ'),
   mgc('mgc_r09','魔法陣の強化','spell','R',2,null,null,[],
     [fx('onPlay','none','enhanceCircle',1)],
-    '自分の魔法陣を1段階強化する（未設置・最大Lvでは使用できない）'),
+    '自分の魔法陣1つをLv+1する（未設置・全て最大Lvでは使用できない）'),
   mgc('mgc_r10','星降る魔法','spell','R',4,null,null,[],
     [fx('onChant','allEnemyUnits','damage',4)],
     '詠唱2：敵ユニット全体に4ダメージ', { chantTurns:2 }),
@@ -4488,15 +4489,15 @@ const MAGIC_CARDS = [
   mgc('mgc_sr03','魔法陣の支配者','unit','SR',5,3,4,[],
     [fx('onSummon','none','enhanceCircleMax',0),
      fx('onTurnEnd','randomEnemyUnit','damageRandomEnemy',2,0,'circleActive')],
-    '登場時：自分の魔法陣をLv2に強化。魔法陣がある場合、自分のターン終了時にランダムな敵ユニット1体に2ダメージ'),
+    '登場時：自分の魔法陣1つをLv+1。魔法陣がある場合、自分のターン終了時にランダムな敵ユニット1体に2ダメージ'),
   mgc('mgc_sr04','禁忌の解呪','spell','SR',3,null,null,[],
     [fx('onPlay','enemyChant','cancelEnemyChant',0,0,null,{ chainThreshold:3 })],
     '敵の詠唱1つを取消する。魔力連鎖3以上なら敵の魔法陣も破壊する'),
   // Phase 27: UR01 は最終ボスUR枠抽選＋初回完全手動クリア固定報酬で正式化
   mgc('mgc_ur01','禁書を統べる少女','unit','UR',7,5,6,[],
     [fx('onSummon','none','triggerAllChants',0),
-     fx('onTurnEnd','none','chainBlast',2,0,'chain>=3')],
-    '登場時：自分の詠唱すべてを即時発動。自分のターン終了時、魔力連鎖3以上なら敵リーダーと敵ユニット全体に2ダメージ',
+     fx('onTurnEnd','none','chainBlast',3,0,'chain>=2')],
+    '登場時：自分の詠唱すべてを即時発動。自分のターン終了時、魔力連鎖2以上なら敵リーダーと敵ユニット全体に3ダメージ',
     { bossReward:true, bossRewardKind:'finalboss' }),
   // Phase 31 新規通常ドロップ4種（繰り返し詠唱・リーダー付与）
   mgc('mgc_ur06','永劫の断罪','spell','UR',2,null,null,[],
@@ -4561,8 +4562,8 @@ const MAGIC_LIMITED_CARDS = [
     { acquisition:'limited-gacha', limitedGachaId:'limited-magic' }),
   mgc('mgc_ur03','魔力の根源・アルカナ','unit','UR',6,4,6,[],
     [fx('onSummon','none','enhanceCircleMaxAndRefill',0),
-     fx('static','allEnemyUnits','circleChangeBlast',3)],
-    '登場時：既存の魔法陣をLv2に強化し、魔力を最大まで回復。魔法陣が設置・変更されるたび、敵ユニット全体に3ダメージ',
+     fx('onTurnEnd','allEnemyUnits','circleCountBlast',3,0,'circleActive')],
+    '登場時：魔法陣1つをLv+1し魔力を最大まで回復。ターン終了時、敵全体に3×魔法陣の数のダメージ',
     { acquisition:'limited-gacha', limitedGachaId:'limited-magic' }),
   mgc('mgc_ur04','天穹を裂く大魔法','spell','UR',6,null,null,[],
     [fx('onChant','allEnemyUnits','damage',8),
@@ -4574,7 +4575,7 @@ const MAGIC_LIMITED_CARDS = [
     [fx('onPlay','allEnemyUnits','banishAllEnemy',0),
      fx('onPlay','none','triggerAllChants',0),
      fx('onPlay','none','enhanceCircleMax',0)],
-    '敵ユニット全体を消滅させ、自分の詠唱すべてを即時発動し、既存の魔法陣をLv2に強化する',
+    '敵ユニット全体を消滅させ、自分の詠唱すべてを即時発動し、自分の魔法陣1つをLv+1する',
     { acquisition:'limited-gacha', limitedGachaId:'limited-magic' }),
   // Phase 31 ガチャ限定UR（通常ドロップ混入なし）
   mgc('mgc_ur07','世界終焉の大魔法','spell','UR',8,null,null,[],
@@ -4608,7 +4609,7 @@ const MAGIC_TOKEN_CARDS = [
   { cardId:'mgc_t06', name:'世界改変の詠唱', kind:'spell', faction:'magic', rarity:'TOKEN', cost:0, atk:null, hp:null, keywords:[],
     effects:[fx('onChant','allEnemyUnits','banishAllEnemy',0),
              fx('onChant','none','enhanceCircleMax',0)],
-    text:'詠唱3：敵フォロワー全体を消滅させ、自分の魔法陣をLv2に強化する（仮効果）',
+    text:'詠唱3：敵フォロワー全体を消滅させ、自分の魔法陣1つをLv+1する（仮効果）',
     starter:0, drawPool:false, collectible:false, token:true, provisionalArt:true,
     chantTurns:3 },
   // Phase 31 魔導の刻印の生成専用スペル
@@ -5282,7 +5283,7 @@ function resolveLeader(leaderId, level = 1) {
       active: { name: '魔法陣展開', trigger: 'active', target: 'magicCircle',
         condition: null, effect: 'installMagicCircle', value: 1, cost: 0,
         magicCost, oncePerTurn: true,
-        text: `魔力${magicCost}消費：魔法陣（炎／癒し／知識／増幅）から1つを選んで設置（1ターン1回）` },
+        text: `魔力${magicCost}消費：魔法陣（炎／癒し／知識／増幅）から1つを選んで設置（最大2つまで・1ターン1回）` },
       text: '魔法学院の天才魔法少女（仮名・正式設定は未確定）。',
     };
   }
@@ -6057,7 +6058,7 @@ const MAGIC_ENEMIES = [
       protectedFromOwnerShorten: true, protectedFromOwnerInstant: true,
       text: 'HP50%以下で覚醒し「世界改変の詠唱」（詠唱3・仮効果）を設置する。ボス自身による詠唱短縮・即時発動の対象外（対処時間を確保）。' },
     // Phase 25: 全魔法敵が初期魔法陣を持つ。魔力ゲージは敵なし。
-    text: '天才魔法少女（最終ボス、HP36）。知識の魔法陣を初期設置し、覚醒時にLv2へ強化して「世界改変の詠唱」を設置する。',
+    text: '天才魔法少女（最終ボス、HP36）。知識の魔法陣を初期設置し、覚醒時に魔法陣をLv+1して「世界改変の詠唱」を設置する。',
   },
 ];
 for (const e of MAGIC_ENEMIES) {
@@ -6164,7 +6165,7 @@ const BOSS_PUBLIC_INFO = {
     tactics: '知識の魔法陣で手札を増やし、覚醒詠唱で盤面を覆す最終ボス。',
     abilities: [
       '最大HP36。初期魔法陣「知識の魔法陣」：毎ターン最初のスペル使用時1枚ドロー',
-      'HP50%以下で覚醒し魔法陣がLv2（2枚ドロー）になり「世界改変の詠唱」を設置。ボス自身の短縮・即時発動対象外',
+      'HP50%以下で覚醒し魔法陣がLv+1（知識ならドロー+1枚）になり「世界改変の詠唱」を設置。ボス自身の短縮・即時発動対象外',
     ],
     publicCards: ['mgc_sr01', 'mgc_sr02', 'mgc_r10'],
     hints: ['覚醒前に盤面と手札を整えよう', '詠唱妨害を覚醒詠唱に温存するのも有効'],
@@ -10223,7 +10224,7 @@ function normalizeEnemyCircle(input) {
   const side = input.side === undefined ? 1 : input.side;
   if (![0, 1].includes(side)) throw new Error('config.enemyCircle.side must be 0 or 1');
   const level = input.level === undefined ? 1 : input.level;
-  if (![1, 2].includes(level)) throw new Error('config.enemyCircle.level must be 1 or 2');
+  if (![1, 2, 3].includes(level)) throw new Error('config.enemyCircle.level must be 1, 2 or 3');
   return { circleId: input.circleId, side, level };
 }
 function normalizeLaw(law) {
@@ -10244,8 +10245,8 @@ const ENEMY_AWAKENINGS = {
     chantCardId: 'mgc_t06', chantTurns: 3,
     // Phase 24: 覚醒詠唱はボス自身の短縮・即時発動対象外（汎用フラグ）
     protectedFromOwnerShorten: true, protectedFromOwnerInstant: true,
-    // Phase 25: 覚醒時に知識の魔法陣をLv2へ（ドロー1→2。設定値）
-    circleLevelOnAwakening: 2,
+    // Phase 43: 覚醒時に魔法陣をLv+1（旧「Lv2へ」の読み替え。Lv2ならLv3）
+    circleLevelOnAwakening: 1,
   },
 };
 function normalizeEnemyAwakening(input) {
@@ -10508,8 +10509,8 @@ class Battle {
     this.magic = [this._freshMagic(0), this._freshMagic(1)];
     // Phase 25: 敵初期魔法陣は戦闘開始時（マリガン中含む）から設置・表示
     if (this.enemyCircle)
-      this.magic[this.enemyCircle.side].circle =
-        { circleId: this.enemyCircle.circleId, level: this.enemyCircle.level };
+      this.magic[this.enemyCircle.side].circles =
+        [{ circleId: this.enemyCircle.circleId, level: this.enemyCircle.level }];
     this.handCostDelta = [[], []]; // 手札コスト軽減（hand と平行、最低コスト1）
     this.nextChantOrder = 1;
     // Phase 12: 解決途中の選択待ち（星屑の羅針盤: ドロー後に手札1枚を
@@ -10660,9 +10661,13 @@ class Battle {
     for (let s2 = 0; s2 < 2; s2++) {
       const fresh = this._freshMagic(s2);
       const m = this.magic[s2] ?? {};
-      this.magic[s2] = { ...fresh, ...m,
+      // Phase 43: 旧セーブの単一 circle は circles 配列へ移行する
+      const circles = Array.isArray(m.circles) ? m.circles
+        : m.circle ? [m.circle] : [];
+      const { circle: _legacyCircle, ...rest } = m;
+      this.magic[s2] = { ...fresh, ...rest,
         chanting: Array.isArray(m.chanting) ? m.chanting : [],
-        circle: m.circle ?? null, lastSpell: m.lastSpell ?? null,
+        circles, lastSpell: m.lastSpell ?? null,
         // Phase 32: 再設置廃止。旧セーブの再設置待ちも引き継がない
         circleRespawnPending: false };
     }
@@ -10795,7 +10800,7 @@ class Battle {
   // summonsThisTurn>=N / spellsThisTurn>=N / destroyedCount>=N / boardCount>=N）
   _conditionMet(side, condition) {
     if (!condition) return true;
-    if (condition === 'circleActive') return !!this.magic[side].circle;
+    if (condition === 'circleActive') return this.magic[side].circles.length > 0;
     if (condition === 'chantingActive')
       return this.magic[side].chanting.length > 0;
     const chainM = /^chain>=(\d+)$/.exec(condition);
@@ -11130,7 +11135,7 @@ class Battle {
     this.pendingChoice = null;
     this._clearLeaderAuras();
     for (let s2 = 0; s2 < 2; s2++) {
-      this.magic[s2].circle = null; // 魔法陣は戦闘終了でリセット
+      this.magic[s2].circles = []; // 魔法陣は戦闘終了でリセット
       this.magic[s2].circleRespawnPending = false;
       const pending = [...this.magic[s2].chanting]
         .sort((a, b) => a.order - b.order);
@@ -11163,14 +11168,16 @@ class Battle {
       this.enemyAwakeningState.awakened = true;
       this._emit('enemy_awakening', { side: s,
         awakeningId: aw.awakeningId, hp: this.hp[s], maxHp: this.maxHp[s] });
-      // Phase 25: 覚醒時に魔法陣を強化（知識Lv1→Lv2。
-      // Phase 32: 破壊済みなら復活・強化しない）
-      if (aw.circleLevelOnAwakening && this.magic[s].circle &&
-          this.magic[s].circle.level < aw.circleLevelOnAwakening) {
-        this.magic[s].circle.level = aw.circleLevelOnAwakening;
-        this._emit('magic_circle_enhanced', { side: s,
-          circleId: this.magic[s].circle.circleId,
-          level: this.magic[s].circle.level, source: 'enemy-awakening' });
+      // Phase 43: 覚醒時に魔法陣をLv+1（旧「Lv2へ」の読み替え。
+      // Phase 32: 破壊済みなら復活・強化しない。複数ある場合は
+      // 知識の魔法陣を優先し、なければ先に設置したものを強化する）
+      if (aw.circleLevelOnAwakening) {
+        const circles = this.magic[s].circles;
+        const idx = circles.findIndex(c => c.circleId === 'knowledge' &&
+            c.level < MAGIC_SYSTEM.circleMaxLevel);
+        const target = idx >= 0 ? idx
+          : circles.findIndex(c => c.level < MAGIC_SYSTEM.circleMaxLevel);
+        if (target >= 0) this._enhanceCircle(s, 'enemy-awakening', target);
       }
       // Phase 24 覚醒詠唱の設置（生成詠唱。詠唱枠が埋まっている場合は
       // 設置せずイベントで明示する）
@@ -11211,7 +11218,7 @@ class Battle {
   _freshMagic(side) {
     const mp = this.leaders?.[side]?.magicPower ?? null;
     return { power: mp ? mp.initial : null, maxPower: mp ? mp.max : null,
-      circle: null, chain: 0, spellsThisTurn: 0, firstSpellDone: false,
+      circles: [], chain: 0, spellsThisTurn: 0, firstSpellDone: false,
       chanting: [], lastSpell: null, circleRespawnPending: false };
   }
   _gainMagic(side, amount, source) {
@@ -11227,15 +11234,16 @@ class Battle {
   _spellDamageBonus(side, sourceCardId) {
     // 炎の魔法陣: スペル／詠唱発動のダメージのみ増幅（暫定仕様）
     if (!sourceCardId || CARD_MAP[sourceCardId]?.kind !== 'spell') return 0;
-    const c = this.magic[side].circle;
-    return c?.circleId === 'flame' ? c.level : 0;
+    return this.magic[side].circles
+      .filter(c => c.circleId === 'flame')
+      .reduce((sum, c) => sum + c.level, 0);
   }
   // Phase 25: 実際のダメージ解決時のみ発動イベントを記録（合法手判定では出さない）
   _applySpellDamageBonus(side, sourceCardId) {
     const bonus = this._spellDamageBonus(side, sourceCardId);
     if (bonus > 0)
       this._emit('magic_circle_trigger', { side, circleId: 'flame',
-        level: this.magic[side].circle.level, amount: bonus, sourceCardId });
+        level: bonus, amount: bonus, sourceCardId });
     return bonus;
   }
   // スペル使用後の実際の連鎖数（追加連鎖含む）。合法手判定用。
@@ -11287,20 +11295,23 @@ class Battle {
     // パッシブ「魔導の探求」
     if (this.leaders[side].passive?.effect === 'gainMagic')
       this._gainMagic(side, this.leaders[side].passive.value ?? 1, 'passive');
-    // 魔法陣（知識・増幅）: 毎ターン最初のスペル使用時
-    if (first && m.circle) {
-      if (m.circle.circleId === 'knowledge') {
-        this._emit('magic_circle_trigger', { side, circleId: 'knowledge',
-          level: m.circle.level });
-        this._drawN(side, m.circle.level, 'magic-circle');
-        // Phase 17: 知識の魔法陣のドローで山札切れ敗北が確定したら、
-        // 以降の効果（使用中スペル含む）を解決しない。
-        this._resolve();
-        if (this.winner !== null) return m.chain;
-      } else if (m.circle.circleId === 'amplification') {
-        this._emit('magic_circle_trigger', { side, circleId: 'amplification',
-          level: m.circle.level });
-        this._gainMagic(side, m.circle.level, 'magic-circle');
+    // 魔法陣（知識・増幅）: 毎ターン最初のスペル使用時。
+    // Phase 43: 2つ展開時は両方発動する（設置順）。
+    if (first) {
+      for (const c of [...m.circles]) {
+        if (c.circleId === 'knowledge') {
+          this._emit('magic_circle_trigger', { side, circleId: 'knowledge',
+            level: c.level });
+          this._drawN(side, c.level, 'magic-circle');
+          // Phase 17: 知識の魔法陣のドローで山札切れ敗北が確定したら、
+          // 以降の効果（使用中スペル含む）を解決しない。
+          this._resolve();
+          if (this.winner !== null) return m.chain;
+        } else if (c.circleId === 'amplification') {
+          this._emit('magic_circle_trigger', { side, circleId: 'amplification',
+            level: c.level });
+          this._gainMagic(side, c.level, 'magic-circle');
+        }
       }
     }
     // 永遠の魔導書: 3回使用するたびドロー
@@ -11317,48 +11328,64 @@ class Battle {
         }
     return m.chain;
   }
-  _setCircle(side, circleId, source) {
+  // Phase 43: 魔法陣は最大2つまで展開できる（同種の重複展開は不可）。
+  // 空きがあれば追加、満杯なら replaceIndex で選んだ既存魔法陣と
+  // 入れ替える（Lv1から）。同種を再設置した場合はその魔法陣をLv1へ戻す。
+  _setCircle(side, circleId, source, replaceIndex = null) {
     const m = this.magic[side];
-    const prev = m.circle ? { ...m.circle } : null;
-    m.circle = { circleId, level: 1 }; // 上書きはLv1から
+    const same = m.circles.findIndex(c => c.circleId === circleId);
+    let prev = null, index;
+    if (same >= 0) {
+      index = same; prev = { ...m.circles[same] };
+      m.circles[same] = { circleId, level: 1 };
+    } else if (m.circles.length < MAGIC_SYSTEM.circleSlots) {
+      index = m.circles.length;
+      m.circles.push({ circleId, level: 1 });
+    } else {
+      index = replaceIndex ?? 0;
+      prev = { ...m.circles[index] };
+      m.circles[index] = { circleId, level: 1 };
+    }
     this._emit('magic_circle_installed', { side, circleId, level: 1,
-      prevCircleId: prev?.circleId ?? null, source });
-    // 魔力の根源・アルカナ: 設置・変更時（強化では発動しない）
-    for (const u of [...this.board[side]]) {
-      if (!this._unit(side, u.uid)) continue;
-      const c = this._card(side, u.cardId, u.level ?? 1);
-      for (const e of c.effects) {
-        if (e.effect !== 'circleChangeBlast') continue;
-        this._trackEffect(e.effect);
-        const enemy = this._other(side);
-        for (const t of [...this.board[enemy]]) {
-          t.hp -= e.value;
-          this._emit('damage', { side: enemy, uid: t.uid, cardId: t.cardId,
-            amount: e.value, hp: t.hp, sourceCardId: u.cardId });
-        }
-      }
-    }
-    this._resolveDeaths();
-  }
-  _enhanceCircle(side, toMax, source) {
-    const m = this.magic[side];
-    if (!m.circle || m.circle.level >= MAGIC_SYSTEM.circleMaxLevel) {
-      this._emit('effect_fizzle', { side, effect: 'enhanceCircle',
-        source, reason: m.circle ? 'max_level' : 'no_circle' });
-      return false;
-    }
-    m.circle.level = toMax ? MAGIC_SYSTEM.circleMaxLevel : m.circle.level + 1;
-    this._emit('magic_circle_enhanced', { side, circleId: m.circle.circleId,
-      level: m.circle.level, source });
+      index, prevCircleId: prev?.circleId ?? null, source });
     return true;
   }
-  _destroyCircle(side, source) {
+  // Phase 43: 「魔法陣をLv2にする」効果は全て「魔法陣1つをLv+1」に読み替え。
+  // 2つある場合は circleIndex で選択（未指定時は強化可能な先頭）。
+  _enhanceCircle(side, source, circleIndex = null) {
     const m = this.magic[side];
-    if (!m.circle) return false;
+    let index = circleIndex;
+    if (index === null || index === undefined ||
+        !m.circles[index] ||
+        m.circles[index].level >= MAGIC_SYSTEM.circleMaxLevel)
+      index = m.circles.findIndex(c => c.level < MAGIC_SYSTEM.circleMaxLevel);
+    if (index < 0) {
+      this._emit('effect_fizzle', { side, effect: 'enhanceCircle',
+        source, reason: m.circles.length ? 'max_level' : 'no_circle' });
+      return false;
+    }
+    m.circles[index].level += 1;
+    this._emit('magic_circle_enhanced', { side,
+      circleId: m.circles[index].circleId, index,
+      level: m.circles[index].level, source });
+    return true;
+  }
+  _destroyCircle(side, source, circleIndex = null) {
+    const m = this.magic[side];
+    if (!m.circles.length) return false;
+    // 対象未指定（禁忌の解呪等）は最もLvの高い魔法陣を破壊する
+    // （同Lvは先に設置したもの）。選択仕様は判断待ち。
+    let index = circleIndex;
+    if (index === null || index === undefined || !m.circles[index]) {
+      index = 0;
+      m.circles.forEach((c, i) => {
+        if (c.level > m.circles[index].level) index = i;
+      });
+    }
+    const [removed] = m.circles.splice(index, 1);
     this._emit('magic_circle_destroyed', { side,
-      circleId: m.circle.circleId, level: m.circle.level, source,
+      circleId: removed.circleId, level: removed.level, index, source,
       respawnPending: false });
-    m.circle = null;
     // Phase 32: 敵初期魔法陣も破壊されたらその戦闘では再設置しない。
     // プレイヤー側の再設置（技能による新規設置）は従来どおり可能。
     m.circleRespawnPending = false;
@@ -12007,8 +12034,8 @@ class Battle {
       if (card.chantTurns &&
           this.magic[side].chanting.length >= MAGIC_SYSTEM.chantSlots) return;
       if (card.effects.some(e => e.effect === 'enhanceCircle') &&
-          (!this.magic[side].circle ||
-           this.magic[side].circle.level >= MAGIC_SYSTEM.circleMaxLevel)) return;
+          !this.magic[side].circles.some(c =>
+            c.level < MAGIC_SYSTEM.circleMaxLevel)) return;
       // Phase 17: 付与済みで使用不可なのは付与のみのスペルだけ。
       // ユニット（演出家・終幕・車掌等）は付与済みでも召喚できる。
       // Phase 31: 付与以外の効果も持つスペル（魔導の刻印）は付与済みでも
@@ -12019,6 +12046,32 @@ class Battle {
           card.effects.some(e => e.effect === 'grantLeaderAura' &&
             this.leaderAuras[side].some(a => a.id === e.auraId))) return;
       if (card.kind === 'unit' && this.board[side].length >= LIMITS.maxBoard) return;
+      // Phase 43: 魔法陣Lv+1効果を持つカードは、強化可能な魔法陣が
+      // 2つある場合にどちらを上げるか選択する（対象なし効果のみの
+      // カードに限る。対象選択効果と併せ持つ場合は従来どおり自動）。
+      const enhanceFx = card.effects.some(e =>
+        ['enhanceCircle', 'enhanceCircleMax', 'enhanceCircleMaxAndRefill']
+          .includes(e.effect) &&
+        (e.trigger === 'onPlay' || e.trigger === 'onSummon'));
+      if (enhanceFx && !this._targetedEffect(card)) {
+        const idxs = this.magic[side].circles
+          .map((c, i) => [c, i])
+          .filter(([c]) => c.level < MAGIC_SYSTEM.circleMaxLevel)
+          .map(([, i]) => i);
+        if (idxs.length >= 2) {
+          for (const i of idxs)
+            actions.push({ type: 'play', handIndex,
+              target: { circleIndex: i } });
+          return;
+        }
+        if (idxs.length === 1) {
+          actions.push({ type: 'play', handIndex,
+            target: { circleIndex: idxs[0] } });
+          return;
+        }
+        actions.push({ type: 'play', handIndex, target: null });
+        return;
+      }
       const rc = this._resurrectChoiceEffect(card);
       if (rc) {
         // 選択再召喚（toy_s02）: 対象あり＆空きありなら候補ごと、なければ不発として使用可
@@ -12066,7 +12119,7 @@ class Battle {
           // Phase 17 追加仕様: 禁忌の解呪は魔力連鎖3以上（追加連鎖含む
           // 実際の連鎖数）で敵の魔法陣が存在すれば、敵の詠唱がなくても使用可能。
           if (te.effect === 'cancelEnemyChant' &&
-              this.magic[owner].circle &&
+              this.magic[owner].circles.length &&
               this._chainAfterSpell(side) >= (te.chainThreshold ?? 0))
             actions.push({ type: 'play', handIndex, target: null });
           else if (card.kind === 'spell') return; // 対象なしスペルは使用不可
@@ -12110,9 +12163,19 @@ class Battle {
     if (active && !this.skillUsed[side] && this.mana[side] >= (active.cost ?? 0)) {
       if (active.effect === 'installMagicCircle') {
         if (this.magic[side].power !== null &&
-            this.magic[side].power >= (active.magicCost ?? 0))
-          for (const c of MAGIC_CIRCLES)
-            actions.push({ type: 'leaderSkill', target: { circleId: c.circleId } });
+            this.magic[side].power >= (active.magicCost ?? 0)) {
+          const circles = this.magic[side].circles;
+          for (const c of MAGIC_CIRCLES) {
+            const same = circles.findIndex(x => x.circleId === c.circleId);
+            if (same >= 0 || circles.length < MAGIC_SYSTEM.circleSlots)
+              actions.push({ type: 'leaderSkill',
+                target: { circleId: c.circleId,
+                  replaceIndex: same >= 0 ? same : null } });
+            else
+              circles.forEach((_, i) => actions.push({ type: 'leaderSkill',
+                target: { circleId: c.circleId, replaceIndex: i } }));
+          }
+        }
       } else if (['resurrect', 'resummon'].includes(active.effect)) {
         if (this.gauge[side] >= (active.gaugeCost ?? 0) &&
             this.board[side].length < LIMITS.maxBoard)
@@ -12141,7 +12204,9 @@ class Battle {
     }
     if (action.type === 'play') {
       let target = action.target ?? null;
-      if (target && target.graveyardUid !== undefined) target = { graveyardUid: target.graveyardUid };
+      if (target && target.circleIndex !== undefined)
+        target = { circleIndex: target.circleIndex };
+      else if (target && target.graveyardUid !== undefined) target = { graveyardUid: target.graveyardUid };
       else if (target && target.chantUid !== undefined)
         target = { side: target.side, chantUid: target.chantUid };
       else if (target && target.handIndex !== undefined)
@@ -12161,7 +12226,8 @@ class Battle {
       if (action.target && action.target.graveyardUid !== undefined)
         return { type: 'leaderSkill', target: { graveyardUid: action.target.graveyardUid } };
       if (action.target && action.target.circleId !== undefined)
-        return { type: 'leaderSkill', target: { circleId: action.target.circleId } };
+        return { type: 'leaderSkill', target: { circleId: action.target.circleId,
+          replaceIndex: action.target.replaceIndex ?? null } };
       return { type: 'leaderSkill' };
     }
     if (action.type === 'chooseHand')
@@ -12208,11 +12274,13 @@ class Battle {
         this._turnEndEffects(side);
         this._resolve();
         // 癒しの魔法陣（自ターン終了時）→ 連鎖リセット（条件判定の後）
-        if (this.winner === null && this.magic[side].circle?.circleId === 'healing') {
-          this._emit('magic_circle_trigger', { side, circleId: 'healing',
-            level: this.magic[side].circle.level });
-          this._healLeader(side, this.magic[side].circle.level * 2,
-            'magic-circle');
+        if (this.winner === null) {
+          for (const c of this.magic[side].circles) {
+            if (c.circleId !== 'healing') continue;
+            this._emit('magic_circle_trigger', { side, circleId: 'healing',
+              level: c.level });
+            this._healLeader(side, c.level * 2, 'magic-circle');
+          }
         }
         if (this.winner === null) {
           if (this.magic[side].chain > 0)
@@ -13148,13 +13216,15 @@ class Battle {
         break;
       }
       case 'enhanceCircle':
-        this._enhanceCircle(side, false, sourceCardId);
+        this._enhanceCircle(side, sourceCardId, target?.circleIndex ?? null);
         break;
       case 'enhanceCircleMax':
-        this._enhanceCircle(side, true, sourceUnit?.cardId ?? sourceCardId);
+        this._enhanceCircle(side, sourceUnit?.cardId ?? sourceCardId,
+          target?.circleIndex ?? null);
         break;
       case 'enhanceCircleMaxAndRefill': {
-        this._enhanceCircle(side, true, sourceUnit?.cardId ?? sourceCardId);
+        this._enhanceCircle(side, sourceUnit?.cardId ?? sourceCardId,
+          target?.circleIndex ?? null);
         if (this.magic[side].power !== null)
           this._gainMagic(side,
             this.magic[side].maxPower - this.magic[side].power,
@@ -13258,9 +13328,22 @@ class Battle {
           this._drawN(side, e.value, 'effect');
         break;
       }
+      case 'circleCountBlast': {
+        // Phase 43 アルカナ: ターン終了時、魔法陣の数×valueを敵全体へ
+        const count = this.magic[side].circles.length;
+        if (count > 0) {
+          const amount = e.value * count;
+          for (const u of [...this.board[enemy]]) {
+            u.hp -= amount;
+            this._emit('damage', { side: enemy, uid: u.uid, cardId: u.cardId,
+              amount, hp: u.hp,
+              sourceCardId: sourceUnit?.cardId ?? sourceCardId });
+          }
+        }
+        break;
+      }
       case 'extraChainFirst':
       case 'chantResolveDrawBuff':
-      case 'circleChangeBlast':
         break; // 常時効果は各処理側で参照する
       case 'swapBoards': {
         // Phase 12 鏡界反転（汎用支配権変更）: 両盤面を一括で入れ替える。
@@ -13327,7 +13410,8 @@ class Battle {
       this.magic[side].power -= active.magicCost ?? 0;
       this._emit('magic_spend', { side, amount: active.magicCost ?? 0,
         power: this.magic[side].power, source: 'leader-skill' });
-      this._setCircle(side, action.target.circleId, 'leader-skill');
+      this._setCircle(side, action.target.circleId, 'leader-skill',
+        action.target.replaceIndex ?? null);
     }
     else if (active.effect === 'draw') this._drawN(side, active.value, 'leader_skill');
     else if (['resurrect', 'resummon'].includes(active.effect)) {
@@ -13833,7 +13917,7 @@ class Battle {
       data.magic = [0, 1].map(s2 => {
         const mp = data.leaders?.[s2]?.magicPower ?? null;
         return { power: mp ? mp.initial : null, maxPower: mp ? mp.max : null,
-          circle: null, chain: 0, spellsThisTurn: 0, firstSpellDone: false,
+          circles: [], chain: 0, spellsThisTurn: 0, firstSpellDone: false,
           chanting: [], lastSpell: null, circleRespawnPending: false };
       });
     pair(data.magic, 'magic');
@@ -13850,21 +13934,28 @@ class Battle {
           fail(`magic[${s2}] power invalid`);
       } else if (m.power !== null && m.power !== undefined)
         fail(`magic[${s2}] power must be null without magic leader`);
-      if (m.circle !== null && m.circle !== undefined) {
-        if (!isObj(m.circle) ||
-            !MAGIC_CIRCLES.some(c => c.circleId === m.circle.circleId) ||
-            ![1, 2].includes(m.circle.level))
-          fail(`magic[${s2}] circle invalid`);
-        if (data.phase === 'finished' ||
-            (data.phase === 'mulligan' &&
-             !(cfg.enemyCircle?.side === s2 &&
-               cfg.enemyCircle.circleId === m.circle.circleId)))
-          fail(`magic[${s2}] circle must be cleared outside battle`);
-      } else m.circle = null;
+      // Phase 43: 旧セーブの単一 circle は circles へ移行（最大2つ・Lv1〜3・
+      // 同種重複なし）。改変セーブ（3つ以上・重複・Lv4以上）は拒否する。
+      if (m.circles === undefined)
+        m.circles = m.circle ? [m.circle] : [];
+      delete m.circle;
+      if (!Array.isArray(m.circles) ||
+          m.circles.length > MAGIC_SYSTEM.circleSlots ||
+          m.circles.some(c => !isObj(c) ||
+            !MAGIC_CIRCLES.some(d => d.circleId === c.circleId) ||
+            ![1, 2, 3].includes(c.level)) ||
+          new Set(m.circles.map(c => c.circleId)).size !== m.circles.length)
+        fail(`magic[${s2}] circles invalid`);
+      if (m.circles.length &&
+          (data.phase === 'finished' ||
+           (data.phase === 'mulligan' &&
+            !(cfg.enemyCircle?.side === s2 && m.circles.length === 1 &&
+              cfg.enemyCircle.circleId === m.circles[0].circleId))))
+        fail(`magic[${s2}] circles must be cleared outside battle`);
       if (m.circleRespawnPending === undefined) m.circleRespawnPending = false;
       if (typeof m.circleRespawnPending !== 'boolean' ||
           (m.circleRespawnPending &&
-           (m.circle !== null || data.phase !== 'battle' ||
+           (m.circles.length || data.phase !== 'battle' ||
             cfg.enemyCircle?.side !== s2)))
         fail(`magic[${s2}] circleRespawnPending invalid`);
       // Phase 32: 旧セーブの「再設置待ち」は破壊済みとして移行し、復活させない
@@ -21861,15 +21952,20 @@ function scoreAction(obs, action, style = 'balanced') {
       // 魔法陣展開: 盤面・手札・HPから選択（上書きは控えめに評価）
       const spells = self.hand.filter(id =>
         cardFor(id, selfLevels).kind === 'spell').length;
-      const cur = self.magic?.circle;
+      const circles = self.magic?.circles ?? [];
       let v = 2.2;
       if (action.target.circleId === 'flame') v += spells * 0.55;
       else if (action.target.circleId === 'knowledge') v += spells * 0.7;
       else if (action.target.circleId === 'amplification') v += spells * 0.45;
       else if (action.target.circleId === 'healing')
         v += self.hp <= self.maxHp - 6 ? 2.4 : self.hp < self.maxHp ? 0.8 : -1.5;
-      if (cur?.circleId === action.target.circleId) v -= 2.5; // 同種上書き回避
-      else if (cur) v -= 0.8;
+      // Phase 43: 同種再設置はLvリセットのため回避。満杯時の入替は
+      // 置き換える魔法陣のLvが高いほど損として評価する。
+      const same = circles.find(c => c.circleId === action.target.circleId);
+      if (same) v -= 1.5 + same.level * 1.2;
+      else if (action.target.replaceIndex !== null &&
+               action.target.replaceIndex !== undefined)
+        v -= (circles[action.target.replaceIndex]?.level ?? 1) * 1.1;
       return v * w.spell;
     }
     if (action.target?.graveyardUid !== undefined) {
@@ -22144,7 +22240,7 @@ function scoreAction(obs, action, style = 'balanced') {
         if (e.condition?.startsWith('chain>='))
           s += chain >= Number(e.condition.slice(7)) ? 1.8 : -1.2;
         if (e.condition === 'circleActive')
-          s += self.magic?.circle ? 1.4 : -0.8;
+          s += self.magic?.circles?.length ? 1.4 : -0.8;
         if (e.condition === 'chantingActive')
           s += (self.magic?.chanting?.length ?? 0) ? 1.4 : -0.8;
         if (e.effect === 'damageEnemyAny' || e.effect === 'consumeChainDamage') {
@@ -22199,7 +22295,7 @@ function scoreAction(obs, action, style = 'balanced') {
         if (e.effect === 'cancelEnemyChant') s += 3.2 * w.removal;
         if (e.effect === 'enhanceCircle' || e.effect === 'enhanceCircleMax' ||
             e.effect === 'enhanceCircleMaxAndRefill')
-          s += self.magic?.circle ? 2.4 : -1;
+          s += self.magic?.circles?.some(c => c.level < 3) ? 2.4 : -1;
         if (e.effect === 'triggerAllChants')
           s += (self.magic?.chanting?.length ?? 0) * 2.6;
         if (e.effect === 'banishAllEnemy')
@@ -27464,7 +27560,7 @@ let savePanelOpen = false; // セーブJSONは駅画面下へ追加表示せず�
 // Closed Beta 0.1: タイトル画面と保存メタ情報
 let pendingResume = null, hasExistingSave = false, titleConfirm = null;
 let devModeConfirmOpen = false; // Phase 13 検証モード確認（リンクのみ、検証ロジックなし）
-const BUILD_PHASE_LABEL = 'Phase 42';
+const BUILD_PHASE_LABEL = 'Phase 43';
 let lastSavedAt = null, playSecondsBase = 0;
 // Phase 26 国解放判定（魔法の国はおもちゃNormalクリア後解放）
 const countryUnlockOf = country => country?.playable
@@ -37889,38 +37985,42 @@ function leaderStandeeEl(side) {
       plate.append(g);
     }
     // Phase 25: 自分の魔法陣は魔法リーダー使用時のみ。敵は初期魔法陣を常時表示。
-    const showCircle = magic?.circle &&
-      (side === 1 || magic.power !== null && magic.power !== undefined);
-    if (showCircle) {
+    // Phase 43: 魔法陣は最大2つまでチップを並べて表示する。
+    const circleList = (side === 1 ||
+      magic?.power !== null && magic?.power !== undefined)
+      ? (magic?.circles ?? []) : [];
+    circleList.forEach((circle, circleIndex) => {
       const def = (__sb_exports.MAGIC_CIRCLES || [])
-        .find(c => c.circleId === magic.circle.circleId);
+        .find(c => c.circleId === circle.circleId);
       const latestTrigger = [...(battle.publicEvents || [])].reverse()
         .find(e => e.type === 'magic_circle_trigger' && e.side === side &&
-          e.circleId === magic.circle.circleId);
+          e.circleId === circle.circleId);
       const glow = latestTrigger &&
         latestTrigger.seq > (circleGlowSeen[side] ?? -1);
       if (glow) circleGlowSeen[side] = latestTrigger.seq;
       const chip = el('div',
-        `magic-chip magic-circle circle-${magic.circle.circleId}` +
+        `magic-chip magic-circle circle-${circle.circleId}` +
         (glow ? ' circle-triggered' : '') +
         (side === 1 && battle.enemyAwakeningState?.awakened
           ? ' is-awakened' : ''),
-        `${def?.name || magic.circle.circleId} Lv${magic.circle.level}`);
-      chip.dataset.testid = side === 0 ? 'ally-magic-circle' : 'enemy-magic-circle';
-      chip.dataset.circleId = magic.circle.circleId;
-      const circleFile = magicCircleAssetFile(magic.circle.circleId);
+        `${def?.name || circle.circleId} Lv${circle.level}`);
+      chip.dataset.testid = (side === 0 ? 'ally-magic-circle' : 'enemy-magic-circle') +
+        (circleIndex ? `-${circleIndex}` : '');
+      chip.dataset.circleIndex = circleIndex;
+      chip.dataset.circleId = circle.circleId;
+      const circleFile = magicCircleAssetFile(circle.circleId);
       if (circleFile) {
         const cimg = imgEl(circleFile, 'magic-circle-img',
-          def?.name || magic.circle.circleId);
+          def?.name || circle.circleId);
         cimg.dataset.testid = side === 0
           ? 'ally-magic-circle-img' : 'enemy-magic-circle-img';
         chip.prepend(cimg);
       }
-      chip.title = def?.text?.[magic.circle.level - 1] || '';
+      chip.title = def?.text?.[circle.level - 1] || '';
       chip.tabIndex = 0;
       chip.setAttribute('role', 'button');
       chip.setAttribute('aria-label',
-        `${def?.name || magic.circle.circleId} Lv${magic.circle.level} ${chip.title}`);
+        `${def?.name || circle.circleId} Lv${circle.level} ${chip.title}`);
       const showCircle = () => {
         const box = document.querySelector('[data-testid="card-detail"]');
         if (!box) return;
@@ -37933,15 +38033,15 @@ function leaderStandeeEl(side) {
         const wrap = el('div', 'detail-circle-wrap');
         if (circleFile) {
           const dimg = imgEl(circleFile, 'magic-circle-detail-img',
-            def?.name || magic.circle.circleId);
+            def?.name || circle.circleId);
           dimg.dataset.testid = 'magic-circle-detail-img';
           wrap.append(dimg);
         }
         const info = el('div', 'detail-info');
         info.append(el('div', 'detail-head',
-          `${def?.name || magic.circle.circleId} Lv${magic.circle.level}`));
+          `${def?.name || circle.circleId} Lv${circle.level}`));
         info.append(el('div', 'meta',
-          `${side === 0 ? 'あなたの魔法陣' : '敵の魔法陣'}・現在Lv${magic.circle.level}`));
+          `${side === 0 ? 'あなたの魔法陣' : '敵の魔法陣'}・現在Lv${circle.level}`));
         info.append(el('div', 'detail-text', chip.title));
         wrap.append(info);
         box.append(wrap);
@@ -37950,7 +38050,7 @@ function leaderStandeeEl(side) {
       chip.addEventListener('mouseenter', showCircle);
       chip.addEventListener('focus', showCircle);
       plate.append(chip);
-    }
+    });
     if ((magic?.chain ?? 0) > 0) {
       const chainChip = el('div', 'magic-chip magic-chain-chip',
         `魔力連鎖 ${magic.chain}`);
@@ -39032,8 +39132,19 @@ function renderBattle(root) {
       for (const a of targetActions().filter(x => x.target?.circleId)) {
         const def = (__sb_exports.MAGIC_CIRCLES || [])
           .find(c => c.circleId === a.target.circleId);
-        const b = btn(`${def?.name || a.target.circleId}`,
-          `magic-circle-choice-${a.target.circleId}`, () => act(a), 'small');
+        // Phase 43: 満杯時は入れ替える既存魔法陣も表示して選択する
+        const replaced = a.target.replaceIndex !== null &&
+          a.target.replaceIndex !== undefined
+          ? battle.magic?.[0]?.circles?.[a.target.replaceIndex] : null;
+        const replacedDef = replaced && (__sb_exports.MAGIC_CIRCLES || [])
+          .find(c => c.circleId === replaced.circleId);
+        const label = replaced
+          ? `${def?.name || a.target.circleId}（${replacedDef?.name || replaced.circleId} Lv${replaced.level}と入替）`
+          : `${def?.name || a.target.circleId}`;
+        const b = btn(label,
+          `magic-circle-choice-${a.target.circleId}` +
+          (replaced ? `-replace-${a.target.replaceIndex}` : ''),
+          () => act(a), 'small');
         b.title = def?.text?.[0] || '';
         const choiceFile = magicCircleAssetFile(a.target.circleId);
         if (choiceFile) {
@@ -39043,6 +39154,22 @@ function renderBattle(root) {
             `magic-circle-choice-img-${a.target.circleId}`;
           b.prepend(cimg);
         }
+        ops.append(b);
+      }
+    }
+    // Phase 43: 魔法陣Lv+1カードの対象選択（強化可能な魔法陣が2つある場合）
+    if (selection?.kind === 'card') {
+      for (const a of targetActions().filter(x =>
+          x.target?.circleIndex !== undefined)) {
+        const circle = battle.magic?.[0]?.circles?.[a.target.circleIndex];
+        if (!circle) continue;
+        const def = (__sb_exports.MAGIC_CIRCLES || [])
+          .find(c => c.circleId === circle.circleId);
+        const b = btn(
+          `${def?.name || circle.circleId} Lv${circle.level}→Lv${circle.level + 1}`,
+          `magic-circle-enhance-choice-${a.target.circleIndex}`,
+          () => act(a), 'small');
+        b.title = def?.text?.[circle.level] || '';
         ops.append(b);
       }
     }
@@ -39089,7 +39216,9 @@ function battleMessage() {
   if (battle.current === 1 || busy) return `${enemyDisplayName()}のターン…`;
   if (selection?.kind === 'skill')
     return battle.leaders?.[0]?.active?.effect === 'installMagicCircle'
-      ? '設置する魔法陣を選んでください'
+      ? ((battle.magic?.[0]?.circles?.length ?? 0) >= 2
+          ? '設置する魔法陣と、入れ替える既存の魔法陣を選んでください'
+          : '設置する魔法陣を選んでください')
       : '墓地から再召喚するカードを選んでください';
   if (selection?.kind === 'card') {
     const cardId = handCardId(battle.hand?.[0]?.[selection.handIndex]);
@@ -39112,6 +39241,9 @@ function battleMessage() {
       return '歪みの錬金術師：攻撃力+2・HP-2する味方または敵ユニットを選んでください';
     if (cardId === 'neu_l02') return '時空の断裂：3ダメージを与える敵ユニットを選んでください';
   }
+  if (selection?.kind === 'card' &&
+      targetActions().some(a => a.target?.circleIndex !== undefined))
+    return 'Lvを上げる魔法陣を選んでください（Escで取消）';
   if (selection) return '対象を選んでください（Escで取消）';
   return 'あなたのターン：光っているカード／ユニットを選べます';
 }
