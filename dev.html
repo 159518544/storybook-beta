@@ -30631,7 +30631,7 @@ let savePanelOpen = false; // セーブJSONは駅画面下へ追加表示せず�
 // Closed Beta 0.1: タイトル画面と保存メタ情報
 let pendingResume = null, hasExistingSave = false, titleConfirm = null;
 let devModeConfirmOpen = false; // Phase 13 検証モード確認（リンクのみ、検証ロジックなし）
-const BUILD_PHASE_LABEL = 'Phase 51';
+const BUILD_PHASE_LABEL = 'Phase 53';
 let lastSavedAt = null, playSecondsBase = 0;
 // Phase 26 国解放判定（魔法の国はおもちゃNormalクリア後解放）
 const countryUnlockOf = country => country?.playable
@@ -31317,6 +31317,8 @@ function keywordLabel(card, unit, side = null) {
   if (kw.includes('guard')) labels.push('防壁');
   if (kw.includes('rush')) labels.push('疾走');
   if (kw.includes('guardPierce')) labels.push('防壁貫通');
+  // Phase 52: 吸血（紅月の吸血姫の夜付与・条件キーワード・烙印付与）を盤面表示する
+  if (kw.includes('lifesteal')) labels.push('吸血');
   return labels;
 }
 // 共通カードコンポーネント（戦闘手札・編成・工房・図鑑・召喚・回想・報酬で共用）。
@@ -40708,6 +40710,15 @@ function isPartialSelected(side, uid) {
   return partialTargets().some(t => t.side === side && t.uid === uid);
 }
 function chooseBoardTarget(action, side, uid) {
+  // Phase 52: 可変長対象（白夜と紅月の守護姫・夜の最大2体）では、
+  // クリックした対象を次の対象に含む合法手のうち最も長いものを選ぶ。
+  // 1体用合法手を先に拾うと1体目クリックで即確定してしまうため。
+  const longer = candidateTargetActions()
+    .filter(a => Array.isArray(a.target?.targets) &&
+      a.target.targets[partialTargets().length]?.side === side &&
+      a.target.targets[partialTargets().length]?.uid === uid)
+    .sort((x, y) => y.target.targets.length - x.target.targets.length)[0];
+  if (longer) action = longer;
   const targets = action.target?.targets;
   if (Array.isArray(targets) && partialTargets().length < targets.length - 1) {
     selection = { ...selection,
@@ -40729,7 +40740,7 @@ const SLOT_POS = [ // [left%, bottom%, scale] 奥2体・手前3体の千鳥配�
 ];
 // 状態はアイコンのみ常時表示し、名称はホバー/選択時の詳細で確認する
 const STATE_ICONS = { '防壁': '🛡', '疾走': '⚡', '即時攻撃': '⚡',
-  '防壁貫通': '🗡', '攻撃済み': '💤', '召喚酔い': '🌀', 'トークン': '✦' };
+  '防壁貫通': '🗡', '吸血': '🩸', '攻撃済み': '💤', '召喚酔い': '🌀', 'トークン': '✦' };
 function unitFigureEl(u, side) {
   const c = safeCard(u.cardId) || {};
   // Phase 51 月影二重形態は戦闘中の昼夜で盤面立ち絵も切り替える
@@ -41333,7 +41344,8 @@ const GLOSSARY = {
   'トークン': 'トークン：戦闘中に生成される。盤面を離れると消滅し、墓地・手札に戻らない。',
   '再召喚': '再召喚：墓地のユニットを盤面へ戻す。HP全快・召喚酔いあり・登場時効果が発動する。',
   '破壊時': '破壊時：このユニットが破壊されたときに発動する。',
-  '登場時': '登場時：このユニットが盤面に出たときに発動する。',
+  // Phase 53: 登場時効果の発動経路を明示（生成・コピー召喚では不発）
+  '登場時': '登場時：手札召喚・再召喚で発動。生成・コピー召喚では不発。',
   '吸血': '吸血：攻撃で実際に与えたダメージと同じ数値だけ、自分のリーダーのHPを回復する（過剰ダメージ分は含まない）。',
   '自傷': '自傷：自分のカード・能力によって自分のリーダーが受けたダメージ。回数と累計ダメージを分けて数える。',
   '擬態': '擬態（二重形態）：昼夜に応じて性能が変わる。変身してもダメージ・強化・攻撃済み状態は維持され、登場時効果は再発動しない。',
@@ -41341,7 +41353,7 @@ const GLOSSARY = {
   '血の契約': '血の契約：リーダーへの永続付与。同名は重複せず、異なる契約は同時に保持できる。戦闘終了まで有効。',
 };
 function showDetail(cardId, unit = null, cost = null, side = 0) {
-  detailCard = { cardId, atk: unit?.atk, hp: unit?.hp, cost, side,
+  detailCard = { cardId, atk: unit?.atk, hp: unit?.hp, cost, side, uid: unit?.uid,
     level: unit?.level ?? (side === 0 ? displayLevel(cardId) : 1) };
   const box = document.querySelector('[data-testid="card-detail"]');
   if (box) fillDetail(box);
@@ -41370,6 +41382,20 @@ function fillDetail(box) {
     (c.kind === 'unit' ? `・攻撃 ${detailCard.atk ?? c.atk} / HP ${detailCard.hp ?? c.hp}` : '') +
     (isTokenCard(c, detailCard.cardId) ? '・トークン' : '')));
   info.append(el('div', 'detail-text', c.text || '（効果なし）'));
+  // Phase 52: 盤面ユニットの現在の実効キーワード（常時付与含む）を表示する
+  if (battle && detailCard.uid !== undefined && detailCard.uid !== null) {
+    const du = (battle.board?.[detailCard.side] || [])
+      .find(u => u.uid === detailCard.uid);
+    if (du) {
+      const kwLabels = keywordLabel(c, du, detailCard.side);
+      if (kwLabels.length) {
+        const line = el('div', 'detail-current-keywords',
+          `現在の能力：${kwLabels.join('・')}`);
+        line.dataset.testid = 'detail-current-keywords';
+        info.append(line);
+      }
+    }
+  }
   // Phase 48 二重形態は昼夜両形態の性能を確認できる
   if (c.dualForm) {
     const kw = list => (list || []).map(k =>
