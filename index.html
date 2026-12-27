@@ -13152,14 +13152,10 @@ class Battle {
     if (passiveEffect !== 'roseliaAwakenedPassives') return;
     if (this.moon.moonRuleUsedTurn[side] === this.playerTurns) return;
     this.moon.moonRuleUsedTurn[side] = this.playerTurns;
-    if (!unit.grantedKeywords.includes('rush') &&
-        !unit.keywords.includes('rush'))
-      unit.grantedKeywords.push('rush');
     this._trackEffect('leaderPassive');
     this._emit('leader_passive_trigger', { side, passive: 'moonRule',
       uid: unit.uid, cardId: unit.cardId, keyword: 'rush' });
-    this._emit('keyword_granted', { side, uid: unit.uid,
-      cardId: unit.cardId, keyword: 'rush', source: 'leader-passive' });
+    this._grantKeyword(side, unit, 'rush', 'leader-passive');
   }
   // 自傷: 自分のカード・能力による自分のリーダーへのダメージのみ。
   // 回数と累計ダメージを分けて管理し、血晶・反応・リーダー付与を解決する。
@@ -15590,8 +15586,7 @@ class Battle {
         if (t && target.side === side) {
           t.atk += e.value; t.hp += e.value2 ?? 0;
           t.maxHp += e.value2 ?? 0;
-          if (e.keyword && !t.grantedKeywords.includes(e.keyword))
-            t.grantedKeywords.push(e.keyword);
+          if (e.keyword) this._grantKeyword(side, t, e.keyword, sourceCardId);
           this._emit('buff', { side, uid: t.uid, cardId: t.cardId,
             atk: t.atk, hp: t.hp, amountAtk: e.value,
             amountHp: e.value2 ?? 0, keyword: e.keyword ?? null,
@@ -15691,8 +15686,7 @@ class Battle {
         for (const u of [...this.board[side]]) {
           if (sourceUnit && u.uid === sourceUnit.uid) continue;
           u.hp += e.value2 ?? 0; u.maxHp += e.value2 ?? 0;
-          if (!u.grantedKeywords.includes('guard'))
-            u.grantedKeywords.push('guard');
+          this._grantKeyword(side, u, 'guard', sourceCardId);
           this._emit('buff', { side, uid: u.uid, cardId: u.cardId,
             atk: u.atk, hp: u.hp, amountAtk: 0,
             amountHp: e.value2 ?? 0, keyword: 'guard', source: e.trigger });
@@ -15719,8 +15713,7 @@ class Battle {
             sourceCardId);
           if (!u) break;
           u.hp += 2; u.maxHp += 2;
-          if (!u.grantedKeywords.includes('guard'))
-            u.grantedKeywords.push('guard');
+          this._grantKeyword(side, u, 'guard', sourceCardId);
           this._emit('buff', { side, uid: u.uid, cardId: u.cardId,
             atk: u.atk, hp: u.hp, amountAtk: 0, amountHp: 2,
             keyword: 'guard', source: e.trigger });
@@ -15811,13 +15804,7 @@ class Battle {
           this._emit('buff', { side, uid: u.uid, cardId: u.cardId,
             atk: u.atk, hp: u.hp, amountAtk: 1, amountHp: 1,
             source: 'leader-skill' });
-          if (!u.grantedKeywords.includes('lifesteal') &&
-              !u.keywords.includes('lifesteal')) {
-            u.grantedKeywords.push('lifesteal');
-            this._emit('keyword_granted', { side, uid: u.uid,
-              cardId: u.cardId, keyword: 'lifesteal',
-              source: 'leader-skill' });
-          }
+          this._grantKeyword(side, u, 'lifesteal', 'leader-skill');
         }
       } else if (sk.effect === 'roseliaBloodCrystalRelease') {
         const amount = held;
@@ -15948,6 +15935,7 @@ class Battle {
         nightTurns: [...this.moon.nightTurns],
         bloodCrystal: [...this.moon.bloodCrystal],
         bloodCrystalMax: [...this.moon.bloodCrystalMax],
+        bloodCrystalGained: [...this.moon.bloodCrystalGained],
       } : null,
       runEffects: structuredClone(this.runEffects),
       firstSummonDiscountUsed: this.firstSummonDiscountUsed,
@@ -16650,6 +16638,11 @@ class Battle {
         if (!isInt(u.dynamicAtkBonus) || u.dynamicAtkBonus < 0 ||
             u.dynamicAtkBonus > 200) fail('unit.dynamicAtkBonus invalid');
         if (u.grantedKeywords === undefined) u.grantedKeywords = [];
+        // Phase 57: 旧版で基礎キーワードと重複登録された付与を修復する
+        // （ヴェルリア等。実効キーワードは変わらず、保存検証を通す）。
+        if (Array.isArray(u.grantedKeywords))
+          u.grantedKeywords = [...new Set(u.grantedKeywords)]
+            .filter(k => !card.keywords.includes(k));
         if (!Array.isArray(u.grantedKeywords) ||
             u.grantedKeywords.some(k => !['rush', 'guard', 'guardPierce', 'lifesteal'].includes(k)) ||
             new Set(u.grantedKeywords).size !== u.grantedKeywords.length ||
@@ -24577,10 +24570,11 @@ return { SKIP_CONFIG, skipBaseReward, emptySkipProgress, skipStatus, executeSkip
 Object.assign(__sb_exports, (() => {
 const getCard = __sb_exports["getCard"];
 const CARD_MAP = __sb_exports["CARD_MAP"];
+const MOONSHADOW_SYSTEM = __sb_exports["MOONSHADOW_SYSTEM"];
 const resolveCard = __sb_exports["resolveCard"];
 const ENEMY_MAP = __sb_exports["ENEMY_MAP"];
 const ENEMY_TACTICS = __sb_exports["ENEMY_TACTICS"];
-const { PythonRandom, hashSeedString, GAME_ID, GAME_VERSION, RULES_VERSION, SUPPORTED_GAME_VERSIONS, SUPPORTED_RULES_VERSIONS, STATE_SCHEMA, OBS_SCHEMA, ACTION_SCHEMA, SUPPORTED_OBS_SCHEMAS, SUPPORTED_ACTION_SCHEMAS, NEUTRAL_CARDS, TOY_CARDS, TOY_LIMITED_CARDS, NEUTRAL_LIMITED_CARDS, MAGIC_SYSTEM, MAGIC_CIRCLES, MAGIC_CARDS, MAGIC_LIMITED_CARDS, MAGIC_LIMITED_CARD_IDS, MAGIC_TOKEN_CARDS, MOONSHADOW_SYSTEM, MOONSHADOW_CARDS, MOONSHADOW_LIMITED_CARDS, MOONSHADOW_LIMITED_CARD_IDS, MOONSHADOW_TOKEN_CARDS, NEUTRAL_LIMITED_CARD_IDS, LIMITED_GACHA_CARD_IDS, isLimitedGachaCard, TOKEN_CARDS, CARD_TAGS, TAG_LABELS, CARDS, COLLECTIBLE_CARDS, CARD_FACTION_DEFS, CARD_FACTION_LABELS, cardFactionDef, factionFilterOptions, cardFactionSearchText, DRAW_POOL_CARDS, PLAYER_DECK, ENEMY_DECK, LEADERS, DOLL_GIRL_LEADER, ENEMY_LEADERS, MAGIC_LEADER, ROSELIA_ACTIVES, ROSELIA_PASSIVE, ROSELIA_LEADER, ALL_LEADERS, LEADER_MAP, getLeader, BLESSINGS, CURSES, LAWS, DECK_SIZE_CONFIG, PLAYER_DECK_SIZE, ENEMY_DECK_SIZE, LIMITS, MATERIAL_NAME, MEMORY_NAME, CARD_MAX_LEVEL, LEADER_MAX_LEVEL, CARD_UPGRADE_COSTS, cardUpgradeCost, cardUpgradeTotalCost, CARD_GROWTH_STEPS, growthStepLabel, nextGrowthLevel, cardTextFor, PERFORMANCE_LEVELS, performanceLevel, nextPerformanceLevel, cardGrowthTable, allCardGrowthTables, LEADER_EXP_TO_NEXT, LEADER_MAX_EXP, LEADER_CUMULATIVE_EXP, leaderLevelFromExp, leaderExpProgress, MEMORY_FRAGMENT_EXP, resolveLeader, leaderGrowthTable, PLAYER_LEADER_IDS, BATTLE_RESOURCE_REWARDS, CHEST_RESOURCE_REWARD, CLEAR_BONUS, FIRST_CLEAR_EXP_BONUS, HARD_REWARD_MULTIPLIER, EVENT_RESOURCE_REWARDS, CONDITION_REWARDS, WORLD_RANKS, COUNTRIES, DIFFICULTIES, ROUTE_GRAPH, isPlayableCountryDifficulty, OUTFITS, outfitDef, SYNERGY_TAGS, SYNERGY_TAG_MAP, SYNERGY_TAG_LABELS, synergyTagsOf, synergyTagsOfCard, synergyRolesOf, DECK_THEMES, DECK_THEME_MAP, CONSTELLATION_WORLD, TOY_CONSTELLATION_POSITIONS, MAGIC_CONSTELLATION_POSITIONS, MOONSHADOW_CONSTELLATION_POSITIONS, CONSTELLATION_DEFS, constellationDef, MAP_GENERATION_CONFIG, RANDOM_NODE_TYPES, NODE_FACILITY, MAGIC_NODE_FACILITY, nodeFacilityFor, NODE_STAR_ASSET, CONSTELLATION_REWARDS, ENEMIES, MAGIC_ENEMIES, MOONSHADOW_ENEMIES, MOONSHADOW_ENEMY_IDS, MOONSHADOW_NORMAL_ENEMY_IDS, MOONSHADOW_ELITE_ENEMY_IDS, MOONSHADOW_MIDBOSS_ENEMY_ID, MOONSHADOW_FINALBOSS_ENEMY_ID, ALL_ENEMIES, MAGIC_ENEMY_IDS, MAGIC_NORMAL_ENEMY_IDS, MAGIC_ELITE_ENEMY_IDS, MAGIC_MIDBOSS_ENEMY_ID, MAGIC_FINALBOSS_ENEMY_ID, TOY_HARD_BOSS, TOY_HARD_BOSS_PUBLIC_INFO, BOSS_PUBLIC_INFO, getEnemy, NORMAL_ENEMY_IDS, ELITE_ENEMY_IDS, MIDBOSS_ENEMY_ID, FINALBOSS_ENEMY_ID, ENEMY_LEVEL5_PRIORITY, enemyDeckLevels, FUSION_ABILITY_TEXT, MAGIC_ROUTE_LAYERS, MAGIC_ROUTE_FIRST_LAYER_ENEMIES, MAGIC_ROUTE_SECOND_LAYER_ENEMIES, MAGIC_ROUTE_ELITE_ENEMIES, MAGIC_ROUTE_MIDBOSS_ID, MAGIC_ROUTE_FINALBOSS_ID, generateMagicRoute, enumerateMagicRoutes, validateMagicRoute, planMagicRoute, magicRouteBattleCount, MOONSHADOW_ROUTE_LAYERS, MOONSHADOW_ROUTE_FIRST_LAYER_ENEMIES, MOONSHADOW_ROUTE_SECOND_LAYER_ENEMIES, MOONSHADOW_ROUTE_ELITE_ENEMIES, MOONSHADOW_ROUTE_MIDBOSS_ID, MOONSHADOW_ROUTE_FINALBOSS_ID, generateMoonshadowRoute, enumerateMoonshadowRoutes, validateMoonshadowRoute, CARD_POOL, LIMITED_CARD, LIMITED_CARD_ID, MIDBOSS_REWARD_CARD_ID, TOKEN_IDS, LIMITED_GACHA_CARDS, NEUTRAL_LIMITED_GACHA_CARDS, MAGIC_CARDS_META, MAGIC_MIDBOSS_REWARD_CARD, MAGIC_MIDBOSS_REWARD_CARD_ID, MAGIC_BOSS_REWARD_CARD, MAGIC_REWARD_POOL, MAGIC_LIMITED_GACHA_CARDS, MOONSHADOW_CARDS_META, MOONSHADOW_REWARD_POOL, MOONSHADOW_LIMITED_GACHA_CARDS, CARD_META, COLLECTIBLE_CARD_IDS, INITIAL_UNLOCKED_CARDS, INITIAL_DECK, BETA02_MIGRATION_GRANT, LEGACY_PLAYER_DECK_SIZE, DUPLICATE_MATERIALS, REWARD_TABLE, CHEST_TABLE, PLAYER_LEADERS, WORLD_LAWS, MAGIC_LAW_ID, FINALBOSS_LAW_ID, FINALBOSS_LEADER_ID, TEMP_BUFFS, BLESSING_MAP, CURSE_MAP, TEMP_BUFF_MAP, ALTERNATIVE_COINS, EVENTS, EVENT_MAP, EVENT_IDS, getEvent, ASSET_MANIFEST_VERSION, ASSET_MANIFEST, BATTLE_THEMES, battleTheme, MAGIC_BATTLE_BACKGROUNDS, MAGIC_BATTLE_FLOORS, magicBattleFloor, magicBattleBackgroundForFloor, MAGIC_CIRCLE_ASSET_IDS, magicCircleAssetFile, WORLD_LAW_ASSET_IDS, worldLawAssetFile, CARD_ART, MOONSHADOW_CARD_ART_SLOTS, moonshadowCardArtSlot, cardArt, standeeArt, CARD_UI_ASSETS, cardFrameFile, cardUiFile, cardUiArt, VFX_ASSETS, vfxFile, STATION_FX_ASSETS, stationFxFile, WORLD_SELECT_ASSETS, worldSelectFile, CONSTELLATION_ASSETS, constellationFile, WORKSHOP_ASSETS, workshopFile, LIBRARY_ASSETS, libraryFile, DECK_ROOM_ASSETS, deckRoomFile, REST_ROOM_ASSETS, restRoomFile, TICKET_OFFICE_ASSETS, ticketOfficeFile, TICKET_POST_ASSETS, ticketPostFile, GACHA_BOOK_ASSETS, gachaBookFile, STORY_ASSETS, storyAssetFile, TUTORIAL_ASSETS, tutorialFile, OUTFIT_ASSET_IDS, outfitAssetFile, CHARACTER_ASSET_IDS, assetFile, characterAssetFile, assetInventory, LIBRARY_BOOKS, libraryBook, LIBRARY_CHAPTERS, LIBRARY_PEOPLE, LIBRARY_STORIES, collectionTargetCards, ALL_COLLECTION_TARGETS, COUNTRY_COLLECTION_REWARDS, TOTAL_COLLECTION_REWARDS, cardObtainMethod, collectionStatusFor, totalCollectionStatus, REST_ROOM_DEFS, REST_ROOM_FURNITURE, REST_ROOM_PROPS, REST_ROOM_ROOMS, CONVERSATION_TRIGGERS, LEVEL_MILESTONES, CONVERSATIONS, CONVERSATION_MAP, conversationsFor, QUEST_CONFIG, QUEST_TICKETS, QUEST_TICKET_IDS, questTicketDef, QUESTS, QUEST_IDS, questDef, questDifficultyDef, implementedQuests, expandQuestEnemyDeck, validateQuestMasters, GACHA_MASTERS, GACHA_IDS, gachaMasterDef, gachaRatesTotal, TICKET_OFFICE_CONFIG, ROUTES, SPECIAL_TICKETS, SPECIAL_TICKET_IDS, specialTicketDef, SUMMON_RARITY_RATES, SUMMON_BANNERS, SUMMON_BANNER_IDS, summonBannerDef, CARD_OBTAIN_ROUTES, cardObtainRouteKind, SHOP_PERMANENT_PRODUCTS, SHOP_ROTATING_TEMPLATES, SHOP_ROTATING_SLOTS, SHOP_LIMITED_PRODUCTS, MEMORIAL_TICKETS, MEMORIAL_TICKET_IDS, TICKET_OFFICE_AREAS, SKIP_CONFIG, skipDifficultyConfig, skipBaseReward, AUTO_POLICIES, AUTO_POLICY_LABELS, AUTO_SPEEDS, AUTO_SPEED_LABELS, AUTO_RUN_COUNT_OPTIONS, AUTO_STOP_KEYS, AUTO_STOP_LABELS, AUTO_CONFIG, fullAutoSettings, autoStopSummary, normalizeAutoSettings, RARITY_ANIMATION, COMMON_ANIMATIONS, CARD_ANIMATION_DEFS, SPELL_VFX_DEFS, spellVfxDefFor, VFX_RECIPES, vfxRecipeFor, ANIMATION_MODES, animationDefFor, rarityAnimation, animationDuration, AFFECTION_CONFIG, AFFECTION_CHARACTERS, GIFTS, GIFT_MAP, GIFT_PREFERENCES, GIFT_DROP_TABLE, FIRST_CLEAR_GIFT, BOND_REWARD_SLOTS, BOND_REWARD_TYPES, SPECIAL_CONVERSATIONS, OUTINGS, CHARACTER_STORIES, STORY_BACKGROUNDS, STORY_CGS, STORY_CG_MAP, STORY_EPISODES, STORY_EPISODE_MAP, DEFAULT_EFFECT_CHAIN_LIMIT, ENEMY_ABILITIES, ENEMY_AWAKENINGS, battleTelemetryDetails, Battle, createBattle, nextBattleConfig, emptyAffectionProgress, ensureAffection, isAffectionTarget, affectionUnlocked, pointsForRank, cumulativePointsForRank, affectionRank, syncBondRewardOutfits, characterDisplayName, affectionStatus, addAffection, bondRewardStatus, claimBondReward, giftPointsFor, grantGift, sendGift, grantGiftCommon, rollGiftDrops, rollGiftDrop, completeAffectionEvent, validateAffectionData, validateStoryProgress, buyGift, emptyQuestStats, emptyTicketPostProgress, ensureTicketPost, questTicketCount, questStatsOf, questChallengeStatus, questTicketShortage, settleQuestBattle, recordQuestSettings, buildQuestBattleConfig, validateTicketPostData, storyRead, storyEpisodeStatus, canReadStory, markStoryCgSeen, storyCgUnlocked, storyGalleryStatus, saveStoryResume, storyResumeOf, clearStoryResume, completeStory, TUTORIAL_VERSION, TUTORIAL_MODES, TUTORIAL_MODE_DEFS, TUTORIAL_STAGES, TUTORIAL_REWARD, TUTORIAL_REMOVE_CARD_ID, TUTORIAL_ENEMY_ID, TUTORIAL_ENEMY_HP, TUTORIAL_DECK_ORDER, TUTORIAL_ENEMY_DECK, buildTutorialBattleConfig, nextTutorialEnemyAction, applyTutorialGuardAdjustment, emptyTutorial, TUTORIAL_INITIAL_COINS, isProgressedProfile, ensureTutorial, validateTutorialData, grantTutorialReward, validateTutorialDeck, TUTORIAL_STEPS, tutorialStepById, DIFFICULTY_IDS, difficultyDef, countryDef, difficultyDescription, hardStarCompletionText, tutorialTicketDifficulties, tutorialTicketState, emptyDifficultyCountryProgress, emptyDifficultyProgress, syncDifficultyProgress, ensureDifficultyProgress, difficultyCountryState, visibleDifficultyIds, difficultyStatus, initialTicketWindow, selectDifficulty, moveTicketWindow, recordDifficultyFirstClear, consumePendingDifficultyFx, pendingDifficultyFx, PROFILE_VERSION, PHASE06_PROFILE_VERSION, BETA02_PROFILE_VERSION, BETA01_PROFILE_VERSION, PHASE033E_PROFILE_VERSION, RUN_VERSION, PHASE06_RUN_VERSION, PREV_PROFILE_VERSION, PHASE033C_PROFILE_VERSION, PHASE033B_PROFILE_VERSION, PHASE032_PROFILE_VERSION, PHASE03_PROFILE_VERSION, PREV_RUN_VERSION, LEGACY_PROFILE_VERSION, LEGACY_RUN_VERSION, CARD_OWNED_MAX, ownedCountOf, ensureOwnedCardCounts, emptyConstellationProgress, emptyLibraryProgress, emptyRestRoomProgress, ensureRestRoom, queueConversation, recordConversationSeen, emptyTicketOfficeProgress, generateRotatingProducts, ensureTicketOffice, ticketConditionSatisfied, syncMemorialTickets, memorialTicketStatus, countryUnlockStatus, isCountryUnlocked, routeStatus, isRouteUnlocked, purchaseRoute, purchaseSpecialTicket, purchaseQuestTicket, consumeSpecialTicketForDeparture, shopStatus, refreshShopOnReturn, purchaseShopProduct, buySummonTickets, summonPoolCards, rollSummonRarity, drawSummonCard, summonUnlockStatus, summonStatus, performSummon, acknowledgeSummonResult, exchangeSummonPoints, exchangeCeilingPoints, ceilingExchangeCost, cardObtainRoutes, ticketOfficeStatus, DECK_SLOTS_PER_LEADER, DECK_DISPLAY_MODES, DECK_NAME_MAX_LENGTH, deckCardCounts, expandDeckCards, sameDeckCounts, normalizeDeckName, validateSavedDeckCards, listSavedDecks, getSavedDeck, getSelectedSavedDeck, syncProfileDeckMirror, validateDeckLawId, lawUnlockStatus, unlockLawForCountryClear, setSavedDeckLaw, selectedDeckLawId, ensureDeckRoom, validateCoverCardId, setSavedDeckCover, createSavedDeck, duplicateSavedDeck, renameSavedDeck, saveSavedDeck, selectSavedDeck, deleteSavedDeck, selectProfileLeader, setDeckDisplayMode, deckRoomStatus, emptySkipProgress, ensureSkipProgress, applySkipLegacyCompensation, autoUnlockStatus, emptyAutoProgress, normalizeLastDeparture, recordLastDeparture, lastDepartureOf, ensureAutoProgress, emptyRunControl, ensureRunControl, runControlClass, markRunManual, markRunAutoUsed, beginRunBattleControl, battleControlClass, nodeResolvedManually, recordRunControlStats, createProfile, ensureProfileFields, ensurePhase26Fields, countryStats, cardLevelOf, leaderExpOf, leaderLevelOf, constellationProgress, constellationStatus, recordConstellationStar, syncLibraryCollection, libraryStatus, claimLibraryReward, recordLibraryEncounter, recordLibraryEvent, generateLegacyMap, validateLegacyMap, enumerateRoutes, generateMap, generateBossMap, isToyHardRun, validateConstellationMap, validateMap, planRoute, simulateRunPolicy, createRun, getNode, availableNodes, nodePublicInfo, drawRewards, grantCards, grantLeaderExp, conditionRewardStatus, pendingExchangeOffers, syncRunDeckToSavedDeck, applyExchange, applyExchangeDeckEdit, openBossPrep, closeBossPrep, bossPrepDeckEdit, upgradeCard, upgradeCardTo, useMemoryFragments, outfitUnlockConditionSatisfied, syncDifficultyRewardOutfits, selectOutfit, completeBattle, openChest, getEventState, applyEventChoice, validateDeckEdit, restChoice, retreat, finishReturn, buildBattleConfig, applyBeta02Migration, migrateProfileData, migrateRunData, validateProfileRun, serializeProfile, deserializeProfile, serializeRun, deserializeRun, CHECKPOINT_KEY, OLD_PROFILE_KEY, OLD_RUN_KEY, SAVE_SCHEMA_VERSION, GAME_VERSION_LABEL, SAVE_BACKUP_KEY, serializeCheckpoint, deserializeCheckpoint, writeCheckpoint, readCheckpoint, prepareResume, AUTO_DECK_WEIGHTS, AUTO_DECK_CURVE, AUTO_DECK_CONFIG, AI_DECK_EXCLUDED_CARD_IDS, autoDeckCandidates, buildAutoDeck, buildDeckDraft, DECK_CODE_PREFIX, encodeDeckCode, decodeDeckCode, validateDeckCodeImport, importDeckCode, skipStatus, executeSkip } = __sb_exports;
+const { PythonRandom, hashSeedString, GAME_ID, GAME_VERSION, RULES_VERSION, SUPPORTED_GAME_VERSIONS, SUPPORTED_RULES_VERSIONS, STATE_SCHEMA, OBS_SCHEMA, ACTION_SCHEMA, SUPPORTED_OBS_SCHEMAS, SUPPORTED_ACTION_SCHEMAS, NEUTRAL_CARDS, TOY_CARDS, TOY_LIMITED_CARDS, NEUTRAL_LIMITED_CARDS, MAGIC_SYSTEM, MAGIC_CIRCLES, MAGIC_CARDS, MAGIC_LIMITED_CARDS, MAGIC_LIMITED_CARD_IDS, MAGIC_TOKEN_CARDS, MOONSHADOW_CARDS, MOONSHADOW_LIMITED_CARDS, MOONSHADOW_LIMITED_CARD_IDS, MOONSHADOW_TOKEN_CARDS, NEUTRAL_LIMITED_CARD_IDS, LIMITED_GACHA_CARD_IDS, isLimitedGachaCard, TOKEN_CARDS, CARD_TAGS, TAG_LABELS, CARDS, COLLECTIBLE_CARDS, CARD_FACTION_DEFS, CARD_FACTION_LABELS, cardFactionDef, factionFilterOptions, cardFactionSearchText, DRAW_POOL_CARDS, PLAYER_DECK, ENEMY_DECK, LEADERS, DOLL_GIRL_LEADER, ENEMY_LEADERS, MAGIC_LEADER, ROSELIA_ACTIVES, ROSELIA_PASSIVE, ROSELIA_LEADER, ALL_LEADERS, LEADER_MAP, getLeader, BLESSINGS, CURSES, LAWS, DECK_SIZE_CONFIG, PLAYER_DECK_SIZE, ENEMY_DECK_SIZE, LIMITS, MATERIAL_NAME, MEMORY_NAME, CARD_MAX_LEVEL, LEADER_MAX_LEVEL, CARD_UPGRADE_COSTS, cardUpgradeCost, cardUpgradeTotalCost, CARD_GROWTH_STEPS, growthStepLabel, nextGrowthLevel, cardTextFor, PERFORMANCE_LEVELS, performanceLevel, nextPerformanceLevel, cardGrowthTable, allCardGrowthTables, LEADER_EXP_TO_NEXT, LEADER_MAX_EXP, LEADER_CUMULATIVE_EXP, leaderLevelFromExp, leaderExpProgress, MEMORY_FRAGMENT_EXP, resolveLeader, leaderGrowthTable, PLAYER_LEADER_IDS, BATTLE_RESOURCE_REWARDS, CHEST_RESOURCE_REWARD, CLEAR_BONUS, FIRST_CLEAR_EXP_BONUS, HARD_REWARD_MULTIPLIER, EVENT_RESOURCE_REWARDS, CONDITION_REWARDS, WORLD_RANKS, COUNTRIES, DIFFICULTIES, ROUTE_GRAPH, isPlayableCountryDifficulty, OUTFITS, outfitDef, SYNERGY_TAGS, SYNERGY_TAG_MAP, SYNERGY_TAG_LABELS, synergyTagsOf, synergyTagsOfCard, synergyRolesOf, DECK_THEMES, DECK_THEME_MAP, CONSTELLATION_WORLD, TOY_CONSTELLATION_POSITIONS, MAGIC_CONSTELLATION_POSITIONS, MOONSHADOW_CONSTELLATION_POSITIONS, CONSTELLATION_DEFS, constellationDef, MAP_GENERATION_CONFIG, RANDOM_NODE_TYPES, NODE_FACILITY, MAGIC_NODE_FACILITY, nodeFacilityFor, NODE_STAR_ASSET, CONSTELLATION_REWARDS, ENEMIES, MAGIC_ENEMIES, MOONSHADOW_ENEMIES, MOONSHADOW_ENEMY_IDS, MOONSHADOW_NORMAL_ENEMY_IDS, MOONSHADOW_ELITE_ENEMY_IDS, MOONSHADOW_MIDBOSS_ENEMY_ID, MOONSHADOW_FINALBOSS_ENEMY_ID, ALL_ENEMIES, MAGIC_ENEMY_IDS, MAGIC_NORMAL_ENEMY_IDS, MAGIC_ELITE_ENEMY_IDS, MAGIC_MIDBOSS_ENEMY_ID, MAGIC_FINALBOSS_ENEMY_ID, TOY_HARD_BOSS, TOY_HARD_BOSS_PUBLIC_INFO, BOSS_PUBLIC_INFO, getEnemy, NORMAL_ENEMY_IDS, ELITE_ENEMY_IDS, MIDBOSS_ENEMY_ID, FINALBOSS_ENEMY_ID, ENEMY_LEVEL5_PRIORITY, enemyDeckLevels, FUSION_ABILITY_TEXT, MAGIC_ROUTE_LAYERS, MAGIC_ROUTE_FIRST_LAYER_ENEMIES, MAGIC_ROUTE_SECOND_LAYER_ENEMIES, MAGIC_ROUTE_ELITE_ENEMIES, MAGIC_ROUTE_MIDBOSS_ID, MAGIC_ROUTE_FINALBOSS_ID, generateMagicRoute, enumerateMagicRoutes, validateMagicRoute, planMagicRoute, magicRouteBattleCount, MOONSHADOW_ROUTE_LAYERS, MOONSHADOW_ROUTE_FIRST_LAYER_ENEMIES, MOONSHADOW_ROUTE_SECOND_LAYER_ENEMIES, MOONSHADOW_ROUTE_ELITE_ENEMIES, MOONSHADOW_ROUTE_MIDBOSS_ID, MOONSHADOW_ROUTE_FINALBOSS_ID, generateMoonshadowRoute, enumerateMoonshadowRoutes, validateMoonshadowRoute, CARD_POOL, LIMITED_CARD, LIMITED_CARD_ID, MIDBOSS_REWARD_CARD_ID, TOKEN_IDS, LIMITED_GACHA_CARDS, NEUTRAL_LIMITED_GACHA_CARDS, MAGIC_CARDS_META, MAGIC_MIDBOSS_REWARD_CARD, MAGIC_MIDBOSS_REWARD_CARD_ID, MAGIC_BOSS_REWARD_CARD, MAGIC_REWARD_POOL, MAGIC_LIMITED_GACHA_CARDS, MOONSHADOW_CARDS_META, MOONSHADOW_REWARD_POOL, MOONSHADOW_LIMITED_GACHA_CARDS, CARD_META, COLLECTIBLE_CARD_IDS, INITIAL_UNLOCKED_CARDS, INITIAL_DECK, BETA02_MIGRATION_GRANT, LEGACY_PLAYER_DECK_SIZE, DUPLICATE_MATERIALS, REWARD_TABLE, CHEST_TABLE, PLAYER_LEADERS, WORLD_LAWS, MAGIC_LAW_ID, FINALBOSS_LAW_ID, FINALBOSS_LEADER_ID, TEMP_BUFFS, BLESSING_MAP, CURSE_MAP, TEMP_BUFF_MAP, ALTERNATIVE_COINS, EVENTS, EVENT_MAP, EVENT_IDS, getEvent, ASSET_MANIFEST_VERSION, ASSET_MANIFEST, BATTLE_THEMES, battleTheme, MAGIC_BATTLE_BACKGROUNDS, MAGIC_BATTLE_FLOORS, magicBattleFloor, magicBattleBackgroundForFloor, MAGIC_CIRCLE_ASSET_IDS, magicCircleAssetFile, WORLD_LAW_ASSET_IDS, worldLawAssetFile, CARD_ART, MOONSHADOW_CARD_ART_SLOTS, moonshadowCardArtSlot, cardArt, standeeArt, CARD_UI_ASSETS, cardFrameFile, cardUiFile, cardUiArt, VFX_ASSETS, vfxFile, STATION_FX_ASSETS, stationFxFile, WORLD_SELECT_ASSETS, worldSelectFile, CONSTELLATION_ASSETS, constellationFile, WORKSHOP_ASSETS, workshopFile, LIBRARY_ASSETS, libraryFile, DECK_ROOM_ASSETS, deckRoomFile, REST_ROOM_ASSETS, restRoomFile, TICKET_OFFICE_ASSETS, ticketOfficeFile, TICKET_POST_ASSETS, ticketPostFile, GACHA_BOOK_ASSETS, gachaBookFile, STORY_ASSETS, storyAssetFile, TUTORIAL_ASSETS, tutorialFile, OUTFIT_ASSET_IDS, outfitAssetFile, CHARACTER_ASSET_IDS, assetFile, characterAssetFile, assetInventory, LIBRARY_BOOKS, libraryBook, LIBRARY_CHAPTERS, LIBRARY_PEOPLE, LIBRARY_STORIES, collectionTargetCards, ALL_COLLECTION_TARGETS, COUNTRY_COLLECTION_REWARDS, TOTAL_COLLECTION_REWARDS, cardObtainMethod, collectionStatusFor, totalCollectionStatus, REST_ROOM_DEFS, REST_ROOM_FURNITURE, REST_ROOM_PROPS, REST_ROOM_ROOMS, CONVERSATION_TRIGGERS, LEVEL_MILESTONES, CONVERSATIONS, CONVERSATION_MAP, conversationsFor, QUEST_CONFIG, QUEST_TICKETS, QUEST_TICKET_IDS, questTicketDef, QUESTS, QUEST_IDS, questDef, questDifficultyDef, implementedQuests, expandQuestEnemyDeck, validateQuestMasters, GACHA_MASTERS, GACHA_IDS, gachaMasterDef, gachaRatesTotal, TICKET_OFFICE_CONFIG, ROUTES, SPECIAL_TICKETS, SPECIAL_TICKET_IDS, specialTicketDef, SUMMON_RARITY_RATES, SUMMON_BANNERS, SUMMON_BANNER_IDS, summonBannerDef, CARD_OBTAIN_ROUTES, cardObtainRouteKind, SHOP_PERMANENT_PRODUCTS, SHOP_ROTATING_TEMPLATES, SHOP_ROTATING_SLOTS, SHOP_LIMITED_PRODUCTS, MEMORIAL_TICKETS, MEMORIAL_TICKET_IDS, TICKET_OFFICE_AREAS, SKIP_CONFIG, skipDifficultyConfig, skipBaseReward, AUTO_POLICIES, AUTO_POLICY_LABELS, AUTO_SPEEDS, AUTO_SPEED_LABELS, AUTO_RUN_COUNT_OPTIONS, AUTO_STOP_KEYS, AUTO_STOP_LABELS, AUTO_CONFIG, fullAutoSettings, autoStopSummary, normalizeAutoSettings, RARITY_ANIMATION, COMMON_ANIMATIONS, CARD_ANIMATION_DEFS, SPELL_VFX_DEFS, spellVfxDefFor, VFX_RECIPES, vfxRecipeFor, ANIMATION_MODES, animationDefFor, rarityAnimation, animationDuration, AFFECTION_CONFIG, AFFECTION_CHARACTERS, GIFTS, GIFT_MAP, GIFT_PREFERENCES, GIFT_DROP_TABLE, FIRST_CLEAR_GIFT, BOND_REWARD_SLOTS, BOND_REWARD_TYPES, SPECIAL_CONVERSATIONS, OUTINGS, CHARACTER_STORIES, STORY_BACKGROUNDS, STORY_CGS, STORY_CG_MAP, STORY_EPISODES, STORY_EPISODE_MAP, DEFAULT_EFFECT_CHAIN_LIMIT, ENEMY_ABILITIES, ENEMY_AWAKENINGS, battleTelemetryDetails, Battle, createBattle, nextBattleConfig, emptyAffectionProgress, ensureAffection, isAffectionTarget, affectionUnlocked, pointsForRank, cumulativePointsForRank, affectionRank, syncBondRewardOutfits, characterDisplayName, affectionStatus, addAffection, bondRewardStatus, claimBondReward, giftPointsFor, grantGift, sendGift, grantGiftCommon, rollGiftDrops, rollGiftDrop, completeAffectionEvent, validateAffectionData, validateStoryProgress, buyGift, emptyQuestStats, emptyTicketPostProgress, ensureTicketPost, questTicketCount, questStatsOf, questChallengeStatus, questTicketShortage, settleQuestBattle, recordQuestSettings, buildQuestBattleConfig, validateTicketPostData, storyRead, storyEpisodeStatus, canReadStory, markStoryCgSeen, storyCgUnlocked, storyGalleryStatus, saveStoryResume, storyResumeOf, clearStoryResume, completeStory, TUTORIAL_VERSION, TUTORIAL_MODES, TUTORIAL_MODE_DEFS, TUTORIAL_STAGES, TUTORIAL_REWARD, TUTORIAL_REMOVE_CARD_ID, TUTORIAL_ENEMY_ID, TUTORIAL_ENEMY_HP, TUTORIAL_DECK_ORDER, TUTORIAL_ENEMY_DECK, buildTutorialBattleConfig, nextTutorialEnemyAction, applyTutorialGuardAdjustment, emptyTutorial, TUTORIAL_INITIAL_COINS, isProgressedProfile, ensureTutorial, validateTutorialData, grantTutorialReward, validateTutorialDeck, TUTORIAL_STEPS, tutorialStepById, DIFFICULTY_IDS, difficultyDef, countryDef, difficultyDescription, hardStarCompletionText, tutorialTicketDifficulties, tutorialTicketState, emptyDifficultyCountryProgress, emptyDifficultyProgress, syncDifficultyProgress, ensureDifficultyProgress, difficultyCountryState, visibleDifficultyIds, difficultyStatus, initialTicketWindow, selectDifficulty, moveTicketWindow, recordDifficultyFirstClear, consumePendingDifficultyFx, pendingDifficultyFx, PROFILE_VERSION, PHASE06_PROFILE_VERSION, BETA02_PROFILE_VERSION, BETA01_PROFILE_VERSION, PHASE033E_PROFILE_VERSION, RUN_VERSION, PHASE06_RUN_VERSION, PREV_PROFILE_VERSION, PHASE033C_PROFILE_VERSION, PHASE033B_PROFILE_VERSION, PHASE032_PROFILE_VERSION, PHASE03_PROFILE_VERSION, PREV_RUN_VERSION, LEGACY_PROFILE_VERSION, LEGACY_RUN_VERSION, CARD_OWNED_MAX, ownedCountOf, ensureOwnedCardCounts, emptyConstellationProgress, emptyLibraryProgress, emptyRestRoomProgress, ensureRestRoom, queueConversation, recordConversationSeen, emptyTicketOfficeProgress, generateRotatingProducts, ensureTicketOffice, ticketConditionSatisfied, syncMemorialTickets, memorialTicketStatus, countryUnlockStatus, isCountryUnlocked, routeStatus, isRouteUnlocked, purchaseRoute, purchaseSpecialTicket, purchaseQuestTicket, consumeSpecialTicketForDeparture, shopStatus, refreshShopOnReturn, purchaseShopProduct, buySummonTickets, summonPoolCards, rollSummonRarity, drawSummonCard, summonUnlockStatus, summonStatus, performSummon, acknowledgeSummonResult, exchangeSummonPoints, exchangeCeilingPoints, ceilingExchangeCost, cardObtainRoutes, ticketOfficeStatus, DECK_SLOTS_PER_LEADER, DECK_DISPLAY_MODES, DECK_NAME_MAX_LENGTH, deckCardCounts, expandDeckCards, sameDeckCounts, normalizeDeckName, validateSavedDeckCards, listSavedDecks, getSavedDeck, getSelectedSavedDeck, syncProfileDeckMirror, validateDeckLawId, lawUnlockStatus, unlockLawForCountryClear, setSavedDeckLaw, selectedDeckLawId, ensureDeckRoom, validateCoverCardId, setSavedDeckCover, createSavedDeck, duplicateSavedDeck, renameSavedDeck, saveSavedDeck, selectSavedDeck, deleteSavedDeck, selectProfileLeader, setDeckDisplayMode, deckRoomStatus, emptySkipProgress, ensureSkipProgress, applySkipLegacyCompensation, autoUnlockStatus, emptyAutoProgress, normalizeLastDeparture, recordLastDeparture, lastDepartureOf, ensureAutoProgress, emptyRunControl, ensureRunControl, runControlClass, markRunManual, markRunAutoUsed, beginRunBattleControl, battleControlClass, nodeResolvedManually, recordRunControlStats, createProfile, ensureProfileFields, ensurePhase26Fields, countryStats, cardLevelOf, leaderExpOf, leaderLevelOf, constellationProgress, constellationStatus, recordConstellationStar, syncLibraryCollection, libraryStatus, claimLibraryReward, recordLibraryEncounter, recordLibraryEvent, generateLegacyMap, validateLegacyMap, enumerateRoutes, generateMap, generateBossMap, isToyHardRun, validateConstellationMap, validateMap, planRoute, simulateRunPolicy, createRun, getNode, availableNodes, nodePublicInfo, drawRewards, grantCards, grantLeaderExp, conditionRewardStatus, pendingExchangeOffers, syncRunDeckToSavedDeck, applyExchange, applyExchangeDeckEdit, openBossPrep, closeBossPrep, bossPrepDeckEdit, upgradeCard, upgradeCardTo, useMemoryFragments, outfitUnlockConditionSatisfied, syncDifficultyRewardOutfits, selectOutfit, completeBattle, openChest, getEventState, applyEventChoice, validateDeckEdit, restChoice, retreat, finishReturn, buildBattleConfig, applyBeta02Migration, migrateProfileData, migrateRunData, validateProfileRun, serializeProfile, deserializeProfile, serializeRun, deserializeRun, CHECKPOINT_KEY, OLD_PROFILE_KEY, OLD_RUN_KEY, SAVE_SCHEMA_VERSION, GAME_VERSION_LABEL, SAVE_BACKUP_KEY, serializeCheckpoint, deserializeCheckpoint, writeCheckpoint, readCheckpoint, prepareResume, AUTO_DECK_WEIGHTS, AUTO_DECK_CURVE, AUTO_DECK_CONFIG, AI_DECK_EXCLUDED_CARD_IDS, autoDeckCandidates, buildAutoDeck, buildDeckDraft, DECK_CODE_PREFIX, encodeDeckCode, decodeDeckCode, validateDeckCodeImport, importDeckCode, skipStatus, executeSkip } = __sb_exports;
 // ルールAI（敵・プレイヤー両用）。入力は observation（自分の手札＋公開情報）と合法手のみ。
 // 相手の非公開手札・山札順には触れない。style で重みを変える（既定 balanced）。
 //   balanced / defensive（防御重視） / aggro・aggressive（速攻重視） / combo（展開・再利用重視）
@@ -25362,6 +25356,8 @@ function buildSimState(obs) {
     keywords: [...simCard(u.cardId, u.level ?? 1).keywords],
     grantedKeywords: [...(u.grantedKeywords || [])],
     attacked: !!u.attacked,
+    summonedTurn: u.summonedTurn ?? null,
+    controlChangedTurn: u.controlChangedTurn ?? null,
     canAttack: !!u.canAttack, canAttackLeader: !!u.canAttackLeader,
     token: !!u.token,
     deckOrigin: u.deckOrigin !== undefined ? !!u.deckOrigin : !u.token,
@@ -25426,6 +25422,16 @@ function buildSimState(obs) {
         obs.dayNight.nightTurns[1 - side]],
       bloodCrystal: [obs.dayNight.bloodCrystal[side],
         obs.dayNight.bloodCrystal[1 - side]],
+      bloodCrystalMax: obs.dayNight.bloodCrystalMax
+        ? [obs.dayNight.bloodCrystalMax[side],
+           obs.dayNight.bloodCrystalMax[1 - side]]
+        : [MOONSHADOW_SYSTEM.bloodCrystal.max,
+           MOONSHADOW_SYSTEM.bloodCrystal.max],
+      bloodCrystalGained: obs.dayNight.bloodCrystalGained
+        ? [obs.dayNight.bloodCrystalGained[side],
+           obs.dayNight.bloodCrystalGained[1 - side]] : [0, 0],
+      // 探索開始時点で夜なら今ターンの夜累計は計上済み
+      nightCounted: obs.dayNight.phase === 'night',
     } : null,
     winner: null, ended: false, nextUid: maxUid + 1000, nextOrder: 10000,
   };
@@ -25464,6 +25470,7 @@ function simMakeUnit(st, idx, cardId, { level = 1, token = false, uid = null, ge
       (card.dualForm?.[st.dayNight?.phase ?? 'day']?.keywords ?? [])
         .includes('rush'), token,
     deckOrigin: !token && !generated, generated: generated || token,
+    summonedThisTurn: true, summonedTurn: null, controlChangedTurn: null,
     ownerIdx: idx };
 }
 function simEffectiveKeywords(st, idx, u) {
@@ -25487,10 +25494,11 @@ function simEffectiveKeywords(st, idx, u) {
   return out;
 }
 function simSetDayNight(st, next) {
-  if (!st.dayNight || st.dayNight.phase === next) return;
+  if (!st.dayNight || !['day', 'night'].includes(next) ||
+      st.dayNight.phase === next) return;
   const prev = st.dayNight.phase;
   st.dayNight.phase = next;
-  st.dayNight.roundsUntilSwitch = 2;
+  st.dayNight.roundsUntilSwitch = MOONSHADOW_SYSTEM.naturalSwitchRounds;
   for (let idx = 0; idx < 2; idx++)
     for (const u of st.board[idx]) {
       const card = simCard(u.cardId, u.level);
@@ -25499,20 +25507,60 @@ function simSetDayNight(st, next) {
       const dHp = card.dualForm[next].hp - card.dualForm[prev].hp;
       u.maxHp = Math.max(1, u.maxHp + dHp); u.hp += dHp;
     }
+  // 夜累計: 自ターン中に一度でも夜になれば+1（同一ターン最大1回）
+  if (next === 'night' && !st.dayNight.nightCounted) {
+    st.dayNight.nightCounted = true;
+    st.dayNight.nightTurns[0] += 1;
+  }
+  // 昼夜切替反応（月影を操る魔女のドロー等）。自陣→相手陣、盤面順。
+  for (let idx = 0; idx < 2; idx++)
+    for (const u of [...st.board[idx]]) {
+      if (!st.board[idx].some(x => x.uid === u.uid) || u.hp <= 0) continue;
+      for (const e of simCard(u.cardId, u.level).effects ?? [])
+        if (e.trigger === 'onDayNightChange')
+          simApplyEffect(st, idx, e, null, u);
+    }
+  simResolveDeaths(st);
+}
+function simGainBloodCrystal(st, idx, amount) {
+  if (!st.dayNight || amount <= 0) return;
+  const held = st.dayNight.bloodCrystal[idx];
+  if (held === null || held === undefined) return;
+  const max = st.dayNight.bloodCrystalMax?.[idx] ??
+    MOONSHADOW_SYSTEM.bloodCrystal.max;
+  const cap = MOONSHADOW_SYSTEM.bloodCrystal.gainPerTurnCap;
+  const gained = Math.min(amount, Math.max(0, Math.min(max - held,
+    cap - (st.dayNight.bloodCrystalGained?.[idx] ?? 0))));
+  if (gained <= 0) return;
+  st.dayNight.bloodCrystal[idx] += gained;
+  if (st.dayNight.bloodCrystalGained)
+    st.dayNight.bloodCrystalGained[idx] += gained;
 }
 function simSelfHarm(st, idx, amount) {
   st.hp[idx] -= amount;
   if (!st.dayNight) return;
   st.dayNight.selfHarmCount[idx] += 1;
-  if (st.dayNight.bloodCrystal[idx] !== null &&
-      st.dayNight.bloodCrystal[idx] !== undefined)
-    st.dayNight.bloodCrystal[idx] = Math.min(5,
-      st.dayNight.bloodCrystal[idx] + 1);
+  simGainBloodCrystal(st, idx, 1);
   for (const u of [...st.board[idx]]) {
     const card = simCard(u.cardId, u.level);
     if (card.selfHarmAtkBonus) u.atk += card.selfHarmAtkBonus;
     for (const e of card.effects ?? [])
       if (e.trigger === 'onSelfHarm') simApplyEffect(st, idx, e, null, u);
+  }
+  // リーダー付与（血の契約）反応: 原初の血契約／血禍の支配者
+  for (const aura of [...(st.leaderAuras[idx] ?? [])]) {
+    if (aura.kind === 'primalBloodContract') {
+      st.hp[1 - idx] -= 1;
+    } else if (aura.kind === 'bloodCalamity') {
+      let remaining = amount;
+      const targets = [...st.board[1 - idx]].filter(u => u.hp > 0);
+      while (remaining > 0 && targets.some(u => u.hp > 0)) {
+        const u = targets.find(x => x.hp > 0);
+        const dealt = Math.min(remaining, u.hp);
+        u.hp -= dealt; remaining -= dealt;
+      }
+      if (remaining > 0) st.hp[1 - idx] -= remaining;
+    }
   }
   // Phase 54「血の渇望」: 1ターン1回、最もHPの低い敵へ1ダメージとして近似
   if (idx === 0 && !st.bloodThirstUsed &&
@@ -25526,13 +25574,22 @@ function simSelfHarm(st, idx, amount) {
   }
 }
 const simHasKeyword = (st, idx, u, kw) => simEffectiveKeywords(st, idx, u).has(kw);
+const simSummonedThisTurn = (st, u) => !!u.summonedThisTurn ||
+  (u.summonedTurn !== null && u.summonedTurn !== undefined &&
+   u.summonedTurn >= st.playerTurns);
+const simSwappedThisTurn = (st, u) =>
+  u.controlChangedTurn !== null && u.controlChangedTurn !== undefined &&
+  u.controlChangedTurn === st.playerTurns;
+// 擬態等で昼夜切替によりキーワードを得失しても実効値で判定する
 const simCanAttackNow = (st, idx, u) =>
-  !u.attacked && u.atk > 0 && (u.canAttack ||
-    simHasKeyword(st, idx, u, 'rush') ||
-    simHasKeyword(st, idx, u, 'lifesteal'));
+  !u.attacked && u.atk > 0 &&
+  (simHasKeyword(st, idx, u, 'rush') ||
+   simHasKeyword(st, idx, u, 'lifesteal') ||
+   (!simSummonedThisTurn(st, u) && !simSwappedThisTurn(st, u)));
 const simCanAttackLeaderNow = (st, idx, u) =>
-  !u.attacked && u.atk > 0 && (u.canAttackLeader ||
-    simHasKeyword(st, idx, u, 'rush'));
+  !u.attacked && u.atk > 0 &&
+  (simHasKeyword(st, idx, u, 'rush') ||
+   (!simSummonedThisTurn(st, u) && !simSwappedThisTurn(st, u)));
 function simGrantKeyword(u, keyword) {
   if (!u.grantedKeywords) u.grantedKeywords = [];
   if (!u.keywords.includes(keyword) && !u.grantedKeywords.includes(keyword))
@@ -26053,7 +26110,7 @@ function simApplyEffect(st, idx, e, target, sourceUnit = null) {
       simSelfHarm(st, idx, e.value);
       for (let i = 0; i < (e.value2 ?? 1); i++) simDraw(st, idx);
       break;
-    case 'setDayNight': simSetDayNight(st, e.extra); break;
+    case 'setDayNight': simSetDayNight(st, e.phase); break;
     case 'toggleDayNight':
       simSetDayNight(st, st.dayNight?.phase === 'day' ? 'night' : 'day');
       break;
@@ -26067,27 +26124,32 @@ function simApplyEffect(st, idx, e, target, sourceUnit = null) {
     case 'gainBloodCrystalOrHeal':
       if (st.dayNight && st.dayNight.bloodCrystal[idx] !== null &&
           st.dayNight.bloodCrystal[idx] !== undefined)
-        st.dayNight.bloodCrystal[idx] = Math.min(5,
-          st.dayNight.bloodCrystal[idx] + (e.value ?? 1));
+        simGainBloodCrystal(st, idx, e.value ?? 1);
       else st.hp[idx] = Math.min(st.maxHp[idx], st.hp[idx] + (e.value2 ?? 2));
       break;
+    case 'buffAndGuard': {
+      const u = [...st.board[0], ...st.board[1]]
+        .find(x => x.uid === target?.uid);
+      if (u) { u.atk += e.value; u.hp += e.value2 ?? 0;
+        u.maxHp += e.value2 ?? 0; simGrantKeyword(u, 'guard'); }
+      break;
+    }
     case 'buffAndKeyword': {
       const u = st.board[idx].find(x => x.uid === target?.uid);
       if (u) { u.atk += e.value; u.hp += e.value2 ?? 0;
         u.maxHp += e.value2 ?? 0;
-        if (e.keyword && !u.grantedKeywords.includes(e.keyword))
-          u.grantedKeywords.push(e.keyword); }
+        if (e.keyword) simGrantKeyword(u, e.keyword); }
       break;
     }
     case 'damageAllEnemyByPhase': {
-      const amount = st.dayNight?.phase === 'day' ? e.value2 : e.value;
+      const amount = st.dayNight?.phase === 'day' ? e.value : e.value2;
       for (const u of [...st.board[enemy]]) u.hp -= amount;
       break;
     }
     case 'summonCardCopy':
       for (let i = 0; i < (e.value ?? 1); i++) {
         if (st.board[idx].length >= 5) break;
-        const copyUnit = simMakeUnit(st, idx, e.generateCardId,
+        const copyUnit = simMakeUnit(st, idx, e.summonCardId,
           { generated: true });
         st.board[idx].push(copyUnit);
         simRegisterSummon(st, idx, copyUnit);
@@ -26120,7 +26182,7 @@ function simApplyEffect(st, idx, e, target, sourceUnit = null) {
     }
     case 'fillBoardKnightsBuffHeal': {
       while (st.board[idx].length < 5) {
-        const knight = simMakeUnit(st, idx, e.generateCardId,
+        const knight = simMakeUnit(st, idx, e.summonCardId,
           { generated: true });
         st.board[idx].push(knight);
         simRegisterSummon(st, idx, knight);
@@ -26138,8 +26200,7 @@ function simApplyEffect(st, idx, e, target, sourceUnit = null) {
       for (const u of st.board[idx]) {
         if (sourceUnit && u.uid === sourceUnit.uid) continue;
         u.hp += e.value2 ?? 0; u.maxHp += e.value2 ?? 0;
-        if (!u.grantedKeywords.includes('guard'))
-          u.grantedKeywords.push('guard');
+        simGrantKeyword(u, 'guard');
       }
       break;
     case 'moonGuardianSummon': {
@@ -26150,7 +26211,7 @@ function simApplyEffect(st, idx, e, target, sourceUnit = null) {
            st.board[idx].length < 5; i++) {
         const u = simMakeUnit(st, idx, eligible[0].cardId,
           { level: eligible[0].level, generated: true });
-        u.hp += 2; u.maxHp += 2; u.grantedKeywords.push('guard');
+        u.hp += 2; u.maxHp += 2; simGrantKeyword(u, 'guard');
         st.board[idx].push(u);
         simRegisterSummon(st, idx, u);
       }
@@ -26340,8 +26401,10 @@ function simApply(st, action) {
     if (action.target.kind === 'leader') {
       const dealt = Math.min(atk.atk, Math.max(0, st.hp[1]));
       st.hp[1] -= atk.atk;
-      if (simHasKeyword(st, 0, atk, 'lifesteal'))
+      if (simHasKeyword(st, 0, atk, 'lifesteal') && dealt > 0) {
         st.hp[0] = Math.min(st.maxHp[0], st.hp[0] + dealt);
+        simGainBloodCrystal(st, 0, 1);
+      }
       for (const e of simCard(atk.cardId, atk.level).effects ?? [])
         if (e.trigger === 'onAttackLeader') simApplyEffect(st, 0, e, null, atk);
     }
@@ -26350,8 +26413,10 @@ function simApply(st, action) {
       if (def) {
         const dealt = Math.min(atk.atk, Math.max(0, def.hp));
         def.hp -= atk.atk; atk.hp -= def.atk;
-        if (simHasKeyword(st, 0, atk, 'lifesteal'))
+        if (simHasKeyword(st, 0, atk, 'lifesteal') && dealt > 0) {
           st.hp[0] = Math.min(st.maxHp[0], st.hp[0] + dealt);
+          simGainBloodCrystal(st, 0, 1);
+        }
       }
     }
     simResolveDeaths(st);
@@ -31323,7 +31388,7 @@ let savePanelOpen = false; // セーブJSONは駅画面下へ追加表示せず�
 // Closed Beta 0.1: タイトル画面と保存メタ情報
 let pendingResume = null, hasExistingSave = false, titleConfirm = null;
 let devModeConfirmOpen = false; // Phase 13 検証モード確認（リンクのみ、検証ロジックなし）
-const BUILD_PHASE_LABEL = 'Phase 56';
+const BUILD_PHASE_LABEL = 'Phase 58';
 let lastSavedAt = null, playSecondsBase = 0;
 // Phase 26 国解放判定（魔法の国はおもちゃNormalクリア後解放）
 const countryUnlockOf = country => country?.playable
@@ -33351,7 +33416,12 @@ function toggleAuto() {
     return;
   }
   autoConfirmArm = false;
+  // Phase 57: 保存失敗時は開始せず変更復元型で戻す（進行停止）
+  const beforeControl = structuredClone(control);
   const session = ensureAutoSession(false);
+  const beforeSession = { paused: session.paused, stopped: session.stopped,
+    autoStoppedNodeId: session.autoStoppedNodeId,
+    bypassAutoStopNodeId: session.bypassAutoStopNodeId };
   session.paused = false; session.stopped = false;
   if (session.autoStoppedNodeId)
     session.bypassAutoStopNodeId = session.autoStoppedNodeId;
@@ -33360,8 +33430,18 @@ function toggleAuto() {
   control.mode = 'auto';
   markRunAutoUsed(run, battleCtx?.node?.id || null);
   selection = null;
+  if (!saveCheckpoint('オート開始')) {
+    run.control = beforeControl;
+    Object.assign(session, beforeSession, { paused: true });
+    cancelAutoTimer(); restoreManualFx();
+    pendingSaveFailure = { reason: 'オート開始',
+      continuation: () => { autoConfirmArm = true; toggleAuto(); },
+      conflict: !!saveConflictFlag };
+    notice = '保存できないためオート攻略を開始しませんでした。';
+    render();
+    return;
+  }
   applyAutoFx();
-  saveCheckpoint('オート開始');
   notice = 'オート攻略を開始しました。';
   render();
   scheduleAutoStep(0);
@@ -33377,6 +33457,13 @@ function resumeAuto() {
   if (!autoSession || !run) return;
   if (run.control?.mode !== 'auto') { toggleAuto(); return; }
   autoSession.paused = false; autoSession.stopped = false;
+  if (!saveCheckpoint('オート再開')) {
+    autoSession.paused = true; cancelAutoTimer();
+    pendingSaveFailure = { reason: 'オート再開',
+      continuation: () => resumeAuto(), conflict: !!saveConflictFlag };
+    notice = '保存できないためオート攻略を再開しませんでした。';
+    render(); return;
+  }
   applyAutoFx();
   notice = 'オート攻略を再開しました。';
   render();
@@ -34203,12 +34290,15 @@ function libraryRewardsPanel(status, st) {
         b.disabled = true; // 連打・二重取得防止
         try {
           const before = snapshotProfile();
-          const grant = claimLibraryReward(profile, scope, def.rewardId);
-          saveCheckpoint('収集報酬受領');
+          // Phase 57: 変更復元型。保存失敗時は受領・成功通知をしない
+          const committed = commitSave('収集報酬受領', () =>
+            claimLibraryReward(profile, scope, def.rewardId));
+          if (!committed.ok) throw committed.error;
+          const grant = committed.result;
           grant.cardResults?.forEach(c => trackGrant(c, 'collection'));
           trackResources(before, 'collection');
           notice = '収集報酬を受け取りました（未制作報酬は権利のみ記録）。';
-        } catch (e) { notice = e.message; }
+        } catch (e) { notice = `収集報酬を受け取れませんでした：${e.message}`; }
         render();
       }, 'small library-claim-btn');
       r.append(b);
@@ -36131,14 +36221,21 @@ function advanceNovel() {
     return;
   }
   if (novelState.index >= ep.lines.length - 1) { finishNovel(); return; }
+  const next = ep.lines[novelState.index + 1];
+  // Phase 57: CG解放の保存が確定するまでストーリーを進めない（変更復元型）
+  if (next.cg) {
+    const committed = commitSave('イベントCG解放', () =>
+      markStoryCgSeen(profile, 'doll-girl', next.cg));
+    if (!committed.ok) {
+      clearNovelTimer(); novelState.auto = false;
+      notice = '保存できないためストーリーを進めませんでした。';
+      render(); return;
+    }
+  }
   novelState.index++;
   novelState.chars = 0;
   novelState.typedFor = -1;
-  const next = ep.lines[novelState.index];
   if (next.se) playSe(next.se);
-  if (next.cg && markStoryCgSeen(profile, 'doll-girl', next.cg)) {
-    try { saveCheckpoint('イベントCG解放'); } catch { /* 継続 */ }
-  }
   render();
 }
 function scheduleNovelAuto() {
@@ -36231,8 +36328,15 @@ function novelEl() {
     }, novelState.logOpen);
     mk('スキップ', 'novel-skip', () => {
       // CG到達分は解放し、最終行へ進める（読了確定は通常どおり）
-      for (const l of ep.lines)
-        if (l.cg) markStoryCgSeen(profile, 'doll-girl', l.cg);
+      // Phase 57: 保存失敗時は解放も進行もしない（変更復元型）
+      const committed = commitSave('イベントCG解放', () => {
+        for (const l of ep.lines)
+          if (l.cg) markStoryCgSeen(profile, 'doll-girl', l.cg);
+      });
+      if (!committed.ok) {
+        notice = '保存できないためスキップできませんでした。';
+        render(); return;
+      }
       novelState.index = ep.lines.length - 1;
       novelState.chars = ep.lines[novelState.index].text.length;
       novelState.typedFor = novelState.index;
@@ -40484,13 +40588,27 @@ function departNow(fixedSeed = null, opts = {}) {
   mapCam = null; mapCamKey = ''; mapSelectedNodeId = null; mapViewMode = 'focus'; mapLastPosition = undefined;
   pendingStarFx = null; pendingConstellationComplete = null;
   runClock = analytics.enabled ? clockStart('run', run.seed) : null;
-  saveCheckpoint('出発');
-  trackEvent('run_start', { ...runParams(), leader_level: run.growthSnapshot?.leaderLevel, control_mode: run.control?.mode || 'manual' }, `run:${run?.seed}`);
-  if (run.control?.mode === 'auto') applyAutoFx();
-  notice = run.control?.mode === 'auto'
-    ? 'オート攻略を開始しました。'
-    : `${COUNTRIES.find(c => c.countryId === run.country)?.name || 'おもちゃの国'}に到着しました。進むマスを選んでください。`;
-  screen = 'map'; render();
+  // Phase 57: 出発の保存が確定するまで画面遷移・成功通知をしない（進行停止型）
+  const finishDepart = () => {
+    trackEvent('run_start', { ...runParams(), leader_level: run.growthSnapshot?.leaderLevel, control_mode: run.control?.mode || 'manual' }, `run:${run?.seed}`);
+    if (run.control?.mode === 'auto') applyAutoFx();
+    notice = run.control?.mode === 'auto'
+      ? 'オート攻略を開始しました。'
+      : `${COUNTRIES.find(c => c.countryId === run.country)?.name || 'おもちゃの国'}に到着しました。進むマスを選んでください。`;
+    screen = 'map'; render();
+    if (run.control?.mode === 'auto') {
+      if (autoSession) autoSession.paused = false;
+      scheduleAutoStep(0);
+    }
+  };
+  if (!saveCheckpoint('出発')) {
+    pendingSaveFailure = { reason: '出発', continuation: finishDepart,
+      conflict: !!saveConflictFlag };
+    pauseAutoForSave();
+    notice = '保存できないため出発を確定できませんでした。';
+    render(); return;
+  }
+  finishDepart();
 }
 
 // ---------- マップ ----------
@@ -41295,6 +41413,9 @@ function fmtEvent(ev) {
         ? `${who}のパッシブ「血の渇望」：「${nm(ev.targetCardId)}」に1ダメージ。`
         : ev.passive === 'moonRule'
         ? `${who}のパッシブ「月下の支配」：「${nm(ev.cardId)}」に疾走を付与した。`
+        : ev.passive === 'twoBloodlines'
+        ? `${who}のパッシブ「二つの血統」：「${nm(ev.cardId)}」を` +
+          `+${ev.amountAtk ?? 0}/+${ev.amountHp ?? 0}した。`
         : null;
     case 'boss_action':
       return ev.action === 'repair'
@@ -42115,6 +42236,16 @@ function fillDetail(box) {
         const line = el('div', 'detail-current-keywords',
           `現在の能力：${kwLabels.join('・')}`);
         line.dataset.testid = 'detail-current-keywords';
+        info.append(line);
+      }
+      // Phase 58: 吸血の召喚ターン即時攻撃（敵フォロワーのみ）を
+      // 疾走付与と混同しないよう、該当個体の詳細に明示する。
+      if (kwLabels.includes('吸血') && !kwLabels.includes('疾走') &&
+          du.summonedTurn === battle.playerTurns && !du.attacked) {
+        const line = el('div', 'detail-lifesteal-note',
+          '吸血により、召喚したターンでも敵フォロワーへ攻撃できます' +
+          '（敵リーダーへは攻撃不可。疾走ではありません）');
+        line.dataset.testid = 'detail-lifesteal-note';
         info.append(line);
       }
     }
@@ -43507,7 +43638,18 @@ function maybeEnemyTurn(gen = battleGeneration) {
       syncTutorialBattleState();
     }
     trackBattleEvents();
-    saveCheckpoint('敵行動');
+    // Phase 57: 敵行動の保存失敗時は次行動へ進まず進行停止する
+    if (!saveCheckpoint('敵行動')) {
+      enemyLoopGeneration = null; busy = false;
+      pendingSaveFailure = { reason: '敵行動',
+        continuation: () => { render();
+          if (run?.control?.mode === 'auto' && autoSession)
+            autoSession.paused = false;
+          if (battle?.phase === 'finished' || battle?.winner !== null)
+            scheduleBattleFinish(gen); else maybeEnemyTurn(gen); },
+        conflict: !!saveConflictFlag };
+      pauseAutoForSave(); render(); return;
+    }
     render();
     if (battle.phase === 'battle' && battle.current === 1 && battle.winner === null)
       enemyTimer = setTimeout(step, enemyDelay());
@@ -43549,7 +43691,17 @@ function beginBattle(config, ctx) {
     trackEvent('battle_start', { ...runParams(), enemy_id: ctx.node.enemyId, enemy_kind: nodeType(ctx.node),
       stage: ctx.node.layer, start_hp: battle.hp?.[0], control_mode: run?.control?.currentBattle?.usedAuto ? 'auto' : 'manual' }, `battle-start:${run?.seed}:${ctx.node.id}`);
   }
-  saveCheckpoint('戦闘開始');
+  // Phase 57: 戦闘開始の保存失敗時は敵ターンを進めず進行停止する
+  if (!saveCheckpoint('戦闘開始')) {
+    const gen = battleGeneration;
+    pendingSaveFailure = { reason: '戦闘開始',
+      continuation: () => { render();
+        if (run?.control?.mode === 'auto' && autoSession)
+          autoSession.paused = false;
+        maybeEnemyTurn(gen); },
+      conflict: !!saveConflictFlag };
+    pauseAutoForSave(); render(); return;
+  }
   render();
   maybeEnemyTurn(battleGeneration);
 }
