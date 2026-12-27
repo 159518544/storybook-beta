@@ -1,0 +1,753 @@
+{
+  "game": "境界列車と幻想の絵本",
+  "version": "Closed Beta 0.1",
+  "analyticsGameVersion": "closed-beta-0.1-analytics.1",
+  "eventCount": 31,
+  "commonParameters": {
+    "game_version": {
+      "type": "string",
+      "description": "全イベントに付与"
+    }
+  },
+  "consent": {
+    "beforeConsent": "gtag.js読込・送信なし",
+    "denied": "全機能利用可・送信なし",
+    "reConsent": "ga-disableフラグを同期して再有効化",
+    "storageKey": "storybook-beta-analytics-consent-v2"
+  },
+  "environmentIsolation": {
+    "enabledOnlyWhen": [
+      "公開版フラグ(window.__STORYBOOK_PUBLIC__)",
+      "HTTPS",
+      "*.github.io または allowedHosts に明示したホスト",
+      "デバッグ用クエリ(fast/autotest/debug/scenario)なし",
+      "測定ID設定済み",
+      "同意済み"
+    ],
+    "note": "開発・file://・ローカル・デバッグ画面ではタグ自体を初期化しない"
+  },
+  "privacy": {
+    "whitelistOnly": true,
+    "forbidden": [
+      "個人識別情報",
+      "テスター名",
+      "非公開手札・山札順序",
+      "セーブ全体・自由記述",
+      "シード",
+      "クエリ/フラグメント付きURL・参照元（origin+pathnameへ縮減）",
+      "認証情報"
+    ],
+    "pageView": "send_page_view=false、同意後に縮減URLでpage_viewを1回送信",
+    "googleSignals": false
+  },
+  "dedupe": {
+    "storageKey": "storybook-beta-analytics-dedupe-v2",
+    "maxKeys": 1000,
+    "rewardKey": "ラン/マス/報酬順",
+    "note": "ベストエフォート。再描画・連打・再読み込み・復元での二重計上を抑止"
+  },
+  "playTime": {
+    "idlePauseMs": 300000,
+    "hidden": "非表示期間は加算停止",
+    "clocks": "全体/ラン別/戦闘別/ガイド別。ラン・戦闘時計は端末内別保存で復元",
+    "reporting": "play_time.active_seconds は稼働時間差分"
+  },
+  "aggregation": {
+    "tutorialCompletionRate": "tutorial_complete / tutorial_start",
+    "countryClearRate": "run_end(result=clear) / run_start（country_id・difficulty別）",
+    "enemyWinRate": "battle_end(result=win) / battle_end(result in win,lose)（enemy_id別。draw・未終了は分母外）",
+    "abandonRate": "run_end(result=abandon) / run_start（未観測の離脱は放棄に含めない）",
+    "runCompletion": "run_end(result in clear,lose,draw) と run_end(result=abandon) を分けて算出。returnをクリアとみなさない",
+    "defeatPoint": "battle_end(result=lose) の stage / enemy_kind 分布",
+    "routeTendency": "route_select の node_type 分布",
+    "cardUsage": "card_play の card_id別（cost・rarity・card_level併記）",
+    "materialBalance": "card_convert.materials 合計 − card_upgrade.materials_spent 合計、resource_change.quantity 合計で資源別収支",
+    "playTimeTotal": "play_time.active_seconds 合計",
+    "summonRarity": "summon_complete の count_n/count_r/count_sr/count_ur 合計",
+    "fusionAwaken": "doll_fusion 件数、boss_awaken 後の battle_end 勝率",
+    "versionComparison": "game_version 別に上記を比較"
+  },
+  "customDimensions": [
+    "game_version",
+    "entry",
+    "facility_id",
+    "country_id",
+    "difficulty",
+    "leader_id",
+    "node_type",
+    "enemy_id",
+    "enemy_kind",
+    "result",
+    "card_id",
+    "rarity",
+    "source",
+    "banner_id",
+    "ticket_id",
+    "product_id",
+    "price_currency",
+    "error_kind",
+    "screen",
+    "resource_id",
+    "control_mode",
+    "adventure_class",
+    "policy",
+    "speed"
+  ],
+  "customMetrics": [
+    "stage",
+    "turns",
+    "player_hp",
+    "play_seconds",
+    "battle_seconds",
+    "active_seconds",
+    "quantity",
+    "owned_after",
+    "materials",
+    "from_level",
+    "to_level",
+    "materials_spent",
+    "deck_card_count",
+    "unique_card_count",
+    "average_level",
+    "count",
+    "count_n",
+    "count_r",
+    "count_sr",
+    "count_ur",
+    "price_amount",
+    "leader_level",
+    "start_hp",
+    "turns",
+    "boss_hp",
+    "board_before"
+  ],
+  "events": {
+    "game_start": {
+      "description": "タイトルから開始確定",
+      "parameters": {
+        "entry": {
+          "type": "string"
+        },
+        "leader_id": {
+          "type": "string"
+        },
+        "is_new_player": {
+          "type": "string"
+        }
+      },
+      "notes": "entry, leader_id, is_new_player"
+    },
+    "tutorial_start": {
+      "description": "操作説明を開く",
+      "parameters": {
+        "source": {
+          "type": "string"
+        }
+      },
+      "notes": "source"
+    },
+    "tutorial_complete": {
+      "description": "操作説明を読了",
+      "parameters": {
+        "source": {
+          "type": "string"
+        },
+        "play_seconds": {
+          "type": "number"
+        }
+      },
+      "notes": "source, play_seconds(ガイド滞在秒)"
+    },
+    "facility_enter": {
+      "description": "施設へ入室確定",
+      "parameters": {
+        "facility_id": {
+          "type": "string"
+        }
+      },
+      "notes": "facility_id"
+    },
+    "run_start": {
+      "description": "出発確定",
+      "parameters": {
+        "country_id": {
+          "type": "string"
+        },
+        "difficulty": {
+          "type": "string"
+        },
+        "leader_id": {
+          "type": "string"
+        },
+        "leader_level": {
+          "type": "number"
+        },
+        "control_mode": {
+          "type": "string"
+        }
+      },
+      "notes": "country_id, difficulty, leader_id, leader_level（シードは送信しない）"
+    },
+    "route_select": {
+      "description": "マス移動確定",
+      "parameters": {
+        "country_id": {
+          "type": "string"
+        },
+        "node_type": {
+          "type": "string"
+        },
+        "stage": {
+          "type": "number"
+        },
+        "enemy_id": {
+          "type": "string"
+        },
+        "control_mode": {
+          "type": "string"
+        }
+      },
+      "notes": "country_id, node_type, stage, enemy_id"
+    },
+    "battle_start": {
+      "description": "戦闘開始（復元時は送らない）",
+      "parameters": {
+        "country_id": {
+          "type": "string"
+        },
+        "enemy_id": {
+          "type": "string"
+        },
+        "enemy_kind": {
+          "type": "string"
+        },
+        "leader_id": {
+          "type": "string"
+        },
+        "stage": {
+          "type": "number"
+        },
+        "difficulty": {
+          "type": "string"
+        },
+        "start_hp": {
+          "type": "number"
+        }
+      },
+      "notes": "country_id, enemy_id, enemy_kind, leader_id, stage, difficulty, start_hp"
+    },
+    "battle_end": {
+      "description": "戦闘決着確定",
+      "parameters": {
+        "country_id": {
+          "type": "string"
+        },
+        "enemy_id": {
+          "type": "string"
+        },
+        "enemy_kind": {
+          "type": "string"
+        },
+        "leader_id": {
+          "type": "string"
+        },
+        "result": {
+          "type": "string"
+        },
+        "turns": {
+          "type": "number"
+        },
+        "player_hp": {
+          "type": "number"
+        },
+        "boss_awakened": {
+          "type": "string"
+        },
+        "fusion_count": {
+          "type": "number"
+        },
+        "stage": {
+          "type": "number"
+        },
+        "difficulty": {
+          "type": "string"
+        },
+        "battle_seconds": {
+          "type": "number"
+        },
+        "control_mode": {
+          "type": "string"
+        },
+        "adventure_class": {
+          "type": "string"
+        }
+      },
+      "notes": "country_id, enemy_id, enemy_kind, leader_id, result(win/lose/draw), turns, player_hp, boss_awakened, fusion_count, stage, difficulty, battle_seconds"
+    },
+    "run_end": {
+      "description": "冒険終了確定（決着clear/lose/draw、明示撤退・再開・初期化abandon。帰還操作では再計上しない）",
+      "parameters": {
+        "country_id": {
+          "type": "string"
+        },
+        "difficulty": {
+          "type": "string"
+        },
+        "leader_id": {
+          "type": "string"
+        },
+        "result": {
+          "type": "string"
+        },
+        "stage_reached": {
+          "type": "number"
+        },
+        "play_seconds": {
+          "type": "number"
+        },
+        "battles_won": {
+          "type": "number"
+        },
+        "control_mode": {
+          "type": "string"
+        }
+      },
+      "notes": "country_id, difficulty, leader_id, result, stage_reached, play_seconds(ラン別時計), battles_won"
+    },
+    "card_play": {
+      "description": "合法なカード使用直後（エンジンcard_played由来）",
+      "parameters": {
+        "card_id": {
+          "type": "string"
+        },
+        "card_level": {
+          "type": "number"
+        },
+        "enemy_id": {
+          "type": "string"
+        },
+        "rarity": {
+          "type": "string"
+        },
+        "cost": {
+          "type": "number"
+        }
+      },
+      "notes": "card_id, card_level, enemy_id, rarity, cost(実支払コスト)"
+    },
+    "card_acquire": {
+      "description": "カード獲得確定",
+      "parameters": {
+        "card_id": {
+          "type": "string"
+        },
+        "rarity": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        },
+        "owned_after": {
+          "type": "number"
+        },
+        "control_mode": {
+          "type": "string"
+        }
+      },
+      "notes": "card_id, rarity, source, owned_after"
+    },
+    "card_convert": {
+      "description": "所持上限変換確定",
+      "parameters": {
+        "card_id": {
+          "type": "string"
+        },
+        "rarity": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        },
+        "materials": {
+          "type": "number"
+        },
+        "control_mode": {
+          "type": "string"
+        }
+      },
+      "notes": "card_id, rarity, source, materials"
+    },
+    "card_upgrade": {
+      "description": "強化確定",
+      "parameters": {
+        "card_id": {
+          "type": "string"
+        },
+        "rarity": {
+          "type": "string"
+        },
+        "from_level": {
+          "type": "number"
+        },
+        "to_level": {
+          "type": "number"
+        },
+        "materials_spent": {
+          "type": "number"
+        }
+      },
+      "notes": "card_id, rarity, from_level, to_level, materials_spent"
+    },
+    "leader_level_up": {
+      "description": "育成でLv上昇確定",
+      "parameters": {
+        "leader_id": {
+          "type": "string"
+        },
+        "from_level": {
+          "type": "number"
+        },
+        "to_level": {
+          "type": "number"
+        }
+      },
+      "notes": "leader_id, from_level, to_level"
+    },
+    "deck_save": {
+      "description": "編成保存確定",
+      "parameters": {
+        "leader_id": {
+          "type": "string"
+        },
+        "deck_card_count": {
+          "type": "number"
+        },
+        "unique_card_count": {
+          "type": "number"
+        },
+        "average_level": {
+          "type": "number"
+        }
+      },
+      "notes": "leader_id, deck_card_count, unique_card_count, average_level"
+    },
+    "summon_complete": {
+      "description": "召喚確定",
+      "parameters": {
+        "banner_id": {
+          "type": "string"
+        },
+        "count": {
+          "type": "number"
+        },
+        "ticket_id": {
+          "type": "string"
+        },
+        "count_n": {
+          "type": "number"
+        },
+        "count_r": {
+          "type": "number"
+        },
+        "count_sr": {
+          "type": "number"
+        },
+        "count_ur": {
+          "type": "number"
+        }
+      },
+      "notes": "banner_id, count, ticket_id, count_n, count_r, count_sr, count_ur"
+    },
+    "shop_purchase": {
+      "description": "購入・交換・路線解放・切符購入の確定",
+      "parameters": {
+        "product_id": {
+          "type": "string"
+        },
+        "price_currency": {
+          "type": "string"
+        },
+        "price_amount": {
+          "type": "number"
+        }
+      },
+      "notes": "product_id, price_currency, price_amount"
+    },
+    "boss_awaken": {
+      "description": "最終ボス覚醒発動",
+      "parameters": {
+        "enemy_id": {
+          "type": "string"
+        },
+        "leader_id": {
+          "type": "string"
+        },
+        "turns": {
+          "type": "number"
+        },
+        "boss_hp": {
+          "type": "number"
+        }
+      },
+      "notes": "enemy_id, leader_id, turns, boss_hp"
+    },
+    "doll_fusion": {
+      "description": "人形合成発動",
+      "parameters": {
+        "enemy_id": {
+          "type": "string"
+        },
+        "leader_id": {
+          "type": "string"
+        },
+        "turns": {
+          "type": "number"
+        },
+        "board_before": {
+          "type": "number"
+        }
+      },
+      "notes": "enemy_id, leader_id, turns, board_before"
+    },
+    "game_error": {
+      "description": "実行時エラー検知",
+      "parameters": {
+        "error_kind": {
+          "type": "string"
+        },
+        "screen": {
+          "type": "string"
+        }
+      },
+      "notes": "error_kind, screen"
+    },
+    "play_time": {
+      "description": "稼働時間差分の集計専用イベント",
+      "parameters": {
+        "active_seconds": {
+          "type": "number"
+        }
+      },
+      "notes": "active_seconds"
+    },
+    "resource_change": {
+      "description": "資源増減の集計専用イベント",
+      "parameters": {
+        "source": {
+          "type": "string"
+        },
+        "resource_id": {
+          "type": "string"
+        },
+        "quantity": {
+          "type": "number"
+        }
+      },
+      "notes": "source, resource_id, quantity(符号付き差分)"
+    },
+    "skip_complete": {
+      "description": "回想の旅（スキップ攻略）完了。保存成功後に1回のみ送信",
+      "parameters": {
+        "country_id": {
+          "type": "string"
+        },
+        "difficulty": {
+          "type": "string"
+        },
+        "leader_id": {
+          "type": "string"
+        },
+        "skip_count": {
+          "type": "number"
+        },
+        "tickets_spent": {
+          "type": "number"
+        },
+        "coins_gained": {
+          "type": "number"
+        },
+        "fragments_gained": {
+          "type": "number"
+        },
+        "memory_gained": {
+          "type": "number"
+        },
+        "exp_gained": {
+          "type": "number"
+        },
+        "cards_n": {
+          "type": "number"
+        },
+        "cards_r": {
+          "type": "number"
+        }
+      }
+    },
+    "auto_complete": {
+      "description": "Phase 06.1 オート/併用冒険の完了。保存確定後に1回のみ送信",
+      "parameters": {
+        "country_id": {
+          "type": "number"
+        },
+        "difficulty": {
+          "type": "string"
+        },
+        "leader_id": {
+          "type": "string"
+        },
+        "control_mode": {
+          "type": "string"
+        },
+        "result": {
+          "type": "string"
+        },
+        "policy": {
+          "type": "string"
+        },
+        "speed": {
+          "type": "string"
+        },
+        "coins_gained": {
+          "type": "number"
+        },
+        "fragments_gained": {
+          "type": "number"
+        },
+        "memory_gained": {
+          "type": "number"
+        },
+        "exp_gained": {
+          "type": "number"
+        },
+        "cards_n": {
+          "type": "string"
+        },
+        "cards_r": {
+          "type": "string"
+        }
+      }
+    },
+    "gift_acquire": {
+      "parameters": {
+        "gift_id": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        },
+        "count": {
+          "type": "number"
+        },
+        "rarity": {
+          "type": "string"
+        }
+      },
+      "description": "Phase 06.3 贈り物入手"
+    },
+    "gift_send": {
+      "parameters": {
+        "character_id": {
+          "type": "string"
+        },
+        "gift_id": {
+          "type": "string"
+        },
+        "count": {
+          "type": "number"
+        },
+        "points": {
+          "type": "number"
+        },
+        "rank_after": {
+          "type": "number"
+        }
+      },
+      "description": "Phase 06.3 贈り物送信"
+    },
+    "affection_rank_up": {
+      "parameters": {
+        "character_id": {
+          "type": "string"
+        },
+        "from_rank": {
+          "type": "number"
+        },
+        "to_rank": {
+          "type": "number"
+        },
+        "source": {
+          "type": "string"
+        }
+      },
+      "description": "Phase 06.3 好感度Rank上昇"
+    },
+    "bond_reward_unlock": {
+      "parameters": {
+        "character_id": {
+          "type": "string"
+        },
+        "rank": {
+          "type": "number"
+        }
+      },
+      "description": "Phase 06.3 絆報酬解放"
+    },
+    "character_story_complete": {
+      "parameters": {
+        "character_id": {
+          "type": "string"
+        },
+        "story_id": {
+          "type": "string"
+        },
+        "rank_after": {
+          "type": "number"
+        }
+      },
+      "description": "Phase 06.3 個別ストーリー完了"
+    },
+    "outing_complete": {
+      "parameters": {
+        "character_id": {
+          "type": "string"
+        },
+        "outing_id": {
+          "type": "string"
+        },
+        "rank_after": {
+          "type": "number"
+        }
+      },
+      "description": "Phase 06.3 お出かけ完了"
+    },
+    "quest_complete": {
+      "parameters": {
+        "quest_id": {
+          "type": "string"
+        },
+        "difficulty": {
+          "type": "string"
+        },
+        "leader_id": {
+          "type": "string"
+        },
+        "control_mode": {
+          "type": "string"
+        },
+        "result": {
+          "type": "string"
+        },
+        "wins": {
+          "type": "number"
+        },
+        "tickets_spent": {
+          "type": "number"
+        },
+        "gifts_gained": {
+          "type": "number"
+        }
+      },
+      "description": "Phase 09 切符ポスト クエスト完了（集計値のみ）"
+    }
+  }
+}

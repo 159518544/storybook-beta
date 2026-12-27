@@ -1,0 +1,6875 @@
+{
+  "generatedFrom": "src/data/growth.js",
+  "note": "Phase 04.1: Lv1-4=Lv1性能、Lv5-9=Lv5性能、Lv10=Lv10性能。Lv1は従来性能と完全一致。",
+  "cardUpgradeCosts": {
+    "N": [
+      10,
+      15,
+      20,
+      30,
+      30,
+      35,
+      40,
+      50,
+      70
+    ],
+    "R": [
+      20,
+      30,
+      40,
+      60,
+      60,
+      70,
+      80,
+      100,
+      140
+    ],
+    "SR": [
+      40,
+      60,
+      80,
+      120,
+      120,
+      140,
+      160,
+      200,
+      280
+    ],
+    "UR": [
+      80,
+      120,
+      160,
+      240,
+      240,
+      280,
+      320,
+      400,
+      560
+    ]
+  },
+  "cards": [
+    [
+      {
+        "cardId": "neu_u01",
+        "name": "紙片の兵士",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "unit",
+        "level": 1,
+        "cost": 1,
+        "atk": 2,
+        "hp": 1,
+        "effects": [],
+        "text": "",
+        "diffFromPrev": "初期性能（現行と同一）",
+        "costToNext": 10,
+        "cumulativeCost": 0
+      },
+      {
+        "cardId": "neu_u01",
+        "name": "紙片の兵士",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "unit",
+        "level": 2,
+        "cost": 1,
+        "atk": 2,
+        "hp": 1,
+        "effects": [],
+        "text": "",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 15,
+        "cumulativeCost": 10
+      },
+      {
+        "cardId": "neu_u01",
+        "name": "紙片の兵士",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "unit",
+        "level": 3,
+        "cost": 1,
+        "atk": 2,
+        "hp": 1,
+        "effects": [],
+        "text": "",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 20,
+        "cumulativeCost": 25
+      },
+      {
+        "cardId": "neu_u01",
+        "name": "紙片の兵士",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "unit",
+        "level": 4,
+        "cost": 1,
+        "atk": 2,
+        "hp": 1,
+        "effects": [],
+        "text": "",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 30,
+        "cumulativeCost": 45
+      },
+      {
+        "cardId": "neu_u01",
+        "name": "紙片の兵士",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "unit",
+        "level": 5,
+        "cost": 1,
+        "atk": 2,
+        "hp": 2,
+        "effects": [],
+        "text": "",
+        "diffFromPrev": "HP+1",
+        "costToNext": 30,
+        "cumulativeCost": 75
+      },
+      {
+        "cardId": "neu_u01",
+        "name": "紙片の兵士",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "unit",
+        "level": 6,
+        "cost": 1,
+        "atk": 2,
+        "hp": 2,
+        "effects": [],
+        "text": "",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 35,
+        "cumulativeCost": 105
+      },
+      {
+        "cardId": "neu_u01",
+        "name": "紙片の兵士",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "unit",
+        "level": 7,
+        "cost": 1,
+        "atk": 2,
+        "hp": 2,
+        "effects": [],
+        "text": "",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 40,
+        "cumulativeCost": 140
+      },
+      {
+        "cardId": "neu_u01",
+        "name": "紙片の兵士",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "unit",
+        "level": 8,
+        "cost": 1,
+        "atk": 2,
+        "hp": 2,
+        "effects": [],
+        "text": "",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 50,
+        "cumulativeCost": 180
+      },
+      {
+        "cardId": "neu_u01",
+        "name": "紙片の兵士",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "unit",
+        "level": 9,
+        "cost": 1,
+        "atk": 2,
+        "hp": 2,
+        "effects": [],
+        "text": "",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 70,
+        "cumulativeCost": 230
+      },
+      {
+        "cardId": "neu_u01",
+        "name": "紙片の兵士",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "unit",
+        "level": 10,
+        "cost": 1,
+        "atk": 3,
+        "hp": 2,
+        "effects": [],
+        "text": "",
+        "diffFromPrev": "攻撃力+1",
+        "costToNext": null,
+        "cumulativeCost": 300
+      }
+    ],
+    [
+      {
+        "cardId": "neu_u02",
+        "name": "裏路地の衛兵",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "unit",
+        "level": 1,
+        "cost": 2,
+        "atk": 3,
+        "hp": 2,
+        "effects": [],
+        "text": "",
+        "diffFromPrev": "初期性能（現行と同一）",
+        "costToNext": 10,
+        "cumulativeCost": 0
+      },
+      {
+        "cardId": "neu_u02",
+        "name": "裏路地の衛兵",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "unit",
+        "level": 2,
+        "cost": 2,
+        "atk": 3,
+        "hp": 2,
+        "effects": [],
+        "text": "",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 15,
+        "cumulativeCost": 10
+      },
+      {
+        "cardId": "neu_u02",
+        "name": "裏路地の衛兵",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "unit",
+        "level": 3,
+        "cost": 2,
+        "atk": 3,
+        "hp": 2,
+        "effects": [],
+        "text": "",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 20,
+        "cumulativeCost": 25
+      },
+      {
+        "cardId": "neu_u02",
+        "name": "裏路地の衛兵",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "unit",
+        "level": 4,
+        "cost": 2,
+        "atk": 3,
+        "hp": 2,
+        "effects": [],
+        "text": "",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 30,
+        "cumulativeCost": 45
+      },
+      {
+        "cardId": "neu_u02",
+        "name": "裏路地の衛兵",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "unit",
+        "level": 5,
+        "cost": 2,
+        "atk": 3,
+        "hp": 3,
+        "effects": [],
+        "text": "",
+        "diffFromPrev": "HP+1",
+        "costToNext": 30,
+        "cumulativeCost": 75
+      },
+      {
+        "cardId": "neu_u02",
+        "name": "裏路地の衛兵",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "unit",
+        "level": 6,
+        "cost": 2,
+        "atk": 3,
+        "hp": 3,
+        "effects": [],
+        "text": "",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 35,
+        "cumulativeCost": 105
+      },
+      {
+        "cardId": "neu_u02",
+        "name": "裏路地の衛兵",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "unit",
+        "level": 7,
+        "cost": 2,
+        "atk": 3,
+        "hp": 3,
+        "effects": [],
+        "text": "",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 40,
+        "cumulativeCost": 140
+      },
+      {
+        "cardId": "neu_u02",
+        "name": "裏路地の衛兵",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "unit",
+        "level": 8,
+        "cost": 2,
+        "atk": 3,
+        "hp": 3,
+        "effects": [],
+        "text": "",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 50,
+        "cumulativeCost": 180
+      },
+      {
+        "cardId": "neu_u02",
+        "name": "裏路地の衛兵",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "unit",
+        "level": 9,
+        "cost": 2,
+        "atk": 3,
+        "hp": 3,
+        "effects": [],
+        "text": "",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 70,
+        "cumulativeCost": 230
+      },
+      {
+        "cardId": "neu_u02",
+        "name": "裏路地の衛兵",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "unit",
+        "level": 10,
+        "cost": 2,
+        "atk": 4,
+        "hp": 3,
+        "effects": [],
+        "text": "",
+        "diffFromPrev": "攻撃力+1",
+        "costToNext": null,
+        "cumulativeCost": 300
+      }
+    ],
+    [
+      {
+        "cardId": "neu_u03",
+        "name": "小さな案内人",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "unit",
+        "level": 1,
+        "cost": 2,
+        "atk": 1,
+        "hp": 2,
+        "effects": [
+          {
+            "trigger": "onSummon",
+            "target": "none",
+            "condition": null,
+            "effect": "draw",
+            "value": 1,
+            "value2": 0
+          }
+        ],
+        "text": "登場時：1枚引く",
+        "diffFromPrev": "初期性能（現行と同一）",
+        "costToNext": 10,
+        "cumulativeCost": 0
+      },
+      {
+        "cardId": "neu_u03",
+        "name": "小さな案内人",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "unit",
+        "level": 2,
+        "cost": 2,
+        "atk": 1,
+        "hp": 2,
+        "effects": [
+          {
+            "trigger": "onSummon",
+            "target": "none",
+            "condition": null,
+            "effect": "draw",
+            "value": 1,
+            "value2": 0
+          }
+        ],
+        "text": "登場時：1枚引く",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 15,
+        "cumulativeCost": 10
+      },
+      {
+        "cardId": "neu_u03",
+        "name": "小さな案内人",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "unit",
+        "level": 3,
+        "cost": 2,
+        "atk": 1,
+        "hp": 2,
+        "effects": [
+          {
+            "trigger": "onSummon",
+            "target": "none",
+            "condition": null,
+            "effect": "draw",
+            "value": 1,
+            "value2": 0
+          }
+        ],
+        "text": "登場時：1枚引く",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 20,
+        "cumulativeCost": 25
+      },
+      {
+        "cardId": "neu_u03",
+        "name": "小さな案内人",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "unit",
+        "level": 4,
+        "cost": 2,
+        "atk": 1,
+        "hp": 2,
+        "effects": [
+          {
+            "trigger": "onSummon",
+            "target": "none",
+            "condition": null,
+            "effect": "draw",
+            "value": 1,
+            "value2": 0
+          }
+        ],
+        "text": "登場時：1枚引く",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 30,
+        "cumulativeCost": 45
+      },
+      {
+        "cardId": "neu_u03",
+        "name": "小さな案内人",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "unit",
+        "level": 5,
+        "cost": 2,
+        "atk": 1,
+        "hp": 3,
+        "effects": [
+          {
+            "trigger": "onSummon",
+            "target": "none",
+            "condition": null,
+            "effect": "draw",
+            "value": 1,
+            "value2": 0
+          }
+        ],
+        "text": "登場時：1枚引く",
+        "diffFromPrev": "HP+1",
+        "costToNext": 30,
+        "cumulativeCost": 75
+      },
+      {
+        "cardId": "neu_u03",
+        "name": "小さな案内人",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "unit",
+        "level": 6,
+        "cost": 2,
+        "atk": 1,
+        "hp": 3,
+        "effects": [
+          {
+            "trigger": "onSummon",
+            "target": "none",
+            "condition": null,
+            "effect": "draw",
+            "value": 1,
+            "value2": 0
+          }
+        ],
+        "text": "登場時：1枚引く",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 35,
+        "cumulativeCost": 105
+      },
+      {
+        "cardId": "neu_u03",
+        "name": "小さな案内人",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "unit",
+        "level": 7,
+        "cost": 2,
+        "atk": 1,
+        "hp": 3,
+        "effects": [
+          {
+            "trigger": "onSummon",
+            "target": "none",
+            "condition": null,
+            "effect": "draw",
+            "value": 1,
+            "value2": 0
+          }
+        ],
+        "text": "登場時：1枚引く",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 40,
+        "cumulativeCost": 140
+      },
+      {
+        "cardId": "neu_u03",
+        "name": "小さな案内人",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "unit",
+        "level": 8,
+        "cost": 2,
+        "atk": 1,
+        "hp": 3,
+        "effects": [
+          {
+            "trigger": "onSummon",
+            "target": "none",
+            "condition": null,
+            "effect": "draw",
+            "value": 1,
+            "value2": 0
+          }
+        ],
+        "text": "登場時：1枚引く",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 50,
+        "cumulativeCost": 180
+      },
+      {
+        "cardId": "neu_u03",
+        "name": "小さな案内人",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "unit",
+        "level": 9,
+        "cost": 2,
+        "atk": 1,
+        "hp": 3,
+        "effects": [
+          {
+            "trigger": "onSummon",
+            "target": "none",
+            "condition": null,
+            "effect": "draw",
+            "value": 1,
+            "value2": 0
+          }
+        ],
+        "text": "登場時：1枚引く",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 70,
+        "cumulativeCost": 230
+      },
+      {
+        "cardId": "neu_u03",
+        "name": "小さな案内人",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "unit",
+        "level": 10,
+        "cost": 2,
+        "atk": 1,
+        "hp": 4,
+        "effects": [
+          {
+            "trigger": "onSummon",
+            "target": "none",
+            "condition": null,
+            "effect": "draw",
+            "value": 1,
+            "value2": 0
+          }
+        ],
+        "text": "登場時：1枚引く",
+        "diffFromPrev": "HP+1",
+        "costToNext": null,
+        "cumulativeCost": 300
+      }
+    ],
+    [
+      {
+        "cardId": "neu_u04",
+        "name": "銀翼の駆け手",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "unit",
+        "level": 1,
+        "cost": 3,
+        "atk": 3,
+        "hp": 3,
+        "effects": [],
+        "text": "即時攻撃",
+        "diffFromPrev": "初期性能（現行と同一）",
+        "costToNext": 10,
+        "cumulativeCost": 0
+      },
+      {
+        "cardId": "neu_u04",
+        "name": "銀翼の駆け手",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "unit",
+        "level": 2,
+        "cost": 3,
+        "atk": 3,
+        "hp": 3,
+        "effects": [],
+        "text": "即時攻撃",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 15,
+        "cumulativeCost": 10
+      },
+      {
+        "cardId": "neu_u04",
+        "name": "銀翼の駆け手",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "unit",
+        "level": 3,
+        "cost": 3,
+        "atk": 3,
+        "hp": 3,
+        "effects": [],
+        "text": "即時攻撃",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 20,
+        "cumulativeCost": 25
+      },
+      {
+        "cardId": "neu_u04",
+        "name": "銀翼の駆け手",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "unit",
+        "level": 4,
+        "cost": 3,
+        "atk": 3,
+        "hp": 3,
+        "effects": [],
+        "text": "即時攻撃",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 30,
+        "cumulativeCost": 45
+      },
+      {
+        "cardId": "neu_u04",
+        "name": "銀翼の駆け手",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "unit",
+        "level": 5,
+        "cost": 3,
+        "atk": 4,
+        "hp": 3,
+        "effects": [],
+        "text": "即時攻撃",
+        "diffFromPrev": "攻撃力+1",
+        "costToNext": 30,
+        "cumulativeCost": 75
+      },
+      {
+        "cardId": "neu_u04",
+        "name": "銀翼の駆け手",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "unit",
+        "level": 6,
+        "cost": 3,
+        "atk": 4,
+        "hp": 3,
+        "effects": [],
+        "text": "即時攻撃",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 35,
+        "cumulativeCost": 105
+      },
+      {
+        "cardId": "neu_u04",
+        "name": "銀翼の駆け手",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "unit",
+        "level": 7,
+        "cost": 3,
+        "atk": 4,
+        "hp": 3,
+        "effects": [],
+        "text": "即時攻撃",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 40,
+        "cumulativeCost": 140
+      },
+      {
+        "cardId": "neu_u04",
+        "name": "銀翼の駆け手",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "unit",
+        "level": 8,
+        "cost": 3,
+        "atk": 4,
+        "hp": 3,
+        "effects": [],
+        "text": "即時攻撃",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 50,
+        "cumulativeCost": 180
+      },
+      {
+        "cardId": "neu_u04",
+        "name": "銀翼の駆け手",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "unit",
+        "level": 9,
+        "cost": 3,
+        "atk": 4,
+        "hp": 3,
+        "effects": [],
+        "text": "即時攻撃",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 70,
+        "cumulativeCost": 230
+      },
+      {
+        "cardId": "neu_u04",
+        "name": "銀翼の駆け手",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "unit",
+        "level": 10,
+        "cost": 3,
+        "atk": 5,
+        "hp": 3,
+        "effects": [],
+        "text": "即時攻撃",
+        "diffFromPrev": "攻撃力+1",
+        "costToNext": null,
+        "cumulativeCost": 300
+      }
+    ],
+    [
+      {
+        "cardId": "neu_u05",
+        "name": "ペン先の騎士",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "unit",
+        "level": 1,
+        "cost": 4,
+        "atk": 4,
+        "hp": 3,
+        "effects": [
+          {
+            "trigger": "onSummon",
+            "target": "enemyUnit",
+            "condition": null,
+            "effect": "damage",
+            "value": 1,
+            "value2": 0
+          }
+        ],
+        "text": "登場時：敵ユニット1体に1ダメージ",
+        "diffFromPrev": "初期性能（現行と同一）",
+        "costToNext": 10,
+        "cumulativeCost": 0
+      },
+      {
+        "cardId": "neu_u05",
+        "name": "ペン先の騎士",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "unit",
+        "level": 2,
+        "cost": 4,
+        "atk": 4,
+        "hp": 3,
+        "effects": [
+          {
+            "trigger": "onSummon",
+            "target": "enemyUnit",
+            "condition": null,
+            "effect": "damage",
+            "value": 1,
+            "value2": 0
+          }
+        ],
+        "text": "登場時：敵ユニット1体に1ダメージ",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 15,
+        "cumulativeCost": 10
+      },
+      {
+        "cardId": "neu_u05",
+        "name": "ペン先の騎士",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "unit",
+        "level": 3,
+        "cost": 4,
+        "atk": 4,
+        "hp": 3,
+        "effects": [
+          {
+            "trigger": "onSummon",
+            "target": "enemyUnit",
+            "condition": null,
+            "effect": "damage",
+            "value": 1,
+            "value2": 0
+          }
+        ],
+        "text": "登場時：敵ユニット1体に1ダメージ",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 20,
+        "cumulativeCost": 25
+      },
+      {
+        "cardId": "neu_u05",
+        "name": "ペン先の騎士",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "unit",
+        "level": 4,
+        "cost": 4,
+        "atk": 4,
+        "hp": 3,
+        "effects": [
+          {
+            "trigger": "onSummon",
+            "target": "enemyUnit",
+            "condition": null,
+            "effect": "damage",
+            "value": 1,
+            "value2": 0
+          }
+        ],
+        "text": "登場時：敵ユニット1体に1ダメージ",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 30,
+        "cumulativeCost": 45
+      },
+      {
+        "cardId": "neu_u05",
+        "name": "ペン先の騎士",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "unit",
+        "level": 5,
+        "cost": 4,
+        "atk": 5,
+        "hp": 3,
+        "effects": [
+          {
+            "trigger": "onSummon",
+            "target": "enemyUnit",
+            "condition": null,
+            "effect": "damage",
+            "value": 1,
+            "value2": 0
+          }
+        ],
+        "text": "登場時：敵ユニット1体に1ダメージ",
+        "diffFromPrev": "攻撃力+1",
+        "costToNext": 30,
+        "cumulativeCost": 75
+      },
+      {
+        "cardId": "neu_u05",
+        "name": "ペン先の騎士",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "unit",
+        "level": 6,
+        "cost": 4,
+        "atk": 5,
+        "hp": 3,
+        "effects": [
+          {
+            "trigger": "onSummon",
+            "target": "enemyUnit",
+            "condition": null,
+            "effect": "damage",
+            "value": 1,
+            "value2": 0
+          }
+        ],
+        "text": "登場時：敵ユニット1体に1ダメージ",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 35,
+        "cumulativeCost": 105
+      },
+      {
+        "cardId": "neu_u05",
+        "name": "ペン先の騎士",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "unit",
+        "level": 7,
+        "cost": 4,
+        "atk": 5,
+        "hp": 3,
+        "effects": [
+          {
+            "trigger": "onSummon",
+            "target": "enemyUnit",
+            "condition": null,
+            "effect": "damage",
+            "value": 1,
+            "value2": 0
+          }
+        ],
+        "text": "登場時：敵ユニット1体に1ダメージ",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 40,
+        "cumulativeCost": 140
+      },
+      {
+        "cardId": "neu_u05",
+        "name": "ペン先の騎士",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "unit",
+        "level": 8,
+        "cost": 4,
+        "atk": 5,
+        "hp": 3,
+        "effects": [
+          {
+            "trigger": "onSummon",
+            "target": "enemyUnit",
+            "condition": null,
+            "effect": "damage",
+            "value": 1,
+            "value2": 0
+          }
+        ],
+        "text": "登場時：敵ユニット1体に1ダメージ",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 50,
+        "cumulativeCost": 180
+      },
+      {
+        "cardId": "neu_u05",
+        "name": "ペン先の騎士",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "unit",
+        "level": 9,
+        "cost": 4,
+        "atk": 5,
+        "hp": 3,
+        "effects": [
+          {
+            "trigger": "onSummon",
+            "target": "enemyUnit",
+            "condition": null,
+            "effect": "damage",
+            "value": 1,
+            "value2": 0
+          }
+        ],
+        "text": "登場時：敵ユニット1体に1ダメージ",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 70,
+        "cumulativeCost": 230
+      },
+      {
+        "cardId": "neu_u05",
+        "name": "ペン先の騎士",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "unit",
+        "level": 10,
+        "cost": 4,
+        "atk": 5,
+        "hp": 4,
+        "effects": [
+          {
+            "trigger": "onSummon",
+            "target": "enemyUnit",
+            "condition": null,
+            "effect": "damage",
+            "value": 1,
+            "value2": 0
+          }
+        ],
+        "text": "登場時：敵ユニット1体に1ダメージ",
+        "diffFromPrev": "HP+1",
+        "costToNext": null,
+        "cumulativeCost": 300
+      }
+    ],
+    [
+      {
+        "cardId": "neu_u06",
+        "name": "木盾の番人",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "unit",
+        "level": 1,
+        "cost": 2,
+        "atk": 1,
+        "hp": 3,
+        "effects": [],
+        "text": "防壁",
+        "diffFromPrev": "初期性能（現行と同一）",
+        "costToNext": 10,
+        "cumulativeCost": 0
+      },
+      {
+        "cardId": "neu_u06",
+        "name": "木盾の番人",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "unit",
+        "level": 2,
+        "cost": 2,
+        "atk": 1,
+        "hp": 3,
+        "effects": [],
+        "text": "防壁",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 15,
+        "cumulativeCost": 10
+      },
+      {
+        "cardId": "neu_u06",
+        "name": "木盾の番人",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "unit",
+        "level": 3,
+        "cost": 2,
+        "atk": 1,
+        "hp": 3,
+        "effects": [],
+        "text": "防壁",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 20,
+        "cumulativeCost": 25
+      },
+      {
+        "cardId": "neu_u06",
+        "name": "木盾の番人",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "unit",
+        "level": 4,
+        "cost": 2,
+        "atk": 1,
+        "hp": 3,
+        "effects": [],
+        "text": "防壁",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 30,
+        "cumulativeCost": 45
+      },
+      {
+        "cardId": "neu_u06",
+        "name": "木盾の番人",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "unit",
+        "level": 5,
+        "cost": 2,
+        "atk": 1,
+        "hp": 4,
+        "effects": [],
+        "text": "防壁",
+        "diffFromPrev": "HP+1",
+        "costToNext": 30,
+        "cumulativeCost": 75
+      },
+      {
+        "cardId": "neu_u06",
+        "name": "木盾の番人",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "unit",
+        "level": 6,
+        "cost": 2,
+        "atk": 1,
+        "hp": 4,
+        "effects": [],
+        "text": "防壁",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 35,
+        "cumulativeCost": 105
+      },
+      {
+        "cardId": "neu_u06",
+        "name": "木盾の番人",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "unit",
+        "level": 7,
+        "cost": 2,
+        "atk": 1,
+        "hp": 4,
+        "effects": [],
+        "text": "防壁",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 40,
+        "cumulativeCost": 140
+      },
+      {
+        "cardId": "neu_u06",
+        "name": "木盾の番人",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "unit",
+        "level": 8,
+        "cost": 2,
+        "atk": 1,
+        "hp": 4,
+        "effects": [],
+        "text": "防壁",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 50,
+        "cumulativeCost": 180
+      },
+      {
+        "cardId": "neu_u06",
+        "name": "木盾の番人",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "unit",
+        "level": 9,
+        "cost": 2,
+        "atk": 1,
+        "hp": 4,
+        "effects": [],
+        "text": "防壁",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 70,
+        "cumulativeCost": 230
+      },
+      {
+        "cardId": "neu_u06",
+        "name": "木盾の番人",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "unit",
+        "level": 10,
+        "cost": 2,
+        "atk": 1,
+        "hp": 5,
+        "effects": [],
+        "text": "防壁",
+        "diffFromPrev": "HP+1",
+        "costToNext": null,
+        "cumulativeCost": 300
+      }
+    ],
+    [
+      {
+        "cardId": "neu_u07",
+        "name": "書庫の守護者",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "unit",
+        "level": 1,
+        "cost": 3,
+        "atk": 1,
+        "hp": 5,
+        "effects": [],
+        "text": "防壁",
+        "diffFromPrev": "初期性能（現行と同一）",
+        "costToNext": 10,
+        "cumulativeCost": 0
+      },
+      {
+        "cardId": "neu_u07",
+        "name": "書庫の守護者",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "unit",
+        "level": 2,
+        "cost": 3,
+        "atk": 1,
+        "hp": 5,
+        "effects": [],
+        "text": "防壁",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 15,
+        "cumulativeCost": 10
+      },
+      {
+        "cardId": "neu_u07",
+        "name": "書庫の守護者",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "unit",
+        "level": 3,
+        "cost": 3,
+        "atk": 1,
+        "hp": 5,
+        "effects": [],
+        "text": "防壁",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 20,
+        "cumulativeCost": 25
+      },
+      {
+        "cardId": "neu_u07",
+        "name": "書庫の守護者",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "unit",
+        "level": 4,
+        "cost": 3,
+        "atk": 1,
+        "hp": 5,
+        "effects": [],
+        "text": "防壁",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 30,
+        "cumulativeCost": 45
+      },
+      {
+        "cardId": "neu_u07",
+        "name": "書庫の守護者",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "unit",
+        "level": 5,
+        "cost": 3,
+        "atk": 1,
+        "hp": 6,
+        "effects": [],
+        "text": "防壁",
+        "diffFromPrev": "HP+1",
+        "costToNext": 30,
+        "cumulativeCost": 75
+      },
+      {
+        "cardId": "neu_u07",
+        "name": "書庫の守護者",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "unit",
+        "level": 6,
+        "cost": 3,
+        "atk": 1,
+        "hp": 6,
+        "effects": [],
+        "text": "防壁",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 35,
+        "cumulativeCost": 105
+      },
+      {
+        "cardId": "neu_u07",
+        "name": "書庫の守護者",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "unit",
+        "level": 7,
+        "cost": 3,
+        "atk": 1,
+        "hp": 6,
+        "effects": [],
+        "text": "防壁",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 40,
+        "cumulativeCost": 140
+      },
+      {
+        "cardId": "neu_u07",
+        "name": "書庫の守護者",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "unit",
+        "level": 8,
+        "cost": 3,
+        "atk": 1,
+        "hp": 6,
+        "effects": [],
+        "text": "防壁",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 50,
+        "cumulativeCost": 180
+      },
+      {
+        "cardId": "neu_u07",
+        "name": "書庫の守護者",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "unit",
+        "level": 9,
+        "cost": 3,
+        "atk": 1,
+        "hp": 6,
+        "effects": [],
+        "text": "防壁",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 70,
+        "cumulativeCost": 230
+      },
+      {
+        "cardId": "neu_u07",
+        "name": "書庫の守護者",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "unit",
+        "level": 10,
+        "cost": 3,
+        "atk": 1,
+        "hp": 7,
+        "effects": [],
+        "text": "防壁",
+        "diffFromPrev": "HP+1",
+        "costToNext": null,
+        "cumulativeCost": 300
+      }
+    ],
+    [
+      {
+        "cardId": "neu_u08",
+        "name": "旅の魔法使い",
+        "rarity": "R",
+        "faction": "neutral",
+        "kind": "unit",
+        "level": 1,
+        "cost": 5,
+        "atk": 3,
+        "hp": 4,
+        "effects": [
+          {
+            "trigger": "onSummon",
+            "target": "otherAllies",
+            "condition": null,
+            "effect": "buffAtk",
+            "value": 1,
+            "value2": 0
+          }
+        ],
+        "text": "登場時：他の味方ユニット全体の攻撃力+1",
+        "diffFromPrev": "初期性能（現行と同一）",
+        "costToNext": 20,
+        "cumulativeCost": 0
+      },
+      {
+        "cardId": "neu_u08",
+        "name": "旅の魔法使い",
+        "rarity": "R",
+        "faction": "neutral",
+        "kind": "unit",
+        "level": 2,
+        "cost": 5,
+        "atk": 3,
+        "hp": 4,
+        "effects": [
+          {
+            "trigger": "onSummon",
+            "target": "otherAllies",
+            "condition": null,
+            "effect": "buffAtk",
+            "value": 1,
+            "value2": 0
+          }
+        ],
+        "text": "登場時：他の味方ユニット全体の攻撃力+1",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 30,
+        "cumulativeCost": 20
+      },
+      {
+        "cardId": "neu_u08",
+        "name": "旅の魔法使い",
+        "rarity": "R",
+        "faction": "neutral",
+        "kind": "unit",
+        "level": 3,
+        "cost": 5,
+        "atk": 3,
+        "hp": 4,
+        "effects": [
+          {
+            "trigger": "onSummon",
+            "target": "otherAllies",
+            "condition": null,
+            "effect": "buffAtk",
+            "value": 1,
+            "value2": 0
+          }
+        ],
+        "text": "登場時：他の味方ユニット全体の攻撃力+1",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 40,
+        "cumulativeCost": 50
+      },
+      {
+        "cardId": "neu_u08",
+        "name": "旅の魔法使い",
+        "rarity": "R",
+        "faction": "neutral",
+        "kind": "unit",
+        "level": 4,
+        "cost": 5,
+        "atk": 3,
+        "hp": 4,
+        "effects": [
+          {
+            "trigger": "onSummon",
+            "target": "otherAllies",
+            "condition": null,
+            "effect": "buffAtk",
+            "value": 1,
+            "value2": 0
+          }
+        ],
+        "text": "登場時：他の味方ユニット全体の攻撃力+1",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 60,
+        "cumulativeCost": 90
+      },
+      {
+        "cardId": "neu_u08",
+        "name": "旅の魔法使い",
+        "rarity": "R",
+        "faction": "neutral",
+        "kind": "unit",
+        "level": 5,
+        "cost": 5,
+        "atk": 3,
+        "hp": 5,
+        "effects": [
+          {
+            "trigger": "onSummon",
+            "target": "otherAllies",
+            "condition": null,
+            "effect": "buffAtk",
+            "value": 1,
+            "value2": 0
+          }
+        ],
+        "text": "登場時：他の味方ユニット全体の攻撃力+1",
+        "diffFromPrev": "HP+1",
+        "costToNext": 60,
+        "cumulativeCost": 150
+      },
+      {
+        "cardId": "neu_u08",
+        "name": "旅の魔法使い",
+        "rarity": "R",
+        "faction": "neutral",
+        "kind": "unit",
+        "level": 6,
+        "cost": 5,
+        "atk": 3,
+        "hp": 5,
+        "effects": [
+          {
+            "trigger": "onSummon",
+            "target": "otherAllies",
+            "condition": null,
+            "effect": "buffAtk",
+            "value": 1,
+            "value2": 0
+          }
+        ],
+        "text": "登場時：他の味方ユニット全体の攻撃力+1",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 70,
+        "cumulativeCost": 210
+      },
+      {
+        "cardId": "neu_u08",
+        "name": "旅の魔法使い",
+        "rarity": "R",
+        "faction": "neutral",
+        "kind": "unit",
+        "level": 7,
+        "cost": 5,
+        "atk": 3,
+        "hp": 5,
+        "effects": [
+          {
+            "trigger": "onSummon",
+            "target": "otherAllies",
+            "condition": null,
+            "effect": "buffAtk",
+            "value": 1,
+            "value2": 0
+          }
+        ],
+        "text": "登場時：他の味方ユニット全体の攻撃力+1",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 80,
+        "cumulativeCost": 280
+      },
+      {
+        "cardId": "neu_u08",
+        "name": "旅の魔法使い",
+        "rarity": "R",
+        "faction": "neutral",
+        "kind": "unit",
+        "level": 8,
+        "cost": 5,
+        "atk": 3,
+        "hp": 5,
+        "effects": [
+          {
+            "trigger": "onSummon",
+            "target": "otherAllies",
+            "condition": null,
+            "effect": "buffAtk",
+            "value": 1,
+            "value2": 0
+          }
+        ],
+        "text": "登場時：他の味方ユニット全体の攻撃力+1",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 100,
+        "cumulativeCost": 360
+      },
+      {
+        "cardId": "neu_u08",
+        "name": "旅の魔法使い",
+        "rarity": "R",
+        "faction": "neutral",
+        "kind": "unit",
+        "level": 9,
+        "cost": 5,
+        "atk": 3,
+        "hp": 5,
+        "effects": [
+          {
+            "trigger": "onSummon",
+            "target": "otherAllies",
+            "condition": null,
+            "effect": "buffAtk",
+            "value": 1,
+            "value2": 0
+          }
+        ],
+        "text": "登場時：他の味方ユニット全体の攻撃力+1",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 140,
+        "cumulativeCost": 460
+      },
+      {
+        "cardId": "neu_u08",
+        "name": "旅の魔法使い",
+        "rarity": "R",
+        "faction": "neutral",
+        "kind": "unit",
+        "level": 10,
+        "cost": 5,
+        "atk": 4,
+        "hp": 5,
+        "effects": [
+          {
+            "trigger": "onSummon",
+            "target": "otherAllies",
+            "condition": null,
+            "effect": "buffAtk",
+            "value": 1,
+            "value2": 1
+          }
+        ],
+        "text": "登場時：他の味方ユニット全体を+1/+1",
+        "diffFromPrev": "攻撃力+1・効果量2+1",
+        "costToNext": null,
+        "cumulativeCost": 600
+      }
+    ],
+    [
+      {
+        "cardId": "neu_u09",
+        "name": "星灯の騎士",
+        "rarity": "SR",
+        "faction": "neutral",
+        "kind": "unit",
+        "level": 1,
+        "cost": 6,
+        "atk": 5,
+        "hp": 6,
+        "effects": [
+          {
+            "trigger": "onSummon",
+            "target": "selfLeader",
+            "condition": null,
+            "effect": "healLeader",
+            "value": 3,
+            "value2": 0
+          }
+        ],
+        "text": "防壁。登場時：自分のリーダーHPを3回復",
+        "diffFromPrev": "初期性能（現行と同一）",
+        "costToNext": 40,
+        "cumulativeCost": 0
+      },
+      {
+        "cardId": "neu_u09",
+        "name": "星灯の騎士",
+        "rarity": "SR",
+        "faction": "neutral",
+        "kind": "unit",
+        "level": 2,
+        "cost": 6,
+        "atk": 5,
+        "hp": 6,
+        "effects": [
+          {
+            "trigger": "onSummon",
+            "target": "selfLeader",
+            "condition": null,
+            "effect": "healLeader",
+            "value": 3,
+            "value2": 0
+          }
+        ],
+        "text": "防壁。登場時：自分のリーダーHPを3回復",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 60,
+        "cumulativeCost": 40
+      },
+      {
+        "cardId": "neu_u09",
+        "name": "星灯の騎士",
+        "rarity": "SR",
+        "faction": "neutral",
+        "kind": "unit",
+        "level": 3,
+        "cost": 6,
+        "atk": 5,
+        "hp": 6,
+        "effects": [
+          {
+            "trigger": "onSummon",
+            "target": "selfLeader",
+            "condition": null,
+            "effect": "healLeader",
+            "value": 3,
+            "value2": 0
+          }
+        ],
+        "text": "防壁。登場時：自分のリーダーHPを3回復",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 80,
+        "cumulativeCost": 100
+      },
+      {
+        "cardId": "neu_u09",
+        "name": "星灯の騎士",
+        "rarity": "SR",
+        "faction": "neutral",
+        "kind": "unit",
+        "level": 4,
+        "cost": 6,
+        "atk": 5,
+        "hp": 6,
+        "effects": [
+          {
+            "trigger": "onSummon",
+            "target": "selfLeader",
+            "condition": null,
+            "effect": "healLeader",
+            "value": 3,
+            "value2": 0
+          }
+        ],
+        "text": "防壁。登場時：自分のリーダーHPを3回復",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 120,
+        "cumulativeCost": 180
+      },
+      {
+        "cardId": "neu_u09",
+        "name": "星灯の騎士",
+        "rarity": "SR",
+        "faction": "neutral",
+        "kind": "unit",
+        "level": 5,
+        "cost": 6,
+        "atk": 5,
+        "hp": 7,
+        "effects": [
+          {
+            "trigger": "onSummon",
+            "target": "selfLeader",
+            "condition": null,
+            "effect": "healLeader",
+            "value": 3,
+            "value2": 0
+          }
+        ],
+        "text": "防壁。登場時：自分のリーダーHPを3回復",
+        "diffFromPrev": "HP+1",
+        "costToNext": 120,
+        "cumulativeCost": 300
+      },
+      {
+        "cardId": "neu_u09",
+        "name": "星灯の騎士",
+        "rarity": "SR",
+        "faction": "neutral",
+        "kind": "unit",
+        "level": 6,
+        "cost": 6,
+        "atk": 5,
+        "hp": 7,
+        "effects": [
+          {
+            "trigger": "onSummon",
+            "target": "selfLeader",
+            "condition": null,
+            "effect": "healLeader",
+            "value": 3,
+            "value2": 0
+          }
+        ],
+        "text": "防壁。登場時：自分のリーダーHPを3回復",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 140,
+        "cumulativeCost": 420
+      },
+      {
+        "cardId": "neu_u09",
+        "name": "星灯の騎士",
+        "rarity": "SR",
+        "faction": "neutral",
+        "kind": "unit",
+        "level": 7,
+        "cost": 6,
+        "atk": 5,
+        "hp": 7,
+        "effects": [
+          {
+            "trigger": "onSummon",
+            "target": "selfLeader",
+            "condition": null,
+            "effect": "healLeader",
+            "value": 3,
+            "value2": 0
+          }
+        ],
+        "text": "防壁。登場時：自分のリーダーHPを3回復",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 160,
+        "cumulativeCost": 560
+      },
+      {
+        "cardId": "neu_u09",
+        "name": "星灯の騎士",
+        "rarity": "SR",
+        "faction": "neutral",
+        "kind": "unit",
+        "level": 8,
+        "cost": 6,
+        "atk": 5,
+        "hp": 7,
+        "effects": [
+          {
+            "trigger": "onSummon",
+            "target": "selfLeader",
+            "condition": null,
+            "effect": "healLeader",
+            "value": 3,
+            "value2": 0
+          }
+        ],
+        "text": "防壁。登場時：自分のリーダーHPを3回復",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 200,
+        "cumulativeCost": 720
+      },
+      {
+        "cardId": "neu_u09",
+        "name": "星灯の騎士",
+        "rarity": "SR",
+        "faction": "neutral",
+        "kind": "unit",
+        "level": 9,
+        "cost": 6,
+        "atk": 5,
+        "hp": 7,
+        "effects": [
+          {
+            "trigger": "onSummon",
+            "target": "selfLeader",
+            "condition": null,
+            "effect": "healLeader",
+            "value": 3,
+            "value2": 0
+          }
+        ],
+        "text": "防壁。登場時：自分のリーダーHPを3回復",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 280,
+        "cumulativeCost": 920
+      },
+      {
+        "cardId": "neu_u09",
+        "name": "星灯の騎士",
+        "rarity": "SR",
+        "faction": "neutral",
+        "kind": "unit",
+        "level": 10,
+        "cost": 6,
+        "atk": 6,
+        "hp": 7,
+        "effects": [
+          {
+            "trigger": "onSummon",
+            "target": "selfLeader",
+            "condition": null,
+            "effect": "healLeader",
+            "value": 5,
+            "value2": 0
+          }
+        ],
+        "text": "防壁。登場時：自分のリーダーHPを5回復",
+        "diffFromPrev": "攻撃力+1・効果量+1・効果量+1",
+        "costToNext": null,
+        "cumulativeCost": 1200
+      }
+    ],
+    [
+      {
+        "cardId": "neu_s01",
+        "name": "インクの一閃",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "spell",
+        "level": 1,
+        "cost": 1,
+        "atk": null,
+        "hp": null,
+        "effects": [
+          {
+            "trigger": "onPlay",
+            "target": "enemyUnit",
+            "condition": null,
+            "effect": "damage",
+            "value": 2,
+            "value2": 0
+          }
+        ],
+        "text": "敵ユニット1体に2ダメージ",
+        "diffFromPrev": "初期性能（現行と同一）",
+        "costToNext": 10,
+        "cumulativeCost": 0
+      },
+      {
+        "cardId": "neu_s01",
+        "name": "インクの一閃",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "spell",
+        "level": 2,
+        "cost": 1,
+        "atk": null,
+        "hp": null,
+        "effects": [
+          {
+            "trigger": "onPlay",
+            "target": "enemyUnit",
+            "condition": null,
+            "effect": "damage",
+            "value": 2,
+            "value2": 0
+          }
+        ],
+        "text": "敵ユニット1体に2ダメージ",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 15,
+        "cumulativeCost": 10
+      },
+      {
+        "cardId": "neu_s01",
+        "name": "インクの一閃",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "spell",
+        "level": 3,
+        "cost": 1,
+        "atk": null,
+        "hp": null,
+        "effects": [
+          {
+            "trigger": "onPlay",
+            "target": "enemyUnit",
+            "condition": null,
+            "effect": "damage",
+            "value": 2,
+            "value2": 0
+          }
+        ],
+        "text": "敵ユニット1体に2ダメージ",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 20,
+        "cumulativeCost": 25
+      },
+      {
+        "cardId": "neu_s01",
+        "name": "インクの一閃",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "spell",
+        "level": 4,
+        "cost": 1,
+        "atk": null,
+        "hp": null,
+        "effects": [
+          {
+            "trigger": "onPlay",
+            "target": "enemyUnit",
+            "condition": null,
+            "effect": "damage",
+            "value": 2,
+            "value2": 0
+          }
+        ],
+        "text": "敵ユニット1体に2ダメージ",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 30,
+        "cumulativeCost": 45
+      },
+      {
+        "cardId": "neu_s01",
+        "name": "インクの一閃",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "spell",
+        "level": 5,
+        "cost": 1,
+        "atk": null,
+        "hp": null,
+        "effects": [
+          {
+            "trigger": "onPlay",
+            "target": "enemyUnit",
+            "condition": null,
+            "effect": "damage",
+            "value": 3,
+            "value2": 0
+          }
+        ],
+        "text": "敵ユニット1体に3ダメージ",
+        "diffFromPrev": "効果量+1",
+        "costToNext": 30,
+        "cumulativeCost": 75
+      },
+      {
+        "cardId": "neu_s01",
+        "name": "インクの一閃",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "spell",
+        "level": 6,
+        "cost": 1,
+        "atk": null,
+        "hp": null,
+        "effects": [
+          {
+            "trigger": "onPlay",
+            "target": "enemyUnit",
+            "condition": null,
+            "effect": "damage",
+            "value": 3,
+            "value2": 0
+          }
+        ],
+        "text": "敵ユニット1体に3ダメージ",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 35,
+        "cumulativeCost": 105
+      },
+      {
+        "cardId": "neu_s01",
+        "name": "インクの一閃",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "spell",
+        "level": 7,
+        "cost": 1,
+        "atk": null,
+        "hp": null,
+        "effects": [
+          {
+            "trigger": "onPlay",
+            "target": "enemyUnit",
+            "condition": null,
+            "effect": "damage",
+            "value": 3,
+            "value2": 0
+          }
+        ],
+        "text": "敵ユニット1体に3ダメージ",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 40,
+        "cumulativeCost": 140
+      },
+      {
+        "cardId": "neu_s01",
+        "name": "インクの一閃",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "spell",
+        "level": 8,
+        "cost": 1,
+        "atk": null,
+        "hp": null,
+        "effects": [
+          {
+            "trigger": "onPlay",
+            "target": "enemyUnit",
+            "condition": null,
+            "effect": "damage",
+            "value": 3,
+            "value2": 0
+          }
+        ],
+        "text": "敵ユニット1体に3ダメージ",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 50,
+        "cumulativeCost": 180
+      },
+      {
+        "cardId": "neu_s01",
+        "name": "インクの一閃",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "spell",
+        "level": 9,
+        "cost": 1,
+        "atk": null,
+        "hp": null,
+        "effects": [
+          {
+            "trigger": "onPlay",
+            "target": "enemyUnit",
+            "condition": null,
+            "effect": "damage",
+            "value": 3,
+            "value2": 0
+          }
+        ],
+        "text": "敵ユニット1体に3ダメージ",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 70,
+        "cumulativeCost": 230
+      },
+      {
+        "cardId": "neu_s01",
+        "name": "インクの一閃",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "spell",
+        "level": 10,
+        "cost": 1,
+        "atk": null,
+        "hp": null,
+        "effects": [
+          {
+            "trigger": "onPlay",
+            "target": "enemyUnit",
+            "condition": null,
+            "effect": "damage",
+            "value": 4,
+            "value2": 0
+          }
+        ],
+        "text": "敵ユニット1体に4ダメージ",
+        "diffFromPrev": "効果量+1",
+        "costToNext": null,
+        "cumulativeCost": 300
+      }
+    ],
+    [
+      {
+        "cardId": "neu_s02",
+        "name": "ページの嵐",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "spell",
+        "level": 1,
+        "cost": 4,
+        "atk": null,
+        "hp": null,
+        "effects": [
+          {
+            "trigger": "onPlay",
+            "target": "allEnemyUnits",
+            "condition": null,
+            "effect": "damage",
+            "value": 2,
+            "value2": 0
+          }
+        ],
+        "text": "敵ユニット全体に2ダメージ",
+        "diffFromPrev": "初期性能（現行と同一）",
+        "costToNext": 10,
+        "cumulativeCost": 0
+      },
+      {
+        "cardId": "neu_s02",
+        "name": "ページの嵐",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "spell",
+        "level": 2,
+        "cost": 4,
+        "atk": null,
+        "hp": null,
+        "effects": [
+          {
+            "trigger": "onPlay",
+            "target": "allEnemyUnits",
+            "condition": null,
+            "effect": "damage",
+            "value": 2,
+            "value2": 0
+          }
+        ],
+        "text": "敵ユニット全体に2ダメージ",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 15,
+        "cumulativeCost": 10
+      },
+      {
+        "cardId": "neu_s02",
+        "name": "ページの嵐",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "spell",
+        "level": 3,
+        "cost": 4,
+        "atk": null,
+        "hp": null,
+        "effects": [
+          {
+            "trigger": "onPlay",
+            "target": "allEnemyUnits",
+            "condition": null,
+            "effect": "damage",
+            "value": 2,
+            "value2": 0
+          }
+        ],
+        "text": "敵ユニット全体に2ダメージ",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 20,
+        "cumulativeCost": 25
+      },
+      {
+        "cardId": "neu_s02",
+        "name": "ページの嵐",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "spell",
+        "level": 4,
+        "cost": 4,
+        "atk": null,
+        "hp": null,
+        "effects": [
+          {
+            "trigger": "onPlay",
+            "target": "allEnemyUnits",
+            "condition": null,
+            "effect": "damage",
+            "value": 2,
+            "value2": 0
+          }
+        ],
+        "text": "敵ユニット全体に2ダメージ",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 30,
+        "cumulativeCost": 45
+      },
+      {
+        "cardId": "neu_s02",
+        "name": "ページの嵐",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "spell",
+        "level": 5,
+        "cost": 4,
+        "atk": null,
+        "hp": null,
+        "effects": [
+          {
+            "trigger": "onPlay",
+            "target": "allEnemyUnits",
+            "condition": null,
+            "effect": "damage",
+            "value": 2,
+            "value2": 0
+          }
+        ],
+        "text": "敵ユニット全体に2ダメージ",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 30,
+        "cumulativeCost": 75
+      },
+      {
+        "cardId": "neu_s02",
+        "name": "ページの嵐",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "spell",
+        "level": 6,
+        "cost": 4,
+        "atk": null,
+        "hp": null,
+        "effects": [
+          {
+            "trigger": "onPlay",
+            "target": "allEnemyUnits",
+            "condition": null,
+            "effect": "damage",
+            "value": 2,
+            "value2": 0
+          }
+        ],
+        "text": "敵ユニット全体に2ダメージ",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 35,
+        "cumulativeCost": 105
+      },
+      {
+        "cardId": "neu_s02",
+        "name": "ページの嵐",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "spell",
+        "level": 7,
+        "cost": 4,
+        "atk": null,
+        "hp": null,
+        "effects": [
+          {
+            "trigger": "onPlay",
+            "target": "allEnemyUnits",
+            "condition": null,
+            "effect": "damage",
+            "value": 2,
+            "value2": 0
+          }
+        ],
+        "text": "敵ユニット全体に2ダメージ",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 40,
+        "cumulativeCost": 140
+      },
+      {
+        "cardId": "neu_s02",
+        "name": "ページの嵐",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "spell",
+        "level": 8,
+        "cost": 4,
+        "atk": null,
+        "hp": null,
+        "effects": [
+          {
+            "trigger": "onPlay",
+            "target": "allEnemyUnits",
+            "condition": null,
+            "effect": "damage",
+            "value": 2,
+            "value2": 0
+          }
+        ],
+        "text": "敵ユニット全体に2ダメージ",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 50,
+        "cumulativeCost": 180
+      },
+      {
+        "cardId": "neu_s02",
+        "name": "ページの嵐",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "spell",
+        "level": 9,
+        "cost": 4,
+        "atk": null,
+        "hp": null,
+        "effects": [
+          {
+            "trigger": "onPlay",
+            "target": "allEnemyUnits",
+            "condition": null,
+            "effect": "damage",
+            "value": 2,
+            "value2": 0
+          }
+        ],
+        "text": "敵ユニット全体に2ダメージ",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 70,
+        "cumulativeCost": 230
+      },
+      {
+        "cardId": "neu_s02",
+        "name": "ページの嵐",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "spell",
+        "level": 10,
+        "cost": 4,
+        "atk": null,
+        "hp": null,
+        "effects": [
+          {
+            "trigger": "onPlay",
+            "target": "allEnemyUnits",
+            "condition": null,
+            "effect": "damage",
+            "value": 3,
+            "value2": 0
+          }
+        ],
+        "text": "敵ユニット全体に3ダメージ",
+        "diffFromPrev": "効果量+1",
+        "costToNext": null,
+        "cumulativeCost": 300
+      }
+    ],
+    [
+      {
+        "cardId": "neu_s03",
+        "name": "星の加護",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "spell",
+        "level": 1,
+        "cost": 2,
+        "atk": null,
+        "hp": null,
+        "effects": [
+          {
+            "trigger": "onPlay",
+            "target": "allyUnit",
+            "condition": null,
+            "effect": "buff",
+            "value": 2,
+            "value2": 2
+          }
+        ],
+        "text": "味方ユニット1体を+2/+2",
+        "diffFromPrev": "初期性能（現行と同一）",
+        "costToNext": 10,
+        "cumulativeCost": 0
+      },
+      {
+        "cardId": "neu_s03",
+        "name": "星の加護",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "spell",
+        "level": 2,
+        "cost": 2,
+        "atk": null,
+        "hp": null,
+        "effects": [
+          {
+            "trigger": "onPlay",
+            "target": "allyUnit",
+            "condition": null,
+            "effect": "buff",
+            "value": 2,
+            "value2": 2
+          }
+        ],
+        "text": "味方ユニット1体を+2/+2",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 15,
+        "cumulativeCost": 10
+      },
+      {
+        "cardId": "neu_s03",
+        "name": "星の加護",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "spell",
+        "level": 3,
+        "cost": 2,
+        "atk": null,
+        "hp": null,
+        "effects": [
+          {
+            "trigger": "onPlay",
+            "target": "allyUnit",
+            "condition": null,
+            "effect": "buff",
+            "value": 2,
+            "value2": 2
+          }
+        ],
+        "text": "味方ユニット1体を+2/+2",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 20,
+        "cumulativeCost": 25
+      },
+      {
+        "cardId": "neu_s03",
+        "name": "星の加護",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "spell",
+        "level": 4,
+        "cost": 2,
+        "atk": null,
+        "hp": null,
+        "effects": [
+          {
+            "trigger": "onPlay",
+            "target": "allyUnit",
+            "condition": null,
+            "effect": "buff",
+            "value": 2,
+            "value2": 2
+          }
+        ],
+        "text": "味方ユニット1体を+2/+2",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 30,
+        "cumulativeCost": 45
+      },
+      {
+        "cardId": "neu_s03",
+        "name": "星の加護",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "spell",
+        "level": 5,
+        "cost": 2,
+        "atk": null,
+        "hp": null,
+        "effects": [
+          {
+            "trigger": "onPlay",
+            "target": "allyUnit",
+            "condition": null,
+            "effect": "buff",
+            "value": 3,
+            "value2": 2
+          }
+        ],
+        "text": "味方ユニット1体を+3/+2",
+        "diffFromPrev": "効果量+1",
+        "costToNext": 30,
+        "cumulativeCost": 75
+      },
+      {
+        "cardId": "neu_s03",
+        "name": "星の加護",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "spell",
+        "level": 6,
+        "cost": 2,
+        "atk": null,
+        "hp": null,
+        "effects": [
+          {
+            "trigger": "onPlay",
+            "target": "allyUnit",
+            "condition": null,
+            "effect": "buff",
+            "value": 3,
+            "value2": 2
+          }
+        ],
+        "text": "味方ユニット1体を+3/+2",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 35,
+        "cumulativeCost": 105
+      },
+      {
+        "cardId": "neu_s03",
+        "name": "星の加護",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "spell",
+        "level": 7,
+        "cost": 2,
+        "atk": null,
+        "hp": null,
+        "effects": [
+          {
+            "trigger": "onPlay",
+            "target": "allyUnit",
+            "condition": null,
+            "effect": "buff",
+            "value": 3,
+            "value2": 2
+          }
+        ],
+        "text": "味方ユニット1体を+3/+2",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 40,
+        "cumulativeCost": 140
+      },
+      {
+        "cardId": "neu_s03",
+        "name": "星の加護",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "spell",
+        "level": 8,
+        "cost": 2,
+        "atk": null,
+        "hp": null,
+        "effects": [
+          {
+            "trigger": "onPlay",
+            "target": "allyUnit",
+            "condition": null,
+            "effect": "buff",
+            "value": 3,
+            "value2": 2
+          }
+        ],
+        "text": "味方ユニット1体を+3/+2",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 50,
+        "cumulativeCost": 180
+      },
+      {
+        "cardId": "neu_s03",
+        "name": "星の加護",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "spell",
+        "level": 9,
+        "cost": 2,
+        "atk": null,
+        "hp": null,
+        "effects": [
+          {
+            "trigger": "onPlay",
+            "target": "allyUnit",
+            "condition": null,
+            "effect": "buff",
+            "value": 3,
+            "value2": 2
+          }
+        ],
+        "text": "味方ユニット1体を+3/+2",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 70,
+        "cumulativeCost": 230
+      },
+      {
+        "cardId": "neu_s03",
+        "name": "星の加護",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "spell",
+        "level": 10,
+        "cost": 2,
+        "atk": null,
+        "hp": null,
+        "effects": [
+          {
+            "trigger": "onPlay",
+            "target": "allyUnit",
+            "condition": null,
+            "effect": "buff",
+            "value": 3,
+            "value2": 3
+          }
+        ],
+        "text": "味方ユニット1体を+3/+3",
+        "diffFromPrev": "効果量2+1",
+        "costToNext": null,
+        "cumulativeCost": 300
+      }
+    ],
+    [
+      {
+        "cardId": "neu_s04",
+        "name": "癒しのしおり",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "spell",
+        "level": 1,
+        "cost": 3,
+        "atk": null,
+        "hp": null,
+        "effects": [
+          {
+            "trigger": "onPlay",
+            "target": "selfLeader",
+            "condition": null,
+            "effect": "healLeader",
+            "value": 4,
+            "value2": 0
+          }
+        ],
+        "text": "自分のリーダーHPを4回復",
+        "diffFromPrev": "初期性能（現行と同一）",
+        "costToNext": 10,
+        "cumulativeCost": 0
+      },
+      {
+        "cardId": "neu_s04",
+        "name": "癒しのしおり",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "spell",
+        "level": 2,
+        "cost": 3,
+        "atk": null,
+        "hp": null,
+        "effects": [
+          {
+            "trigger": "onPlay",
+            "target": "selfLeader",
+            "condition": null,
+            "effect": "healLeader",
+            "value": 4,
+            "value2": 0
+          }
+        ],
+        "text": "自分のリーダーHPを4回復",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 15,
+        "cumulativeCost": 10
+      },
+      {
+        "cardId": "neu_s04",
+        "name": "癒しのしおり",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "spell",
+        "level": 3,
+        "cost": 3,
+        "atk": null,
+        "hp": null,
+        "effects": [
+          {
+            "trigger": "onPlay",
+            "target": "selfLeader",
+            "condition": null,
+            "effect": "healLeader",
+            "value": 4,
+            "value2": 0
+          }
+        ],
+        "text": "自分のリーダーHPを4回復",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 20,
+        "cumulativeCost": 25
+      },
+      {
+        "cardId": "neu_s04",
+        "name": "癒しのしおり",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "spell",
+        "level": 4,
+        "cost": 3,
+        "atk": null,
+        "hp": null,
+        "effects": [
+          {
+            "trigger": "onPlay",
+            "target": "selfLeader",
+            "condition": null,
+            "effect": "healLeader",
+            "value": 4,
+            "value2": 0
+          }
+        ],
+        "text": "自分のリーダーHPを4回復",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 30,
+        "cumulativeCost": 45
+      },
+      {
+        "cardId": "neu_s04",
+        "name": "癒しのしおり",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "spell",
+        "level": 5,
+        "cost": 3,
+        "atk": null,
+        "hp": null,
+        "effects": [
+          {
+            "trigger": "onPlay",
+            "target": "selfLeader",
+            "condition": null,
+            "effect": "healLeader",
+            "value": 5,
+            "value2": 0
+          }
+        ],
+        "text": "自分のリーダーHPを5回復",
+        "diffFromPrev": "効果量+1",
+        "costToNext": 30,
+        "cumulativeCost": 75
+      },
+      {
+        "cardId": "neu_s04",
+        "name": "癒しのしおり",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "spell",
+        "level": 6,
+        "cost": 3,
+        "atk": null,
+        "hp": null,
+        "effects": [
+          {
+            "trigger": "onPlay",
+            "target": "selfLeader",
+            "condition": null,
+            "effect": "healLeader",
+            "value": 5,
+            "value2": 0
+          }
+        ],
+        "text": "自分のリーダーHPを5回復",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 35,
+        "cumulativeCost": 105
+      },
+      {
+        "cardId": "neu_s04",
+        "name": "癒しのしおり",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "spell",
+        "level": 7,
+        "cost": 3,
+        "atk": null,
+        "hp": null,
+        "effects": [
+          {
+            "trigger": "onPlay",
+            "target": "selfLeader",
+            "condition": null,
+            "effect": "healLeader",
+            "value": 5,
+            "value2": 0
+          }
+        ],
+        "text": "自分のリーダーHPを5回復",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 40,
+        "cumulativeCost": 140
+      },
+      {
+        "cardId": "neu_s04",
+        "name": "癒しのしおり",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "spell",
+        "level": 8,
+        "cost": 3,
+        "atk": null,
+        "hp": null,
+        "effects": [
+          {
+            "trigger": "onPlay",
+            "target": "selfLeader",
+            "condition": null,
+            "effect": "healLeader",
+            "value": 5,
+            "value2": 0
+          }
+        ],
+        "text": "自分のリーダーHPを5回復",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 50,
+        "cumulativeCost": 180
+      },
+      {
+        "cardId": "neu_s04",
+        "name": "癒しのしおり",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "spell",
+        "level": 9,
+        "cost": 3,
+        "atk": null,
+        "hp": null,
+        "effects": [
+          {
+            "trigger": "onPlay",
+            "target": "selfLeader",
+            "condition": null,
+            "effect": "healLeader",
+            "value": 5,
+            "value2": 0
+          }
+        ],
+        "text": "自分のリーダーHPを5回復",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 70,
+        "cumulativeCost": 230
+      },
+      {
+        "cardId": "neu_s04",
+        "name": "癒しのしおり",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "spell",
+        "level": 10,
+        "cost": 3,
+        "atk": null,
+        "hp": null,
+        "effects": [
+          {
+            "trigger": "onPlay",
+            "target": "selfLeader",
+            "condition": null,
+            "effect": "healLeader",
+            "value": 6,
+            "value2": 0
+          }
+        ],
+        "text": "自分のリーダーHPを6回復",
+        "diffFromPrev": "効果量+1",
+        "costToNext": null,
+        "cumulativeCost": 300
+      }
+    ],
+    [
+      {
+        "cardId": "neu_s05",
+        "name": "次のページ",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "spell",
+        "level": 1,
+        "cost": 3,
+        "atk": null,
+        "hp": null,
+        "effects": [
+          {
+            "trigger": "onPlay",
+            "target": "none",
+            "condition": null,
+            "effect": "draw",
+            "value": 2,
+            "value2": 0
+          }
+        ],
+        "text": "カードを2枚引く",
+        "diffFromPrev": "初期性能（現行と同一）",
+        "costToNext": 10,
+        "cumulativeCost": 0
+      },
+      {
+        "cardId": "neu_s05",
+        "name": "次のページ",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "spell",
+        "level": 2,
+        "cost": 3,
+        "atk": null,
+        "hp": null,
+        "effects": [
+          {
+            "trigger": "onPlay",
+            "target": "none",
+            "condition": null,
+            "effect": "draw",
+            "value": 2,
+            "value2": 0
+          }
+        ],
+        "text": "カードを2枚引く",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 15,
+        "cumulativeCost": 10
+      },
+      {
+        "cardId": "neu_s05",
+        "name": "次のページ",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "spell",
+        "level": 3,
+        "cost": 3,
+        "atk": null,
+        "hp": null,
+        "effects": [
+          {
+            "trigger": "onPlay",
+            "target": "none",
+            "condition": null,
+            "effect": "draw",
+            "value": 2,
+            "value2": 0
+          }
+        ],
+        "text": "カードを2枚引く",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 20,
+        "cumulativeCost": 25
+      },
+      {
+        "cardId": "neu_s05",
+        "name": "次のページ",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "spell",
+        "level": 4,
+        "cost": 3,
+        "atk": null,
+        "hp": null,
+        "effects": [
+          {
+            "trigger": "onPlay",
+            "target": "none",
+            "condition": null,
+            "effect": "draw",
+            "value": 2,
+            "value2": 0
+          }
+        ],
+        "text": "カードを2枚引く",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 30,
+        "cumulativeCost": 45
+      },
+      {
+        "cardId": "neu_s05",
+        "name": "次のページ",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "spell",
+        "level": 5,
+        "cost": 3,
+        "atk": null,
+        "hp": null,
+        "effects": [
+          {
+            "trigger": "onPlay",
+            "target": "none",
+            "condition": null,
+            "effect": "draw",
+            "value": 2,
+            "value2": 0
+          }
+        ],
+        "text": "カードを2枚引く",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 30,
+        "cumulativeCost": 75
+      },
+      {
+        "cardId": "neu_s05",
+        "name": "次のページ",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "spell",
+        "level": 6,
+        "cost": 3,
+        "atk": null,
+        "hp": null,
+        "effects": [
+          {
+            "trigger": "onPlay",
+            "target": "none",
+            "condition": null,
+            "effect": "draw",
+            "value": 2,
+            "value2": 0
+          }
+        ],
+        "text": "カードを2枚引く",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 35,
+        "cumulativeCost": 105
+      },
+      {
+        "cardId": "neu_s05",
+        "name": "次のページ",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "spell",
+        "level": 7,
+        "cost": 3,
+        "atk": null,
+        "hp": null,
+        "effects": [
+          {
+            "trigger": "onPlay",
+            "target": "none",
+            "condition": null,
+            "effect": "draw",
+            "value": 2,
+            "value2": 0
+          }
+        ],
+        "text": "カードを2枚引く",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 40,
+        "cumulativeCost": 140
+      },
+      {
+        "cardId": "neu_s05",
+        "name": "次のページ",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "spell",
+        "level": 8,
+        "cost": 3,
+        "atk": null,
+        "hp": null,
+        "effects": [
+          {
+            "trigger": "onPlay",
+            "target": "none",
+            "condition": null,
+            "effect": "draw",
+            "value": 2,
+            "value2": 0
+          }
+        ],
+        "text": "カードを2枚引く",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 50,
+        "cumulativeCost": 180
+      },
+      {
+        "cardId": "neu_s05",
+        "name": "次のページ",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "spell",
+        "level": 9,
+        "cost": 3,
+        "atk": null,
+        "hp": null,
+        "effects": [
+          {
+            "trigger": "onPlay",
+            "target": "none",
+            "condition": null,
+            "effect": "draw",
+            "value": 2,
+            "value2": 0
+          }
+        ],
+        "text": "カードを2枚引く",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 70,
+        "cumulativeCost": 230
+      },
+      {
+        "cardId": "neu_s05",
+        "name": "次のページ",
+        "rarity": "N",
+        "faction": "neutral",
+        "kind": "spell",
+        "level": 10,
+        "cost": 2,
+        "atk": null,
+        "hp": null,
+        "effects": [
+          {
+            "trigger": "onPlay",
+            "target": "none",
+            "condition": null,
+            "effect": "draw",
+            "value": 2,
+            "value2": 0
+          }
+        ],
+        "text": "カードを2枚引く",
+        "diffFromPrev": "コスト-1",
+        "costToNext": null,
+        "cumulativeCost": 300
+      }
+    ],
+    [
+      {
+        "cardId": "neu_s06",
+        "name": "余白への退避",
+        "rarity": "R",
+        "faction": "neutral",
+        "kind": "spell",
+        "level": 1,
+        "cost": 3,
+        "atk": null,
+        "hp": null,
+        "effects": [
+          {
+            "trigger": "onPlay",
+            "target": "enemyUnit",
+            "condition": null,
+            "effect": "bounce",
+            "value": 0,
+            "value2": 0
+          }
+        ],
+        "text": "敵ユニット1体を所有者の手札に戻す",
+        "diffFromPrev": "初期性能（現行と同一）",
+        "costToNext": 20,
+        "cumulativeCost": 0
+      },
+      {
+        "cardId": "neu_s06",
+        "name": "余白への退避",
+        "rarity": "R",
+        "faction": "neutral",
+        "kind": "spell",
+        "level": 2,
+        "cost": 3,
+        "atk": null,
+        "hp": null,
+        "effects": [
+          {
+            "trigger": "onPlay",
+            "target": "enemyUnit",
+            "condition": null,
+            "effect": "bounce",
+            "value": 0,
+            "value2": 0
+          }
+        ],
+        "text": "敵ユニット1体を所有者の手札に戻す",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 30,
+        "cumulativeCost": 20
+      },
+      {
+        "cardId": "neu_s06",
+        "name": "余白への退避",
+        "rarity": "R",
+        "faction": "neutral",
+        "kind": "spell",
+        "level": 3,
+        "cost": 3,
+        "atk": null,
+        "hp": null,
+        "effects": [
+          {
+            "trigger": "onPlay",
+            "target": "enemyUnit",
+            "condition": null,
+            "effect": "bounce",
+            "value": 0,
+            "value2": 0
+          }
+        ],
+        "text": "敵ユニット1体を所有者の手札に戻す",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 40,
+        "cumulativeCost": 50
+      },
+      {
+        "cardId": "neu_s06",
+        "name": "余白への退避",
+        "rarity": "R",
+        "faction": "neutral",
+        "kind": "spell",
+        "level": 4,
+        "cost": 3,
+        "atk": null,
+        "hp": null,
+        "effects": [
+          {
+            "trigger": "onPlay",
+            "target": "enemyUnit",
+            "condition": null,
+            "effect": "bounce",
+            "value": 0,
+            "value2": 0
+          }
+        ],
+        "text": "敵ユニット1体を所有者の手札に戻す",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 60,
+        "cumulativeCost": 90
+      },
+      {
+        "cardId": "neu_s06",
+        "name": "余白への退避",
+        "rarity": "R",
+        "faction": "neutral",
+        "kind": "spell",
+        "level": 5,
+        "cost": 3,
+        "atk": null,
+        "hp": null,
+        "effects": [
+          {
+            "trigger": "onPlay",
+            "target": "enemyUnit",
+            "condition": null,
+            "effect": "bounce",
+            "value": 0,
+            "value2": 0
+          }
+        ],
+        "text": "敵ユニット1体を所有者の手札に戻す",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 60,
+        "cumulativeCost": 150
+      },
+      {
+        "cardId": "neu_s06",
+        "name": "余白への退避",
+        "rarity": "R",
+        "faction": "neutral",
+        "kind": "spell",
+        "level": 6,
+        "cost": 3,
+        "atk": null,
+        "hp": null,
+        "effects": [
+          {
+            "trigger": "onPlay",
+            "target": "enemyUnit",
+            "condition": null,
+            "effect": "bounce",
+            "value": 0,
+            "value2": 0
+          }
+        ],
+        "text": "敵ユニット1体を所有者の手札に戻す",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 70,
+        "cumulativeCost": 210
+      },
+      {
+        "cardId": "neu_s06",
+        "name": "余白への退避",
+        "rarity": "R",
+        "faction": "neutral",
+        "kind": "spell",
+        "level": 7,
+        "cost": 3,
+        "atk": null,
+        "hp": null,
+        "effects": [
+          {
+            "trigger": "onPlay",
+            "target": "enemyUnit",
+            "condition": null,
+            "effect": "bounce",
+            "value": 0,
+            "value2": 0
+          }
+        ],
+        "text": "敵ユニット1体を所有者の手札に戻す",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 80,
+        "cumulativeCost": 280
+      },
+      {
+        "cardId": "neu_s06",
+        "name": "余白への退避",
+        "rarity": "R",
+        "faction": "neutral",
+        "kind": "spell",
+        "level": 8,
+        "cost": 3,
+        "atk": null,
+        "hp": null,
+        "effects": [
+          {
+            "trigger": "onPlay",
+            "target": "enemyUnit",
+            "condition": null,
+            "effect": "bounce",
+            "value": 0,
+            "value2": 0
+          }
+        ],
+        "text": "敵ユニット1体を所有者の手札に戻す",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 100,
+        "cumulativeCost": 360
+      },
+      {
+        "cardId": "neu_s06",
+        "name": "余白への退避",
+        "rarity": "R",
+        "faction": "neutral",
+        "kind": "spell",
+        "level": 9,
+        "cost": 3,
+        "atk": null,
+        "hp": null,
+        "effects": [
+          {
+            "trigger": "onPlay",
+            "target": "enemyUnit",
+            "condition": null,
+            "effect": "bounce",
+            "value": 0,
+            "value2": 0
+          }
+        ],
+        "text": "敵ユニット1体を所有者の手札に戻す",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 140,
+        "cumulativeCost": 460
+      },
+      {
+        "cardId": "neu_s06",
+        "name": "余白への退避",
+        "rarity": "R",
+        "faction": "neutral",
+        "kind": "spell",
+        "level": 10,
+        "cost": 2,
+        "atk": null,
+        "hp": null,
+        "effects": [
+          {
+            "trigger": "onPlay",
+            "target": "enemyUnit",
+            "condition": null,
+            "effect": "bounce",
+            "value": 0,
+            "value2": 0
+          }
+        ],
+        "text": "敵ユニット1体を所有者の手札に戻す",
+        "diffFromPrev": "コスト-1",
+        "costToNext": null,
+        "cumulativeCost": 600
+      }
+    ],
+    [
+      {
+        "cardId": "toy_u01",
+        "name": "積み木の兵士",
+        "rarity": "N",
+        "faction": "toy",
+        "kind": "unit",
+        "level": 1,
+        "cost": 1,
+        "atk": 2,
+        "hp": 1,
+        "effects": [],
+        "text": "",
+        "diffFromPrev": "初期性能（現行と同一）",
+        "costToNext": 10,
+        "cumulativeCost": 0
+      },
+      {
+        "cardId": "toy_u01",
+        "name": "積み木の兵士",
+        "rarity": "N",
+        "faction": "toy",
+        "kind": "unit",
+        "level": 2,
+        "cost": 1,
+        "atk": 2,
+        "hp": 1,
+        "effects": [],
+        "text": "",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 15,
+        "cumulativeCost": 10
+      },
+      {
+        "cardId": "toy_u01",
+        "name": "積み木の兵士",
+        "rarity": "N",
+        "faction": "toy",
+        "kind": "unit",
+        "level": 3,
+        "cost": 1,
+        "atk": 2,
+        "hp": 1,
+        "effects": [],
+        "text": "",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 20,
+        "cumulativeCost": 25
+      },
+      {
+        "cardId": "toy_u01",
+        "name": "積み木の兵士",
+        "rarity": "N",
+        "faction": "toy",
+        "kind": "unit",
+        "level": 4,
+        "cost": 1,
+        "atk": 2,
+        "hp": 1,
+        "effects": [],
+        "text": "",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 30,
+        "cumulativeCost": 45
+      },
+      {
+        "cardId": "toy_u01",
+        "name": "積み木の兵士",
+        "rarity": "N",
+        "faction": "toy",
+        "kind": "unit",
+        "level": 5,
+        "cost": 1,
+        "atk": 3,
+        "hp": 1,
+        "effects": [],
+        "text": "",
+        "diffFromPrev": "攻撃力+1",
+        "costToNext": 30,
+        "cumulativeCost": 75
+      },
+      {
+        "cardId": "toy_u01",
+        "name": "積み木の兵士",
+        "rarity": "N",
+        "faction": "toy",
+        "kind": "unit",
+        "level": 6,
+        "cost": 1,
+        "atk": 3,
+        "hp": 1,
+        "effects": [],
+        "text": "",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 35,
+        "cumulativeCost": 105
+      },
+      {
+        "cardId": "toy_u01",
+        "name": "積み木の兵士",
+        "rarity": "N",
+        "faction": "toy",
+        "kind": "unit",
+        "level": 7,
+        "cost": 1,
+        "atk": 3,
+        "hp": 1,
+        "effects": [],
+        "text": "",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 40,
+        "cumulativeCost": 140
+      },
+      {
+        "cardId": "toy_u01",
+        "name": "積み木の兵士",
+        "rarity": "N",
+        "faction": "toy",
+        "kind": "unit",
+        "level": 8,
+        "cost": 1,
+        "atk": 3,
+        "hp": 1,
+        "effects": [],
+        "text": "",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 50,
+        "cumulativeCost": 180
+      },
+      {
+        "cardId": "toy_u01",
+        "name": "積み木の兵士",
+        "rarity": "N",
+        "faction": "toy",
+        "kind": "unit",
+        "level": 9,
+        "cost": 1,
+        "atk": 3,
+        "hp": 1,
+        "effects": [],
+        "text": "",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 70,
+        "cumulativeCost": 230
+      },
+      {
+        "cardId": "toy_u01",
+        "name": "積み木の兵士",
+        "rarity": "N",
+        "faction": "toy",
+        "kind": "unit",
+        "level": 10,
+        "cost": 1,
+        "atk": 4,
+        "hp": 1,
+        "effects": [],
+        "text": "",
+        "diffFromPrev": "攻撃力+1",
+        "costToNext": null,
+        "cumulativeCost": 300
+      }
+    ],
+    [
+      {
+        "cardId": "toy_u02",
+        "name": "ぬいぐるみの番人",
+        "rarity": "N",
+        "faction": "toy",
+        "kind": "unit",
+        "level": 1,
+        "cost": 2,
+        "atk": 1,
+        "hp": 3,
+        "effects": [],
+        "text": "防壁",
+        "diffFromPrev": "初期性能（現行と同一）",
+        "costToNext": 10,
+        "cumulativeCost": 0
+      },
+      {
+        "cardId": "toy_u02",
+        "name": "ぬいぐるみの番人",
+        "rarity": "N",
+        "faction": "toy",
+        "kind": "unit",
+        "level": 2,
+        "cost": 2,
+        "atk": 1,
+        "hp": 3,
+        "effects": [],
+        "text": "防壁",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 15,
+        "cumulativeCost": 10
+      },
+      {
+        "cardId": "toy_u02",
+        "name": "ぬいぐるみの番人",
+        "rarity": "N",
+        "faction": "toy",
+        "kind": "unit",
+        "level": 3,
+        "cost": 2,
+        "atk": 1,
+        "hp": 3,
+        "effects": [],
+        "text": "防壁",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 20,
+        "cumulativeCost": 25
+      },
+      {
+        "cardId": "toy_u02",
+        "name": "ぬいぐるみの番人",
+        "rarity": "N",
+        "faction": "toy",
+        "kind": "unit",
+        "level": 4,
+        "cost": 2,
+        "atk": 1,
+        "hp": 3,
+        "effects": [],
+        "text": "防壁",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 30,
+        "cumulativeCost": 45
+      },
+      {
+        "cardId": "toy_u02",
+        "name": "ぬいぐるみの番人",
+        "rarity": "N",
+        "faction": "toy",
+        "kind": "unit",
+        "level": 5,
+        "cost": 2,
+        "atk": 1,
+        "hp": 4,
+        "effects": [],
+        "text": "防壁",
+        "diffFromPrev": "HP+1",
+        "costToNext": 30,
+        "cumulativeCost": 75
+      },
+      {
+        "cardId": "toy_u02",
+        "name": "ぬいぐるみの番人",
+        "rarity": "N",
+        "faction": "toy",
+        "kind": "unit",
+        "level": 6,
+        "cost": 2,
+        "atk": 1,
+        "hp": 4,
+        "effects": [],
+        "text": "防壁",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 35,
+        "cumulativeCost": 105
+      },
+      {
+        "cardId": "toy_u02",
+        "name": "ぬいぐるみの番人",
+        "rarity": "N",
+        "faction": "toy",
+        "kind": "unit",
+        "level": 7,
+        "cost": 2,
+        "atk": 1,
+        "hp": 4,
+        "effects": [],
+        "text": "防壁",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 40,
+        "cumulativeCost": 140
+      },
+      {
+        "cardId": "toy_u02",
+        "name": "ぬいぐるみの番人",
+        "rarity": "N",
+        "faction": "toy",
+        "kind": "unit",
+        "level": 8,
+        "cost": 2,
+        "atk": 1,
+        "hp": 4,
+        "effects": [],
+        "text": "防壁",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 50,
+        "cumulativeCost": 180
+      },
+      {
+        "cardId": "toy_u02",
+        "name": "ぬいぐるみの番人",
+        "rarity": "N",
+        "faction": "toy",
+        "kind": "unit",
+        "level": 9,
+        "cost": 2,
+        "atk": 1,
+        "hp": 4,
+        "effects": [],
+        "text": "防壁",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 70,
+        "cumulativeCost": 230
+      },
+      {
+        "cardId": "toy_u02",
+        "name": "ぬいぐるみの番人",
+        "rarity": "N",
+        "faction": "toy",
+        "kind": "unit",
+        "level": 10,
+        "cost": 2,
+        "atk": 1,
+        "hp": 5,
+        "effects": [],
+        "text": "防壁",
+        "diffFromPrev": "HP+1",
+        "costToNext": null,
+        "cumulativeCost": 300
+      }
+    ],
+    [
+      {
+        "cardId": "toy_u03",
+        "name": "ぜんまい人形",
+        "rarity": "N",
+        "faction": "toy",
+        "kind": "unit",
+        "level": 1,
+        "cost": 2,
+        "atk": 2,
+        "hp": 1,
+        "effects": [
+          {
+            "trigger": "onDeath",
+            "target": "none",
+            "condition": null,
+            "effect": "summonToken",
+            "value": 1,
+            "value2": 0,
+            "tokenId": "toy_t01"
+          }
+        ],
+        "text": "破壊時：小型人形を1体召喚",
+        "diffFromPrev": "初期性能（現行と同一）",
+        "costToNext": 10,
+        "cumulativeCost": 0
+      },
+      {
+        "cardId": "toy_u03",
+        "name": "ぜんまい人形",
+        "rarity": "N",
+        "faction": "toy",
+        "kind": "unit",
+        "level": 2,
+        "cost": 2,
+        "atk": 2,
+        "hp": 1,
+        "effects": [
+          {
+            "trigger": "onDeath",
+            "target": "none",
+            "condition": null,
+            "effect": "summonToken",
+            "value": 1,
+            "value2": 0,
+            "tokenId": "toy_t01"
+          }
+        ],
+        "text": "破壊時：小型人形を1体召喚",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 15,
+        "cumulativeCost": 10
+      },
+      {
+        "cardId": "toy_u03",
+        "name": "ぜんまい人形",
+        "rarity": "N",
+        "faction": "toy",
+        "kind": "unit",
+        "level": 3,
+        "cost": 2,
+        "atk": 2,
+        "hp": 1,
+        "effects": [
+          {
+            "trigger": "onDeath",
+            "target": "none",
+            "condition": null,
+            "effect": "summonToken",
+            "value": 1,
+            "value2": 0,
+            "tokenId": "toy_t01"
+          }
+        ],
+        "text": "破壊時：小型人形を1体召喚",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 20,
+        "cumulativeCost": 25
+      },
+      {
+        "cardId": "toy_u03",
+        "name": "ぜんまい人形",
+        "rarity": "N",
+        "faction": "toy",
+        "kind": "unit",
+        "level": 4,
+        "cost": 2,
+        "atk": 2,
+        "hp": 1,
+        "effects": [
+          {
+            "trigger": "onDeath",
+            "target": "none",
+            "condition": null,
+            "effect": "summonToken",
+            "value": 1,
+            "value2": 0,
+            "tokenId": "toy_t01"
+          }
+        ],
+        "text": "破壊時：小型人形を1体召喚",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 30,
+        "cumulativeCost": 45
+      },
+      {
+        "cardId": "toy_u03",
+        "name": "ぜんまい人形",
+        "rarity": "N",
+        "faction": "toy",
+        "kind": "unit",
+        "level": 5,
+        "cost": 2,
+        "atk": 3,
+        "hp": 1,
+        "effects": [
+          {
+            "trigger": "onDeath",
+            "target": "none",
+            "condition": null,
+            "effect": "summonToken",
+            "value": 1,
+            "value2": 0,
+            "tokenId": "toy_t01"
+          }
+        ],
+        "text": "破壊時：小型人形を1体召喚",
+        "diffFromPrev": "攻撃力+1",
+        "costToNext": 30,
+        "cumulativeCost": 75
+      },
+      {
+        "cardId": "toy_u03",
+        "name": "ぜんまい人形",
+        "rarity": "N",
+        "faction": "toy",
+        "kind": "unit",
+        "level": 6,
+        "cost": 2,
+        "atk": 3,
+        "hp": 1,
+        "effects": [
+          {
+            "trigger": "onDeath",
+            "target": "none",
+            "condition": null,
+            "effect": "summonToken",
+            "value": 1,
+            "value2": 0,
+            "tokenId": "toy_t01"
+          }
+        ],
+        "text": "破壊時：小型人形を1体召喚",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 35,
+        "cumulativeCost": 105
+      },
+      {
+        "cardId": "toy_u03",
+        "name": "ぜんまい人形",
+        "rarity": "N",
+        "faction": "toy",
+        "kind": "unit",
+        "level": 7,
+        "cost": 2,
+        "atk": 3,
+        "hp": 1,
+        "effects": [
+          {
+            "trigger": "onDeath",
+            "target": "none",
+            "condition": null,
+            "effect": "summonToken",
+            "value": 1,
+            "value2": 0,
+            "tokenId": "toy_t01"
+          }
+        ],
+        "text": "破壊時：小型人形を1体召喚",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 40,
+        "cumulativeCost": 140
+      },
+      {
+        "cardId": "toy_u03",
+        "name": "ぜんまい人形",
+        "rarity": "N",
+        "faction": "toy",
+        "kind": "unit",
+        "level": 8,
+        "cost": 2,
+        "atk": 3,
+        "hp": 1,
+        "effects": [
+          {
+            "trigger": "onDeath",
+            "target": "none",
+            "condition": null,
+            "effect": "summonToken",
+            "value": 1,
+            "value2": 0,
+            "tokenId": "toy_t01"
+          }
+        ],
+        "text": "破壊時：小型人形を1体召喚",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 50,
+        "cumulativeCost": 180
+      },
+      {
+        "cardId": "toy_u03",
+        "name": "ぜんまい人形",
+        "rarity": "N",
+        "faction": "toy",
+        "kind": "unit",
+        "level": 9,
+        "cost": 2,
+        "atk": 3,
+        "hp": 1,
+        "effects": [
+          {
+            "trigger": "onDeath",
+            "target": "none",
+            "condition": null,
+            "effect": "summonToken",
+            "value": 1,
+            "value2": 0,
+            "tokenId": "toy_t01"
+          }
+        ],
+        "text": "破壊時：小型人形を1体召喚",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 70,
+        "cumulativeCost": 230
+      },
+      {
+        "cardId": "toy_u03",
+        "name": "ぜんまい人形",
+        "rarity": "N",
+        "faction": "toy",
+        "kind": "unit",
+        "level": 10,
+        "cost": 2,
+        "atk": 3,
+        "hp": 2,
+        "effects": [
+          {
+            "trigger": "onDeath",
+            "target": "none",
+            "condition": null,
+            "effect": "summonToken",
+            "value": 1,
+            "value2": 0,
+            "tokenId": "toy_t01"
+          }
+        ],
+        "text": "破壊時：小型人形を1体召喚",
+        "diffFromPrev": "HP+1",
+        "costToNext": null,
+        "cumulativeCost": 300
+      }
+    ],
+    [
+      {
+        "cardId": "toy_s01",
+        "name": "おもちゃ箱",
+        "rarity": "N",
+        "faction": "toy",
+        "kind": "spell",
+        "level": 1,
+        "cost": 2,
+        "atk": null,
+        "hp": null,
+        "effects": [
+          {
+            "trigger": "onPlay",
+            "target": "none",
+            "condition": null,
+            "effect": "summonToken",
+            "value": 2,
+            "value2": 0,
+            "tokenId": "toy_t01"
+          }
+        ],
+        "text": "小型人形を2体召喚",
+        "diffFromPrev": "初期性能（現行と同一）",
+        "costToNext": 10,
+        "cumulativeCost": 0
+      },
+      {
+        "cardId": "toy_s01",
+        "name": "おもちゃ箱",
+        "rarity": "N",
+        "faction": "toy",
+        "kind": "spell",
+        "level": 2,
+        "cost": 2,
+        "atk": null,
+        "hp": null,
+        "effects": [
+          {
+            "trigger": "onPlay",
+            "target": "none",
+            "condition": null,
+            "effect": "summonToken",
+            "value": 2,
+            "value2": 0,
+            "tokenId": "toy_t01"
+          }
+        ],
+        "text": "小型人形を2体召喚",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 15,
+        "cumulativeCost": 10
+      },
+      {
+        "cardId": "toy_s01",
+        "name": "おもちゃ箱",
+        "rarity": "N",
+        "faction": "toy",
+        "kind": "spell",
+        "level": 3,
+        "cost": 2,
+        "atk": null,
+        "hp": null,
+        "effects": [
+          {
+            "trigger": "onPlay",
+            "target": "none",
+            "condition": null,
+            "effect": "summonToken",
+            "value": 2,
+            "value2": 0,
+            "tokenId": "toy_t01"
+          }
+        ],
+        "text": "小型人形を2体召喚",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 20,
+        "cumulativeCost": 25
+      },
+      {
+        "cardId": "toy_s01",
+        "name": "おもちゃ箱",
+        "rarity": "N",
+        "faction": "toy",
+        "kind": "spell",
+        "level": 4,
+        "cost": 2,
+        "atk": null,
+        "hp": null,
+        "effects": [
+          {
+            "trigger": "onPlay",
+            "target": "none",
+            "condition": null,
+            "effect": "summonToken",
+            "value": 2,
+            "value2": 0,
+            "tokenId": "toy_t01"
+          }
+        ],
+        "text": "小型人形を2体召喚",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 30,
+        "cumulativeCost": 45
+      },
+      {
+        "cardId": "toy_s01",
+        "name": "おもちゃ箱",
+        "rarity": "N",
+        "faction": "toy",
+        "kind": "spell",
+        "level": 5,
+        "cost": 2,
+        "atk": null,
+        "hp": null,
+        "effects": [
+          {
+            "trigger": "onPlay",
+            "target": "none",
+            "condition": null,
+            "effect": "summonToken",
+            "value": 2,
+            "value2": 0,
+            "tokenId": "toy_t01"
+          }
+        ],
+        "text": "小型人形を2体召喚",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 30,
+        "cumulativeCost": 75
+      },
+      {
+        "cardId": "toy_s01",
+        "name": "おもちゃ箱",
+        "rarity": "N",
+        "faction": "toy",
+        "kind": "spell",
+        "level": 6,
+        "cost": 2,
+        "atk": null,
+        "hp": null,
+        "effects": [
+          {
+            "trigger": "onPlay",
+            "target": "none",
+            "condition": null,
+            "effect": "summonToken",
+            "value": 2,
+            "value2": 0,
+            "tokenId": "toy_t01"
+          }
+        ],
+        "text": "小型人形を2体召喚",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 35,
+        "cumulativeCost": 105
+      },
+      {
+        "cardId": "toy_s01",
+        "name": "おもちゃ箱",
+        "rarity": "N",
+        "faction": "toy",
+        "kind": "spell",
+        "level": 7,
+        "cost": 2,
+        "atk": null,
+        "hp": null,
+        "effects": [
+          {
+            "trigger": "onPlay",
+            "target": "none",
+            "condition": null,
+            "effect": "summonToken",
+            "value": 2,
+            "value2": 0,
+            "tokenId": "toy_t01"
+          }
+        ],
+        "text": "小型人形を2体召喚",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 40,
+        "cumulativeCost": 140
+      },
+      {
+        "cardId": "toy_s01",
+        "name": "おもちゃ箱",
+        "rarity": "N",
+        "faction": "toy",
+        "kind": "spell",
+        "level": 8,
+        "cost": 2,
+        "atk": null,
+        "hp": null,
+        "effects": [
+          {
+            "trigger": "onPlay",
+            "target": "none",
+            "condition": null,
+            "effect": "summonToken",
+            "value": 2,
+            "value2": 0,
+            "tokenId": "toy_t01"
+          }
+        ],
+        "text": "小型人形を2体召喚",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 50,
+        "cumulativeCost": 180
+      },
+      {
+        "cardId": "toy_s01",
+        "name": "おもちゃ箱",
+        "rarity": "N",
+        "faction": "toy",
+        "kind": "spell",
+        "level": 9,
+        "cost": 2,
+        "atk": null,
+        "hp": null,
+        "effects": [
+          {
+            "trigger": "onPlay",
+            "target": "none",
+            "condition": null,
+            "effect": "summonToken",
+            "value": 2,
+            "value2": 0,
+            "tokenId": "toy_t01"
+          }
+        ],
+        "text": "小型人形を2体召喚",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 70,
+        "cumulativeCost": 230
+      },
+      {
+        "cardId": "toy_s01",
+        "name": "おもちゃ箱",
+        "rarity": "N",
+        "faction": "toy",
+        "kind": "spell",
+        "level": 10,
+        "cost": 2,
+        "atk": null,
+        "hp": null,
+        "effects": [
+          {
+            "trigger": "onPlay",
+            "target": "none",
+            "condition": null,
+            "effect": "summonToken",
+            "value": 3,
+            "value2": 0,
+            "tokenId": "toy_t01"
+          }
+        ],
+        "text": "小型人形を3体召喚",
+        "diffFromPrev": "効果量+1",
+        "costToNext": null,
+        "cumulativeCost": 300
+      }
+    ],
+    [
+      {
+        "cardId": "toy_u04",
+        "name": "鼓笛隊の人形",
+        "rarity": "R",
+        "faction": "toy",
+        "kind": "unit",
+        "level": 1,
+        "cost": 3,
+        "atk": 2,
+        "hp": 2,
+        "effects": [
+          {
+            "trigger": "onSummon",
+            "target": "otherAllies",
+            "condition": null,
+            "effect": "buffAtk",
+            "value": 1,
+            "value2": 0
+          }
+        ],
+        "text": "登場時：他の味方ユニット全体の攻撃力+1",
+        "diffFromPrev": "初期性能（現行と同一）",
+        "costToNext": 20,
+        "cumulativeCost": 0
+      },
+      {
+        "cardId": "toy_u04",
+        "name": "鼓笛隊の人形",
+        "rarity": "R",
+        "faction": "toy",
+        "kind": "unit",
+        "level": 2,
+        "cost": 3,
+        "atk": 2,
+        "hp": 2,
+        "effects": [
+          {
+            "trigger": "onSummon",
+            "target": "otherAllies",
+            "condition": null,
+            "effect": "buffAtk",
+            "value": 1,
+            "value2": 0
+          }
+        ],
+        "text": "登場時：他の味方ユニット全体の攻撃力+1",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 30,
+        "cumulativeCost": 20
+      },
+      {
+        "cardId": "toy_u04",
+        "name": "鼓笛隊の人形",
+        "rarity": "R",
+        "faction": "toy",
+        "kind": "unit",
+        "level": 3,
+        "cost": 3,
+        "atk": 2,
+        "hp": 2,
+        "effects": [
+          {
+            "trigger": "onSummon",
+            "target": "otherAllies",
+            "condition": null,
+            "effect": "buffAtk",
+            "value": 1,
+            "value2": 0
+          }
+        ],
+        "text": "登場時：他の味方ユニット全体の攻撃力+1",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 40,
+        "cumulativeCost": 50
+      },
+      {
+        "cardId": "toy_u04",
+        "name": "鼓笛隊の人形",
+        "rarity": "R",
+        "faction": "toy",
+        "kind": "unit",
+        "level": 4,
+        "cost": 3,
+        "atk": 2,
+        "hp": 2,
+        "effects": [
+          {
+            "trigger": "onSummon",
+            "target": "otherAllies",
+            "condition": null,
+            "effect": "buffAtk",
+            "value": 1,
+            "value2": 0
+          }
+        ],
+        "text": "登場時：他の味方ユニット全体の攻撃力+1",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 60,
+        "cumulativeCost": 90
+      },
+      {
+        "cardId": "toy_u04",
+        "name": "鼓笛隊の人形",
+        "rarity": "R",
+        "faction": "toy",
+        "kind": "unit",
+        "level": 5,
+        "cost": 3,
+        "atk": 2,
+        "hp": 3,
+        "effects": [
+          {
+            "trigger": "onSummon",
+            "target": "otherAllies",
+            "condition": null,
+            "effect": "buffAtk",
+            "value": 1,
+            "value2": 0
+          }
+        ],
+        "text": "登場時：他の味方ユニット全体の攻撃力+1",
+        "diffFromPrev": "HP+1",
+        "costToNext": 60,
+        "cumulativeCost": 150
+      },
+      {
+        "cardId": "toy_u04",
+        "name": "鼓笛隊の人形",
+        "rarity": "R",
+        "faction": "toy",
+        "kind": "unit",
+        "level": 6,
+        "cost": 3,
+        "atk": 2,
+        "hp": 3,
+        "effects": [
+          {
+            "trigger": "onSummon",
+            "target": "otherAllies",
+            "condition": null,
+            "effect": "buffAtk",
+            "value": 1,
+            "value2": 0
+          }
+        ],
+        "text": "登場時：他の味方ユニット全体の攻撃力+1",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 70,
+        "cumulativeCost": 210
+      },
+      {
+        "cardId": "toy_u04",
+        "name": "鼓笛隊の人形",
+        "rarity": "R",
+        "faction": "toy",
+        "kind": "unit",
+        "level": 7,
+        "cost": 3,
+        "atk": 2,
+        "hp": 3,
+        "effects": [
+          {
+            "trigger": "onSummon",
+            "target": "otherAllies",
+            "condition": null,
+            "effect": "buffAtk",
+            "value": 1,
+            "value2": 0
+          }
+        ],
+        "text": "登場時：他の味方ユニット全体の攻撃力+1",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 80,
+        "cumulativeCost": 280
+      },
+      {
+        "cardId": "toy_u04",
+        "name": "鼓笛隊の人形",
+        "rarity": "R",
+        "faction": "toy",
+        "kind": "unit",
+        "level": 8,
+        "cost": 3,
+        "atk": 2,
+        "hp": 3,
+        "effects": [
+          {
+            "trigger": "onSummon",
+            "target": "otherAllies",
+            "condition": null,
+            "effect": "buffAtk",
+            "value": 1,
+            "value2": 0
+          }
+        ],
+        "text": "登場時：他の味方ユニット全体の攻撃力+1",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 100,
+        "cumulativeCost": 360
+      },
+      {
+        "cardId": "toy_u04",
+        "name": "鼓笛隊の人形",
+        "rarity": "R",
+        "faction": "toy",
+        "kind": "unit",
+        "level": 9,
+        "cost": 3,
+        "atk": 2,
+        "hp": 3,
+        "effects": [
+          {
+            "trigger": "onSummon",
+            "target": "otherAllies",
+            "condition": null,
+            "effect": "buffAtk",
+            "value": 1,
+            "value2": 0
+          }
+        ],
+        "text": "登場時：他の味方ユニット全体の攻撃力+1",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 140,
+        "cumulativeCost": 460
+      },
+      {
+        "cardId": "toy_u04",
+        "name": "鼓笛隊の人形",
+        "rarity": "R",
+        "faction": "toy",
+        "kind": "unit",
+        "level": 10,
+        "cost": 3,
+        "atk": 3,
+        "hp": 3,
+        "effects": [
+          {
+            "trigger": "onSummon",
+            "target": "otherAllies",
+            "condition": null,
+            "effect": "buffAtk",
+            "value": 2,
+            "value2": 0
+          }
+        ],
+        "text": "登場時：他の味方ユニット全体の攻撃力+2",
+        "diffFromPrev": "攻撃力+1・効果量+1",
+        "costToNext": null,
+        "cumulativeCost": 600
+      }
+    ],
+    [
+      {
+        "cardId": "toy_s02",
+        "name": "おもちゃの修理",
+        "rarity": "R",
+        "faction": "toy",
+        "kind": "spell",
+        "level": 1,
+        "cost": 3,
+        "atk": null,
+        "hp": null,
+        "effects": [
+          {
+            "trigger": "onPlay",
+            "target": "graveyardUnit",
+            "condition": null,
+            "effect": "resurrect",
+            "value": 1,
+            "value2": 0,
+            "maxCost": 2,
+            "choice": true
+          }
+        ],
+        "text": "墓地のコスト2以下の味方ユニット1体を選び再召喚",
+        "diffFromPrev": "初期性能（現行と同一）",
+        "costToNext": 20,
+        "cumulativeCost": 0
+      },
+      {
+        "cardId": "toy_s02",
+        "name": "おもちゃの修理",
+        "rarity": "R",
+        "faction": "toy",
+        "kind": "spell",
+        "level": 2,
+        "cost": 3,
+        "atk": null,
+        "hp": null,
+        "effects": [
+          {
+            "trigger": "onPlay",
+            "target": "graveyardUnit",
+            "condition": null,
+            "effect": "resurrect",
+            "value": 1,
+            "value2": 0,
+            "maxCost": 2,
+            "choice": true
+          }
+        ],
+        "text": "墓地のコスト2以下の味方ユニット1体を選び再召喚",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 30,
+        "cumulativeCost": 20
+      },
+      {
+        "cardId": "toy_s02",
+        "name": "おもちゃの修理",
+        "rarity": "R",
+        "faction": "toy",
+        "kind": "spell",
+        "level": 3,
+        "cost": 3,
+        "atk": null,
+        "hp": null,
+        "effects": [
+          {
+            "trigger": "onPlay",
+            "target": "graveyardUnit",
+            "condition": null,
+            "effect": "resurrect",
+            "value": 1,
+            "value2": 0,
+            "maxCost": 2,
+            "choice": true
+          }
+        ],
+        "text": "墓地のコスト2以下の味方ユニット1体を選び再召喚",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 40,
+        "cumulativeCost": 50
+      },
+      {
+        "cardId": "toy_s02",
+        "name": "おもちゃの修理",
+        "rarity": "R",
+        "faction": "toy",
+        "kind": "spell",
+        "level": 4,
+        "cost": 3,
+        "atk": null,
+        "hp": null,
+        "effects": [
+          {
+            "trigger": "onPlay",
+            "target": "graveyardUnit",
+            "condition": null,
+            "effect": "resurrect",
+            "value": 1,
+            "value2": 0,
+            "maxCost": 2,
+            "choice": true
+          }
+        ],
+        "text": "墓地のコスト2以下の味方ユニット1体を選び再召喚",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 60,
+        "cumulativeCost": 90
+      },
+      {
+        "cardId": "toy_s02",
+        "name": "おもちゃの修理",
+        "rarity": "R",
+        "faction": "toy",
+        "kind": "spell",
+        "level": 5,
+        "cost": 3,
+        "atk": null,
+        "hp": null,
+        "effects": [
+          {
+            "trigger": "onPlay",
+            "target": "graveyardUnit",
+            "condition": null,
+            "effect": "resurrect",
+            "value": 1,
+            "value2": 0,
+            "maxCost": 2,
+            "choice": true
+          }
+        ],
+        "text": "墓地のコスト2以下の味方ユニット1体を選び再召喚",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 60,
+        "cumulativeCost": 150
+      },
+      {
+        "cardId": "toy_s02",
+        "name": "おもちゃの修理",
+        "rarity": "R",
+        "faction": "toy",
+        "kind": "spell",
+        "level": 6,
+        "cost": 3,
+        "atk": null,
+        "hp": null,
+        "effects": [
+          {
+            "trigger": "onPlay",
+            "target": "graveyardUnit",
+            "condition": null,
+            "effect": "resurrect",
+            "value": 1,
+            "value2": 0,
+            "maxCost": 2,
+            "choice": true
+          }
+        ],
+        "text": "墓地のコスト2以下の味方ユニット1体を選び再召喚",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 70,
+        "cumulativeCost": 210
+      },
+      {
+        "cardId": "toy_s02",
+        "name": "おもちゃの修理",
+        "rarity": "R",
+        "faction": "toy",
+        "kind": "spell",
+        "level": 7,
+        "cost": 3,
+        "atk": null,
+        "hp": null,
+        "effects": [
+          {
+            "trigger": "onPlay",
+            "target": "graveyardUnit",
+            "condition": null,
+            "effect": "resurrect",
+            "value": 1,
+            "value2": 0,
+            "maxCost": 2,
+            "choice": true
+          }
+        ],
+        "text": "墓地のコスト2以下の味方ユニット1体を選び再召喚",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 80,
+        "cumulativeCost": 280
+      },
+      {
+        "cardId": "toy_s02",
+        "name": "おもちゃの修理",
+        "rarity": "R",
+        "faction": "toy",
+        "kind": "spell",
+        "level": 8,
+        "cost": 3,
+        "atk": null,
+        "hp": null,
+        "effects": [
+          {
+            "trigger": "onPlay",
+            "target": "graveyardUnit",
+            "condition": null,
+            "effect": "resurrect",
+            "value": 1,
+            "value2": 0,
+            "maxCost": 2,
+            "choice": true
+          }
+        ],
+        "text": "墓地のコスト2以下の味方ユニット1体を選び再召喚",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 100,
+        "cumulativeCost": 360
+      },
+      {
+        "cardId": "toy_s02",
+        "name": "おもちゃの修理",
+        "rarity": "R",
+        "faction": "toy",
+        "kind": "spell",
+        "level": 9,
+        "cost": 3,
+        "atk": null,
+        "hp": null,
+        "effects": [
+          {
+            "trigger": "onPlay",
+            "target": "graveyardUnit",
+            "condition": null,
+            "effect": "resurrect",
+            "value": 1,
+            "value2": 0,
+            "maxCost": 2,
+            "choice": true
+          }
+        ],
+        "text": "墓地のコスト2以下の味方ユニット1体を選び再召喚",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 140,
+        "cumulativeCost": 460
+      },
+      {
+        "cardId": "toy_s02",
+        "name": "おもちゃの修理",
+        "rarity": "R",
+        "faction": "toy",
+        "kind": "spell",
+        "level": 10,
+        "cost": 3,
+        "atk": null,
+        "hp": null,
+        "effects": [
+          {
+            "trigger": "onPlay",
+            "target": "graveyardUnit",
+            "condition": null,
+            "effect": "resurrect",
+            "value": 1,
+            "value2": 0,
+            "maxCost": 3,
+            "choice": true
+          }
+        ],
+        "text": "墓地のコスト3以下の味方ユニット1体を選び再召喚",
+        "diffFromPrev": "再召喚上限コスト+1",
+        "costToNext": null,
+        "cumulativeCost": 600
+      }
+    ],
+    [
+      {
+        "cardId": "toy_u05",
+        "name": "玩具職人",
+        "rarity": "R",
+        "faction": "toy",
+        "kind": "unit",
+        "level": 1,
+        "cost": 3,
+        "atk": 2,
+        "hp": 3,
+        "effects": [
+          {
+            "trigger": "onTurnEnd",
+            "target": "none",
+            "condition": "allyCount>=3",
+            "effect": "summonToken",
+            "value": 1,
+            "value2": 0,
+            "tokenId": "toy_t01"
+          }
+        ],
+        "text": "自陣営ターン終了時：味方ユニット3体以上なら小型人形1体召喚",
+        "diffFromPrev": "初期性能（現行と同一）",
+        "costToNext": 20,
+        "cumulativeCost": 0
+      },
+      {
+        "cardId": "toy_u05",
+        "name": "玩具職人",
+        "rarity": "R",
+        "faction": "toy",
+        "kind": "unit",
+        "level": 2,
+        "cost": 3,
+        "atk": 2,
+        "hp": 3,
+        "effects": [
+          {
+            "trigger": "onTurnEnd",
+            "target": "none",
+            "condition": "allyCount>=3",
+            "effect": "summonToken",
+            "value": 1,
+            "value2": 0,
+            "tokenId": "toy_t01"
+          }
+        ],
+        "text": "自陣営ターン終了時：味方ユニット3体以上なら小型人形1体召喚",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 30,
+        "cumulativeCost": 20
+      },
+      {
+        "cardId": "toy_u05",
+        "name": "玩具職人",
+        "rarity": "R",
+        "faction": "toy",
+        "kind": "unit",
+        "level": 3,
+        "cost": 3,
+        "atk": 2,
+        "hp": 3,
+        "effects": [
+          {
+            "trigger": "onTurnEnd",
+            "target": "none",
+            "condition": "allyCount>=3",
+            "effect": "summonToken",
+            "value": 1,
+            "value2": 0,
+            "tokenId": "toy_t01"
+          }
+        ],
+        "text": "自陣営ターン終了時：味方ユニット3体以上なら小型人形1体召喚",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 40,
+        "cumulativeCost": 50
+      },
+      {
+        "cardId": "toy_u05",
+        "name": "玩具職人",
+        "rarity": "R",
+        "faction": "toy",
+        "kind": "unit",
+        "level": 4,
+        "cost": 3,
+        "atk": 2,
+        "hp": 3,
+        "effects": [
+          {
+            "trigger": "onTurnEnd",
+            "target": "none",
+            "condition": "allyCount>=3",
+            "effect": "summonToken",
+            "value": 1,
+            "value2": 0,
+            "tokenId": "toy_t01"
+          }
+        ],
+        "text": "自陣営ターン終了時：味方ユニット3体以上なら小型人形1体召喚",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 60,
+        "cumulativeCost": 90
+      },
+      {
+        "cardId": "toy_u05",
+        "name": "玩具職人",
+        "rarity": "R",
+        "faction": "toy",
+        "kind": "unit",
+        "level": 5,
+        "cost": 3,
+        "atk": 2,
+        "hp": 4,
+        "effects": [
+          {
+            "trigger": "onTurnEnd",
+            "target": "none",
+            "condition": "allyCount>=3",
+            "effect": "summonToken",
+            "value": 1,
+            "value2": 0,
+            "tokenId": "toy_t01"
+          }
+        ],
+        "text": "自陣営ターン終了時：味方ユニット3体以上なら小型人形1体召喚",
+        "diffFromPrev": "HP+1",
+        "costToNext": 60,
+        "cumulativeCost": 150
+      },
+      {
+        "cardId": "toy_u05",
+        "name": "玩具職人",
+        "rarity": "R",
+        "faction": "toy",
+        "kind": "unit",
+        "level": 6,
+        "cost": 3,
+        "atk": 2,
+        "hp": 4,
+        "effects": [
+          {
+            "trigger": "onTurnEnd",
+            "target": "none",
+            "condition": "allyCount>=3",
+            "effect": "summonToken",
+            "value": 1,
+            "value2": 0,
+            "tokenId": "toy_t01"
+          }
+        ],
+        "text": "自陣営ターン終了時：味方ユニット3体以上なら小型人形1体召喚",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 70,
+        "cumulativeCost": 210
+      },
+      {
+        "cardId": "toy_u05",
+        "name": "玩具職人",
+        "rarity": "R",
+        "faction": "toy",
+        "kind": "unit",
+        "level": 7,
+        "cost": 3,
+        "atk": 2,
+        "hp": 4,
+        "effects": [
+          {
+            "trigger": "onTurnEnd",
+            "target": "none",
+            "condition": "allyCount>=3",
+            "effect": "summonToken",
+            "value": 1,
+            "value2": 0,
+            "tokenId": "toy_t01"
+          }
+        ],
+        "text": "自陣営ターン終了時：味方ユニット3体以上なら小型人形1体召喚",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 80,
+        "cumulativeCost": 280
+      },
+      {
+        "cardId": "toy_u05",
+        "name": "玩具職人",
+        "rarity": "R",
+        "faction": "toy",
+        "kind": "unit",
+        "level": 8,
+        "cost": 3,
+        "atk": 2,
+        "hp": 4,
+        "effects": [
+          {
+            "trigger": "onTurnEnd",
+            "target": "none",
+            "condition": "allyCount>=3",
+            "effect": "summonToken",
+            "value": 1,
+            "value2": 0,
+            "tokenId": "toy_t01"
+          }
+        ],
+        "text": "自陣営ターン終了時：味方ユニット3体以上なら小型人形1体召喚",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 100,
+        "cumulativeCost": 360
+      },
+      {
+        "cardId": "toy_u05",
+        "name": "玩具職人",
+        "rarity": "R",
+        "faction": "toy",
+        "kind": "unit",
+        "level": 9,
+        "cost": 3,
+        "atk": 2,
+        "hp": 4,
+        "effects": [
+          {
+            "trigger": "onTurnEnd",
+            "target": "none",
+            "condition": "allyCount>=3",
+            "effect": "summonToken",
+            "value": 1,
+            "value2": 0,
+            "tokenId": "toy_t01"
+          }
+        ],
+        "text": "自陣営ターン終了時：味方ユニット3体以上なら小型人形1体召喚",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 140,
+        "cumulativeCost": 460
+      },
+      {
+        "cardId": "toy_u05",
+        "name": "玩具職人",
+        "rarity": "R",
+        "faction": "toy",
+        "kind": "unit",
+        "level": 10,
+        "cost": 3,
+        "atk": 2,
+        "hp": 5,
+        "effects": [
+          {
+            "trigger": "onTurnEnd",
+            "target": "none",
+            "condition": "allyCount>=2",
+            "effect": "summonToken",
+            "value": 1,
+            "value2": 0,
+            "tokenId": "toy_t01"
+          }
+        ],
+        "text": "自陣営ターン終了時：味方ユニット2体以上なら小型人形1体召喚",
+        "diffFromPrev": "HP+1・発動条件-1体",
+        "costToNext": null,
+        "cumulativeCost": 600
+      }
+    ],
+    [
+      {
+        "cardId": "toy_u06",
+        "name": "からくり騎士",
+        "rarity": "SR",
+        "faction": "toy",
+        "kind": "unit",
+        "level": 1,
+        "cost": 5,
+        "atk": 3,
+        "hp": 4,
+        "effects": [
+          {
+            "trigger": "onAllyDeath",
+            "target": "self",
+            "condition": null,
+            "effect": "buff",
+            "value": 1,
+            "value2": 1
+          }
+        ],
+        "text": "防壁。他の味方ユニット破壊ごとに攻撃力・HP+1",
+        "diffFromPrev": "初期性能（現行と同一）",
+        "costToNext": 40,
+        "cumulativeCost": 0
+      },
+      {
+        "cardId": "toy_u06",
+        "name": "からくり騎士",
+        "rarity": "SR",
+        "faction": "toy",
+        "kind": "unit",
+        "level": 2,
+        "cost": 5,
+        "atk": 3,
+        "hp": 4,
+        "effects": [
+          {
+            "trigger": "onAllyDeath",
+            "target": "self",
+            "condition": null,
+            "effect": "buff",
+            "value": 1,
+            "value2": 1
+          }
+        ],
+        "text": "防壁。他の味方ユニット破壊ごとに攻撃力・HP+1",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 60,
+        "cumulativeCost": 40
+      },
+      {
+        "cardId": "toy_u06",
+        "name": "からくり騎士",
+        "rarity": "SR",
+        "faction": "toy",
+        "kind": "unit",
+        "level": 3,
+        "cost": 5,
+        "atk": 3,
+        "hp": 4,
+        "effects": [
+          {
+            "trigger": "onAllyDeath",
+            "target": "self",
+            "condition": null,
+            "effect": "buff",
+            "value": 1,
+            "value2": 1
+          }
+        ],
+        "text": "防壁。他の味方ユニット破壊ごとに攻撃力・HP+1",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 80,
+        "cumulativeCost": 100
+      },
+      {
+        "cardId": "toy_u06",
+        "name": "からくり騎士",
+        "rarity": "SR",
+        "faction": "toy",
+        "kind": "unit",
+        "level": 4,
+        "cost": 5,
+        "atk": 3,
+        "hp": 4,
+        "effects": [
+          {
+            "trigger": "onAllyDeath",
+            "target": "self",
+            "condition": null,
+            "effect": "buff",
+            "value": 1,
+            "value2": 1
+          }
+        ],
+        "text": "防壁。他の味方ユニット破壊ごとに攻撃力・HP+1",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 120,
+        "cumulativeCost": 180
+      },
+      {
+        "cardId": "toy_u06",
+        "name": "からくり騎士",
+        "rarity": "SR",
+        "faction": "toy",
+        "kind": "unit",
+        "level": 5,
+        "cost": 5,
+        "atk": 3,
+        "hp": 5,
+        "effects": [
+          {
+            "trigger": "onAllyDeath",
+            "target": "self",
+            "condition": null,
+            "effect": "buff",
+            "value": 1,
+            "value2": 1
+          }
+        ],
+        "text": "防壁。他の味方ユニット破壊ごとに攻撃力・HP+1",
+        "diffFromPrev": "HP+1",
+        "costToNext": 120,
+        "cumulativeCost": 300
+      },
+      {
+        "cardId": "toy_u06",
+        "name": "からくり騎士",
+        "rarity": "SR",
+        "faction": "toy",
+        "kind": "unit",
+        "level": 6,
+        "cost": 5,
+        "atk": 3,
+        "hp": 5,
+        "effects": [
+          {
+            "trigger": "onAllyDeath",
+            "target": "self",
+            "condition": null,
+            "effect": "buff",
+            "value": 1,
+            "value2": 1
+          }
+        ],
+        "text": "防壁。他の味方ユニット破壊ごとに攻撃力・HP+1",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 140,
+        "cumulativeCost": 420
+      },
+      {
+        "cardId": "toy_u06",
+        "name": "からくり騎士",
+        "rarity": "SR",
+        "faction": "toy",
+        "kind": "unit",
+        "level": 7,
+        "cost": 5,
+        "atk": 3,
+        "hp": 5,
+        "effects": [
+          {
+            "trigger": "onAllyDeath",
+            "target": "self",
+            "condition": null,
+            "effect": "buff",
+            "value": 1,
+            "value2": 1
+          }
+        ],
+        "text": "防壁。他の味方ユニット破壊ごとに攻撃力・HP+1",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 160,
+        "cumulativeCost": 560
+      },
+      {
+        "cardId": "toy_u06",
+        "name": "からくり騎士",
+        "rarity": "SR",
+        "faction": "toy",
+        "kind": "unit",
+        "level": 8,
+        "cost": 5,
+        "atk": 3,
+        "hp": 5,
+        "effects": [
+          {
+            "trigger": "onAllyDeath",
+            "target": "self",
+            "condition": null,
+            "effect": "buff",
+            "value": 1,
+            "value2": 1
+          }
+        ],
+        "text": "防壁。他の味方ユニット破壊ごとに攻撃力・HP+1",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 200,
+        "cumulativeCost": 720
+      },
+      {
+        "cardId": "toy_u06",
+        "name": "からくり騎士",
+        "rarity": "SR",
+        "faction": "toy",
+        "kind": "unit",
+        "level": 9,
+        "cost": 5,
+        "atk": 3,
+        "hp": 5,
+        "effects": [
+          {
+            "trigger": "onAllyDeath",
+            "target": "self",
+            "condition": null,
+            "effect": "buff",
+            "value": 1,
+            "value2": 1
+          }
+        ],
+        "text": "防壁。他の味方ユニット破壊ごとに攻撃力・HP+1",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 280,
+        "cumulativeCost": 920
+      },
+      {
+        "cardId": "toy_u06",
+        "name": "からくり騎士",
+        "rarity": "SR",
+        "faction": "toy",
+        "kind": "unit",
+        "level": 10,
+        "cost": 5,
+        "atk": 4,
+        "hp": 5,
+        "effects": [
+          {
+            "trigger": "onAllyDeath",
+            "target": "self",
+            "condition": null,
+            "effect": "buff",
+            "value": 1,
+            "value2": 1
+          }
+        ],
+        "text": "防壁。他の味方ユニット破壊ごとに攻撃力・HP+1",
+        "diffFromPrev": "攻撃力+1",
+        "costToNext": null,
+        "cumulativeCost": 1200
+      }
+    ],
+    [
+      {
+        "cardId": "toy_s03",
+        "name": "真夜中の人形劇",
+        "rarity": "SR",
+        "faction": "toy",
+        "kind": "spell",
+        "level": 1,
+        "cost": 5,
+        "atk": null,
+        "hp": null,
+        "effects": [
+          {
+            "trigger": "onPlay",
+            "target": "graveyardUnit",
+            "condition": null,
+            "effect": "resurrect",
+            "value": 3,
+            "value2": 0,
+            "maxCost": 2,
+            "choice": false
+          }
+        ],
+        "text": "墓地のコスト2以下の味方ユニットを最大3体再召喚",
+        "diffFromPrev": "初期性能（現行と同一）",
+        "costToNext": 40,
+        "cumulativeCost": 0
+      },
+      {
+        "cardId": "toy_s03",
+        "name": "真夜中の人形劇",
+        "rarity": "SR",
+        "faction": "toy",
+        "kind": "spell",
+        "level": 2,
+        "cost": 5,
+        "atk": null,
+        "hp": null,
+        "effects": [
+          {
+            "trigger": "onPlay",
+            "target": "graveyardUnit",
+            "condition": null,
+            "effect": "resurrect",
+            "value": 3,
+            "value2": 0,
+            "maxCost": 2,
+            "choice": false
+          }
+        ],
+        "text": "墓地のコスト2以下の味方ユニットを最大3体再召喚",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 60,
+        "cumulativeCost": 40
+      },
+      {
+        "cardId": "toy_s03",
+        "name": "真夜中の人形劇",
+        "rarity": "SR",
+        "faction": "toy",
+        "kind": "spell",
+        "level": 3,
+        "cost": 5,
+        "atk": null,
+        "hp": null,
+        "effects": [
+          {
+            "trigger": "onPlay",
+            "target": "graveyardUnit",
+            "condition": null,
+            "effect": "resurrect",
+            "value": 3,
+            "value2": 0,
+            "maxCost": 2,
+            "choice": false
+          }
+        ],
+        "text": "墓地のコスト2以下の味方ユニットを最大3体再召喚",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 80,
+        "cumulativeCost": 100
+      },
+      {
+        "cardId": "toy_s03",
+        "name": "真夜中の人形劇",
+        "rarity": "SR",
+        "faction": "toy",
+        "kind": "spell",
+        "level": 4,
+        "cost": 5,
+        "atk": null,
+        "hp": null,
+        "effects": [
+          {
+            "trigger": "onPlay",
+            "target": "graveyardUnit",
+            "condition": null,
+            "effect": "resurrect",
+            "value": 3,
+            "value2": 0,
+            "maxCost": 2,
+            "choice": false
+          }
+        ],
+        "text": "墓地のコスト2以下の味方ユニットを最大3体再召喚",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 120,
+        "cumulativeCost": 180
+      },
+      {
+        "cardId": "toy_s03",
+        "name": "真夜中の人形劇",
+        "rarity": "SR",
+        "faction": "toy",
+        "kind": "spell",
+        "level": 5,
+        "cost": 5,
+        "atk": null,
+        "hp": null,
+        "effects": [
+          {
+            "trigger": "onPlay",
+            "target": "graveyardUnit",
+            "condition": null,
+            "effect": "resurrect",
+            "value": 3,
+            "value2": 0,
+            "maxCost": 2,
+            "choice": false
+          }
+        ],
+        "text": "墓地のコスト2以下の味方ユニットを最大3体再召喚",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 120,
+        "cumulativeCost": 300
+      },
+      {
+        "cardId": "toy_s03",
+        "name": "真夜中の人形劇",
+        "rarity": "SR",
+        "faction": "toy",
+        "kind": "spell",
+        "level": 6,
+        "cost": 5,
+        "atk": null,
+        "hp": null,
+        "effects": [
+          {
+            "trigger": "onPlay",
+            "target": "graveyardUnit",
+            "condition": null,
+            "effect": "resurrect",
+            "value": 3,
+            "value2": 0,
+            "maxCost": 2,
+            "choice": false
+          }
+        ],
+        "text": "墓地のコスト2以下の味方ユニットを最大3体再召喚",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 140,
+        "cumulativeCost": 420
+      },
+      {
+        "cardId": "toy_s03",
+        "name": "真夜中の人形劇",
+        "rarity": "SR",
+        "faction": "toy",
+        "kind": "spell",
+        "level": 7,
+        "cost": 5,
+        "atk": null,
+        "hp": null,
+        "effects": [
+          {
+            "trigger": "onPlay",
+            "target": "graveyardUnit",
+            "condition": null,
+            "effect": "resurrect",
+            "value": 3,
+            "value2": 0,
+            "maxCost": 2,
+            "choice": false
+          }
+        ],
+        "text": "墓地のコスト2以下の味方ユニットを最大3体再召喚",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 160,
+        "cumulativeCost": 560
+      },
+      {
+        "cardId": "toy_s03",
+        "name": "真夜中の人形劇",
+        "rarity": "SR",
+        "faction": "toy",
+        "kind": "spell",
+        "level": 8,
+        "cost": 5,
+        "atk": null,
+        "hp": null,
+        "effects": [
+          {
+            "trigger": "onPlay",
+            "target": "graveyardUnit",
+            "condition": null,
+            "effect": "resurrect",
+            "value": 3,
+            "value2": 0,
+            "maxCost": 2,
+            "choice": false
+          }
+        ],
+        "text": "墓地のコスト2以下の味方ユニットを最大3体再召喚",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 200,
+        "cumulativeCost": 720
+      },
+      {
+        "cardId": "toy_s03",
+        "name": "真夜中の人形劇",
+        "rarity": "SR",
+        "faction": "toy",
+        "kind": "spell",
+        "level": 9,
+        "cost": 5,
+        "atk": null,
+        "hp": null,
+        "effects": [
+          {
+            "trigger": "onPlay",
+            "target": "graveyardUnit",
+            "condition": null,
+            "effect": "resurrect",
+            "value": 3,
+            "value2": 0,
+            "maxCost": 2,
+            "choice": false
+          }
+        ],
+        "text": "墓地のコスト2以下の味方ユニットを最大3体再召喚",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 280,
+        "cumulativeCost": 920
+      },
+      {
+        "cardId": "toy_s03",
+        "name": "真夜中の人形劇",
+        "rarity": "SR",
+        "faction": "toy",
+        "kind": "spell",
+        "level": 10,
+        "cost": 5,
+        "atk": null,
+        "hp": null,
+        "effects": [
+          {
+            "trigger": "onPlay",
+            "target": "graveyardUnit",
+            "condition": null,
+            "effect": "resurrect",
+            "value": 3,
+            "value2": 0,
+            "maxCost": 3,
+            "choice": false
+          }
+        ],
+        "text": "墓地のコスト3以下の味方ユニットを最大3体再召喚",
+        "diffFromPrev": "再召喚上限コスト+1",
+        "costToNext": null,
+        "cumulativeCost": 1200
+      }
+    ],
+    [
+      {
+        "cardId": "toy_u07",
+        "name": "忘れられた玩具の王",
+        "rarity": "UR",
+        "faction": "toy",
+        "kind": "unit",
+        "level": 1,
+        "cost": 7,
+        "atk": 5,
+        "hp": 6,
+        "effects": [
+          {
+            "trigger": "onSummon",
+            "target": "self",
+            "condition": null,
+            "effect": "buffByDestroyed",
+            "value": 2,
+            "value2": 5
+          },
+          {
+            "trigger": "onDeath",
+            "target": "none",
+            "condition": null,
+            "effect": "summonToken",
+            "value": 3,
+            "value2": 0,
+            "tokenId": "toy_t01"
+          }
+        ],
+        "text": "防壁。登場時：味方破壊累計2体ごとに+1/+1（上限+5/+5）。破壊時：小型人形3体召喚",
+        "diffFromPrev": "初期性能（現行と同一）",
+        "costToNext": 80,
+        "cumulativeCost": 0
+      },
+      {
+        "cardId": "toy_u07",
+        "name": "忘れられた玩具の王",
+        "rarity": "UR",
+        "faction": "toy",
+        "kind": "unit",
+        "level": 2,
+        "cost": 7,
+        "atk": 5,
+        "hp": 6,
+        "effects": [
+          {
+            "trigger": "onSummon",
+            "target": "self",
+            "condition": null,
+            "effect": "buffByDestroyed",
+            "value": 2,
+            "value2": 5
+          },
+          {
+            "trigger": "onDeath",
+            "target": "none",
+            "condition": null,
+            "effect": "summonToken",
+            "value": 3,
+            "value2": 0,
+            "tokenId": "toy_t01"
+          }
+        ],
+        "text": "防壁。登場時：味方破壊累計2体ごとに+1/+1（上限+5/+5）。破壊時：小型人形3体召喚",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 120,
+        "cumulativeCost": 80
+      },
+      {
+        "cardId": "toy_u07",
+        "name": "忘れられた玩具の王",
+        "rarity": "UR",
+        "faction": "toy",
+        "kind": "unit",
+        "level": 3,
+        "cost": 7,
+        "atk": 5,
+        "hp": 6,
+        "effects": [
+          {
+            "trigger": "onSummon",
+            "target": "self",
+            "condition": null,
+            "effect": "buffByDestroyed",
+            "value": 2,
+            "value2": 5
+          },
+          {
+            "trigger": "onDeath",
+            "target": "none",
+            "condition": null,
+            "effect": "summonToken",
+            "value": 3,
+            "value2": 0,
+            "tokenId": "toy_t01"
+          }
+        ],
+        "text": "防壁。登場時：味方破壊累計2体ごとに+1/+1（上限+5/+5）。破壊時：小型人形3体召喚",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 160,
+        "cumulativeCost": 200
+      },
+      {
+        "cardId": "toy_u07",
+        "name": "忘れられた玩具の王",
+        "rarity": "UR",
+        "faction": "toy",
+        "kind": "unit",
+        "level": 4,
+        "cost": 7,
+        "atk": 5,
+        "hp": 6,
+        "effects": [
+          {
+            "trigger": "onSummon",
+            "target": "self",
+            "condition": null,
+            "effect": "buffByDestroyed",
+            "value": 2,
+            "value2": 5
+          },
+          {
+            "trigger": "onDeath",
+            "target": "none",
+            "condition": null,
+            "effect": "summonToken",
+            "value": 3,
+            "value2": 0,
+            "tokenId": "toy_t01"
+          }
+        ],
+        "text": "防壁。登場時：味方破壊累計2体ごとに+1/+1（上限+5/+5）。破壊時：小型人形3体召喚",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 240,
+        "cumulativeCost": 360
+      },
+      {
+        "cardId": "toy_u07",
+        "name": "忘れられた玩具の王",
+        "rarity": "UR",
+        "faction": "toy",
+        "kind": "unit",
+        "level": 5,
+        "cost": 7,
+        "atk": 5,
+        "hp": 7,
+        "effects": [
+          {
+            "trigger": "onSummon",
+            "target": "self",
+            "condition": null,
+            "effect": "buffByDestroyed",
+            "value": 2,
+            "value2": 6
+          },
+          {
+            "trigger": "onDeath",
+            "target": "none",
+            "condition": null,
+            "effect": "summonToken",
+            "value": 3,
+            "value2": 0,
+            "tokenId": "toy_t01"
+          }
+        ],
+        "text": "防壁。登場時：味方破壊累計2体ごとに+1/+1（上限+6/+6）。破壊時：小型人形3体召喚",
+        "diffFromPrev": "HP+1・効果量2+1",
+        "costToNext": 240,
+        "cumulativeCost": 600
+      },
+      {
+        "cardId": "toy_u07",
+        "name": "忘れられた玩具の王",
+        "rarity": "UR",
+        "faction": "toy",
+        "kind": "unit",
+        "level": 6,
+        "cost": 7,
+        "atk": 5,
+        "hp": 7,
+        "effects": [
+          {
+            "trigger": "onSummon",
+            "target": "self",
+            "condition": null,
+            "effect": "buffByDestroyed",
+            "value": 2,
+            "value2": 6
+          },
+          {
+            "trigger": "onDeath",
+            "target": "none",
+            "condition": null,
+            "effect": "summonToken",
+            "value": 3,
+            "value2": 0,
+            "tokenId": "toy_t01"
+          }
+        ],
+        "text": "防壁。登場時：味方破壊累計2体ごとに+1/+1（上限+6/+6）。破壊時：小型人形3体召喚",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 280,
+        "cumulativeCost": 840
+      },
+      {
+        "cardId": "toy_u07",
+        "name": "忘れられた玩具の王",
+        "rarity": "UR",
+        "faction": "toy",
+        "kind": "unit",
+        "level": 7,
+        "cost": 7,
+        "atk": 5,
+        "hp": 7,
+        "effects": [
+          {
+            "trigger": "onSummon",
+            "target": "self",
+            "condition": null,
+            "effect": "buffByDestroyed",
+            "value": 2,
+            "value2": 6
+          },
+          {
+            "trigger": "onDeath",
+            "target": "none",
+            "condition": null,
+            "effect": "summonToken",
+            "value": 3,
+            "value2": 0,
+            "tokenId": "toy_t01"
+          }
+        ],
+        "text": "防壁。登場時：味方破壊累計2体ごとに+1/+1（上限+6/+6）。破壊時：小型人形3体召喚",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 320,
+        "cumulativeCost": 1120
+      },
+      {
+        "cardId": "toy_u07",
+        "name": "忘れられた玩具の王",
+        "rarity": "UR",
+        "faction": "toy",
+        "kind": "unit",
+        "level": 8,
+        "cost": 7,
+        "atk": 5,
+        "hp": 7,
+        "effects": [
+          {
+            "trigger": "onSummon",
+            "target": "self",
+            "condition": null,
+            "effect": "buffByDestroyed",
+            "value": 2,
+            "value2": 6
+          },
+          {
+            "trigger": "onDeath",
+            "target": "none",
+            "condition": null,
+            "effect": "summonToken",
+            "value": 3,
+            "value2": 0,
+            "tokenId": "toy_t01"
+          }
+        ],
+        "text": "防壁。登場時：味方破壊累計2体ごとに+1/+1（上限+6/+6）。破壊時：小型人形3体召喚",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 400,
+        "cumulativeCost": 1440
+      },
+      {
+        "cardId": "toy_u07",
+        "name": "忘れられた玩具の王",
+        "rarity": "UR",
+        "faction": "toy",
+        "kind": "unit",
+        "level": 9,
+        "cost": 7,
+        "atk": 5,
+        "hp": 7,
+        "effects": [
+          {
+            "trigger": "onSummon",
+            "target": "self",
+            "condition": null,
+            "effect": "buffByDestroyed",
+            "value": 2,
+            "value2": 6
+          },
+          {
+            "trigger": "onDeath",
+            "target": "none",
+            "condition": null,
+            "effect": "summonToken",
+            "value": 3,
+            "value2": 0,
+            "tokenId": "toy_t01"
+          }
+        ],
+        "text": "防壁。登場時：味方破壊累計2体ごとに+1/+1（上限+6/+6）。破壊時：小型人形3体召喚",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 560,
+        "cumulativeCost": 1840
+      },
+      {
+        "cardId": "toy_u07",
+        "name": "忘れられた玩具の王",
+        "rarity": "UR",
+        "faction": "toy",
+        "kind": "unit",
+        "level": 10,
+        "cost": 7,
+        "atk": 6,
+        "hp": 7,
+        "effects": [
+          {
+            "trigger": "onSummon",
+            "target": "self",
+            "condition": null,
+            "effect": "buffByDestroyed",
+            "value": 2,
+            "value2": 6
+          },
+          {
+            "trigger": "onDeath",
+            "target": "none",
+            "condition": null,
+            "effect": "summonToken",
+            "value": 4,
+            "value2": 0,
+            "tokenId": "toy_t01"
+          }
+        ],
+        "text": "防壁。登場時：味方破壊累計2体ごとに+1/+1（上限+6/+6）。破壊時：小型人形4体召喚",
+        "diffFromPrev": "攻撃力+1・破壊時生成+1",
+        "costToNext": null,
+        "cumulativeCost": 2400
+      }
+    ],
+    [
+      {
+        "cardId": "toy_u08",
+        "name": "ぬいぐるみの守護者",
+        "rarity": "SR",
+        "faction": "toy",
+        "kind": "unit",
+        "level": 1,
+        "cost": 5,
+        "atk": 2,
+        "hp": 6,
+        "effects": [
+          {
+            "trigger": "onDeath",
+            "target": "none",
+            "condition": null,
+            "effect": "summonToken",
+            "value": 2,
+            "value2": 0,
+            "tokenId": "toy_t02"
+          }
+        ],
+        "text": "防壁。破壊時：小型ぬいぐるみ2体召喚",
+        "diffFromPrev": "初期性能（現行と同一）",
+        "costToNext": 40,
+        "cumulativeCost": 0
+      },
+      {
+        "cardId": "toy_u08",
+        "name": "ぬいぐるみの守護者",
+        "rarity": "SR",
+        "faction": "toy",
+        "kind": "unit",
+        "level": 2,
+        "cost": 5,
+        "atk": 2,
+        "hp": 6,
+        "effects": [
+          {
+            "trigger": "onDeath",
+            "target": "none",
+            "condition": null,
+            "effect": "summonToken",
+            "value": 2,
+            "value2": 0,
+            "tokenId": "toy_t02"
+          }
+        ],
+        "text": "防壁。破壊時：小型ぬいぐるみ2体召喚",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 60,
+        "cumulativeCost": 40
+      },
+      {
+        "cardId": "toy_u08",
+        "name": "ぬいぐるみの守護者",
+        "rarity": "SR",
+        "faction": "toy",
+        "kind": "unit",
+        "level": 3,
+        "cost": 5,
+        "atk": 2,
+        "hp": 6,
+        "effects": [
+          {
+            "trigger": "onDeath",
+            "target": "none",
+            "condition": null,
+            "effect": "summonToken",
+            "value": 2,
+            "value2": 0,
+            "tokenId": "toy_t02"
+          }
+        ],
+        "text": "防壁。破壊時：小型ぬいぐるみ2体召喚",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 80,
+        "cumulativeCost": 100
+      },
+      {
+        "cardId": "toy_u08",
+        "name": "ぬいぐるみの守護者",
+        "rarity": "SR",
+        "faction": "toy",
+        "kind": "unit",
+        "level": 4,
+        "cost": 5,
+        "atk": 2,
+        "hp": 6,
+        "effects": [
+          {
+            "trigger": "onDeath",
+            "target": "none",
+            "condition": null,
+            "effect": "summonToken",
+            "value": 2,
+            "value2": 0,
+            "tokenId": "toy_t02"
+          }
+        ],
+        "text": "防壁。破壊時：小型ぬいぐるみ2体召喚",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 120,
+        "cumulativeCost": 180
+      },
+      {
+        "cardId": "toy_u08",
+        "name": "ぬいぐるみの守護者",
+        "rarity": "SR",
+        "faction": "toy",
+        "kind": "unit",
+        "level": 5,
+        "cost": 5,
+        "atk": 2,
+        "hp": 7,
+        "effects": [
+          {
+            "trigger": "onDeath",
+            "target": "none",
+            "condition": null,
+            "effect": "summonToken",
+            "value": 2,
+            "value2": 0,
+            "tokenId": "toy_t02"
+          }
+        ],
+        "text": "防壁。破壊時：小型ぬいぐるみ2体召喚",
+        "diffFromPrev": "HP+1",
+        "costToNext": 120,
+        "cumulativeCost": 300
+      },
+      {
+        "cardId": "toy_u08",
+        "name": "ぬいぐるみの守護者",
+        "rarity": "SR",
+        "faction": "toy",
+        "kind": "unit",
+        "level": 6,
+        "cost": 5,
+        "atk": 2,
+        "hp": 7,
+        "effects": [
+          {
+            "trigger": "onDeath",
+            "target": "none",
+            "condition": null,
+            "effect": "summonToken",
+            "value": 2,
+            "value2": 0,
+            "tokenId": "toy_t02"
+          }
+        ],
+        "text": "防壁。破壊時：小型ぬいぐるみ2体召喚",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 140,
+        "cumulativeCost": 420
+      },
+      {
+        "cardId": "toy_u08",
+        "name": "ぬいぐるみの守護者",
+        "rarity": "SR",
+        "faction": "toy",
+        "kind": "unit",
+        "level": 7,
+        "cost": 5,
+        "atk": 2,
+        "hp": 7,
+        "effects": [
+          {
+            "trigger": "onDeath",
+            "target": "none",
+            "condition": null,
+            "effect": "summonToken",
+            "value": 2,
+            "value2": 0,
+            "tokenId": "toy_t02"
+          }
+        ],
+        "text": "防壁。破壊時：小型ぬいぐるみ2体召喚",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 160,
+        "cumulativeCost": 560
+      },
+      {
+        "cardId": "toy_u08",
+        "name": "ぬいぐるみの守護者",
+        "rarity": "SR",
+        "faction": "toy",
+        "kind": "unit",
+        "level": 8,
+        "cost": 5,
+        "atk": 2,
+        "hp": 7,
+        "effects": [
+          {
+            "trigger": "onDeath",
+            "target": "none",
+            "condition": null,
+            "effect": "summonToken",
+            "value": 2,
+            "value2": 0,
+            "tokenId": "toy_t02"
+          }
+        ],
+        "text": "防壁。破壊時：小型ぬいぐるみ2体召喚",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 200,
+        "cumulativeCost": 720
+      },
+      {
+        "cardId": "toy_u08",
+        "name": "ぬいぐるみの守護者",
+        "rarity": "SR",
+        "faction": "toy",
+        "kind": "unit",
+        "level": 9,
+        "cost": 5,
+        "atk": 2,
+        "hp": 7,
+        "effects": [
+          {
+            "trigger": "onDeath",
+            "target": "none",
+            "condition": null,
+            "effect": "summonToken",
+            "value": 2,
+            "value2": 0,
+            "tokenId": "toy_t02"
+          }
+        ],
+        "text": "防壁。破壊時：小型ぬいぐるみ2体召喚",
+        "diffFromPrev": "蓄積Lv（性能変化なし）",
+        "costToNext": 280,
+        "cumulativeCost": 920
+      },
+      {
+        "cardId": "toy_u08",
+        "name": "ぬいぐるみの守護者",
+        "rarity": "SR",
+        "faction": "toy",
+        "kind": "unit",
+        "level": 10,
+        "cost": 5,
+        "atk": 2,
+        "hp": 8,
+        "effects": [
+          {
+            "trigger": "onDeath",
+            "target": "none",
+            "condition": null,
+            "effect": "summonToken",
+            "value": 3,
+            "value2": 0,
+            "tokenId": "toy_t02"
+          }
+        ],
+        "text": "防壁。破壊時：小型ぬいぐるみ3体召喚",
+        "diffFromPrev": "HP+1・効果量+1",
+        "costToNext": null,
+        "cumulativeCost": 1200
+      }
+    ]
+  ],
+  "leaders": {
+    "traveler": [
+      {
+        "leaderId": "traveler",
+        "name": "絵本の旅人",
+        "level": 1,
+        "maxHp": 30,
+        "passiveText": "戦闘開始時（マリガン後）にHPを2回復（上限は最大HP）",
+        "activeText": "2マナ：1枚引く（1ターン1回）",
+        "cumulativeExp": 0,
+        "expToNext": 20
+      },
+      {
+        "leaderId": "traveler",
+        "name": "絵本の旅人",
+        "level": 2,
+        "maxHp": 31,
+        "passiveText": "戦闘開始時（マリガン後）にHPを2回復（上限は最大HP）",
+        "activeText": "2マナ：1枚引く（1ターン1回）",
+        "cumulativeExp": 20,
+        "expToNext": 25
+      },
+      {
+        "leaderId": "traveler",
+        "name": "絵本の旅人",
+        "level": 3,
+        "maxHp": 31,
+        "passiveText": "戦闘開始時（マリガン後）にHPを2回復（上限は最大HP）",
+        "activeText": "2マナ：1枚引く（1ターン1回）",
+        "cumulativeExp": 45,
+        "expToNext": 30
+      },
+      {
+        "leaderId": "traveler",
+        "name": "絵本の旅人",
+        "level": 4,
+        "maxHp": 32,
+        "passiveText": "戦闘開始時（マリガン後）にHPを3回復（上限は最大HP）",
+        "activeText": "2マナ：1枚引く（1ターン1回）",
+        "cumulativeExp": 75,
+        "expToNext": 35
+      },
+      {
+        "leaderId": "traveler",
+        "name": "絵本の旅人",
+        "level": 5,
+        "maxHp": 32,
+        "passiveText": "戦闘開始時（マリガン後）にHPを3回復（上限は最大HP）",
+        "activeText": "2マナ：1枚引く（1ターン1回）",
+        "cumulativeExp": 110,
+        "expToNext": 40
+      },
+      {
+        "leaderId": "traveler",
+        "name": "絵本の旅人",
+        "level": 6,
+        "maxHp": 33,
+        "passiveText": "戦闘開始時（マリガン後）にHPを3回復（上限は最大HP）",
+        "activeText": "2マナ：1枚引く（1ターン1回）",
+        "cumulativeExp": 150,
+        "expToNext": 50
+      },
+      {
+        "leaderId": "traveler",
+        "name": "絵本の旅人",
+        "level": 7,
+        "maxHp": 33,
+        "passiveText": "戦闘開始時（マリガン後）にHPを3回復（上限は最大HP）",
+        "activeText": "2マナ：1枚引く（1ターン1回）",
+        "cumulativeExp": 200,
+        "expToNext": 60
+      },
+      {
+        "leaderId": "traveler",
+        "name": "絵本の旅人",
+        "level": 8,
+        "maxHp": 34,
+        "passiveText": "戦闘開始時（マリガン後）にHPを4回復（上限は最大HP）",
+        "activeText": "2マナ：1枚引く（1ターン1回）",
+        "cumulativeExp": 260,
+        "expToNext": 80
+      },
+      {
+        "leaderId": "traveler",
+        "name": "絵本の旅人",
+        "level": 9,
+        "maxHp": 35,
+        "passiveText": "戦闘開始時（マリガン後）にHPを4回復（上限は最大HP）",
+        "activeText": "2マナ：1枚引く（1ターン1回）",
+        "cumulativeExp": 340,
+        "expToNext": 100
+      },
+      {
+        "leaderId": "traveler",
+        "name": "絵本の旅人",
+        "level": 10,
+        "maxHp": 36,
+        "passiveText": "戦闘開始時（マリガン後）にHPを4回復（上限は最大HP）",
+        "activeText": "1マナ：1枚引く（1ターン1回）",
+        "cumulativeExp": 440,
+        "expToNext": 250
+      },
+      {
+        "leaderId": "traveler",
+        "name": "絵本の旅人",
+        "level": 11,
+        "maxHp": 36,
+        "passiveText": "戦闘開始時（マリガン後）にHPを4回復（上限は最大HP）",
+        "activeText": "1マナ：1枚引く（1ターン1回）",
+        "cumulativeExp": 690,
+        "expToNext": 325
+      },
+      {
+        "leaderId": "traveler",
+        "name": "絵本の旅人",
+        "level": 12,
+        "maxHp": 36,
+        "passiveText": "戦闘開始時（マリガン後）にHPを4回復（上限は最大HP）",
+        "activeText": "1マナ：1枚引く（1ターン1回）",
+        "cumulativeExp": 1015,
+        "expToNext": 400
+      },
+      {
+        "leaderId": "traveler",
+        "name": "絵本の旅人",
+        "level": 13,
+        "maxHp": 37,
+        "passiveText": "戦闘開始時（マリガン後）にHPを4回復（上限は最大HP）",
+        "activeText": "1マナ：1枚引く（1ターン1回）",
+        "cumulativeExp": 1415,
+        "expToNext": 500
+      },
+      {
+        "leaderId": "traveler",
+        "name": "絵本の旅人",
+        "level": 14,
+        "maxHp": 37,
+        "passiveText": "戦闘開始時（マリガン後）にHPを4回復（上限は最大HP）",
+        "activeText": "1マナ：1枚引く（1ターン1回）",
+        "cumulativeExp": 1915,
+        "expToNext": 620
+      },
+      {
+        "leaderId": "traveler",
+        "name": "絵本の旅人",
+        "level": 15,
+        "maxHp": 37,
+        "passiveText": "戦闘開始時（マリガン後）にHPを4回復（上限は最大HP）",
+        "activeText": "1マナ：1枚引く（1ターン1回）",
+        "cumulativeExp": 2535,
+        "expToNext": 750
+      },
+      {
+        "leaderId": "traveler",
+        "name": "絵本の旅人",
+        "level": 16,
+        "maxHp": 37,
+        "passiveText": "戦闘開始時（マリガン後）にHPを4回復（上限は最大HP）",
+        "activeText": "1マナ：1枚引く（1ターン1回）",
+        "cumulativeExp": 3285,
+        "expToNext": 900
+      },
+      {
+        "leaderId": "traveler",
+        "name": "絵本の旅人",
+        "level": 17,
+        "maxHp": 38,
+        "passiveText": "戦闘開始時（マリガン後）にHPを4回復（上限は最大HP）",
+        "activeText": "1マナ：1枚引く（1ターン1回）",
+        "cumulativeExp": 4185,
+        "expToNext": 1100
+      },
+      {
+        "leaderId": "traveler",
+        "name": "絵本の旅人",
+        "level": 18,
+        "maxHp": 38,
+        "passiveText": "戦闘開始時（マリガン後）にHPを4回復（上限は最大HP）",
+        "activeText": "1マナ：1枚引く（1ターン1回）",
+        "cumulativeExp": 5285,
+        "expToNext": 1300
+      },
+      {
+        "leaderId": "traveler",
+        "name": "絵本の旅人",
+        "level": 19,
+        "maxHp": 38,
+        "passiveText": "戦闘開始時（マリガン後）にHPを5回復（上限は最大HP）",
+        "activeText": "1マナ：1枚引く（1ターン1回）",
+        "cumulativeExp": 6585,
+        "expToNext": 1600
+      },
+      {
+        "leaderId": "traveler",
+        "name": "絵本の旅人",
+        "level": 20,
+        "maxHp": 38,
+        "passiveText": "戦闘開始時（マリガン後）にHPを5回復（上限は最大HP）",
+        "activeText": "1マナ：1枚引く（1ターン1回）",
+        "cumulativeExp": 8185,
+        "expToNext": 2000
+      },
+      {
+        "leaderId": "traveler",
+        "name": "絵本の旅人",
+        "level": 21,
+        "maxHp": 38,
+        "passiveText": "戦闘開始時（マリガン後）にHPを5回復（上限は最大HP）",
+        "activeText": "1マナ：1枚引く（1ターン1回）",
+        "cumulativeExp": 10185,
+        "expToNext": 2300
+      },
+      {
+        "leaderId": "traveler",
+        "name": "絵本の旅人",
+        "level": 22,
+        "maxHp": 38,
+        "passiveText": "戦闘開始時（マリガン後）にHPを5回復（上限は最大HP）",
+        "activeText": "1マナ：1枚引く（1ターン1回）",
+        "cumulativeExp": 12485,
+        "expToNext": 2700
+      },
+      {
+        "leaderId": "traveler",
+        "name": "絵本の旅人",
+        "level": 23,
+        "maxHp": 38,
+        "passiveText": "戦闘開始時（マリガン後）にHPを5回復（上限は最大HP）",
+        "activeText": "1マナ：1枚引く（1ターン1回）",
+        "cumulativeExp": 15185,
+        "expToNext": 3000
+      },
+      {
+        "leaderId": "traveler",
+        "name": "絵本の旅人",
+        "level": 24,
+        "maxHp": 38,
+        "passiveText": "戦闘開始時（マリガン後）にHPを5回復（上限は最大HP）",
+        "activeText": "1マナ：1枚引く（1ターン1回）",
+        "cumulativeExp": 18185,
+        "expToNext": 3800
+      },
+      {
+        "leaderId": "traveler",
+        "name": "絵本の旅人",
+        "level": 25,
+        "maxHp": 38,
+        "passiveText": "戦闘開始時（マリガン後）にHPを5回復（上限は最大HP）",
+        "activeText": "1マナ：1枚引く（1ターン1回）",
+        "cumulativeExp": 21985,
+        "expToNext": 4500
+      },
+      {
+        "leaderId": "traveler",
+        "name": "絵本の旅人",
+        "level": 26,
+        "maxHp": 38,
+        "passiveText": "戦闘開始時（マリガン後）にHPを5回復（上限は最大HP）",
+        "activeText": "1マナ：1枚引く（1ターン1回）",
+        "cumulativeExp": 26485,
+        "expToNext": 5500
+      },
+      {
+        "leaderId": "traveler",
+        "name": "絵本の旅人",
+        "level": 27,
+        "maxHp": 38,
+        "passiveText": "戦闘開始時（マリガン後）にHPを5回復（上限は最大HP）",
+        "activeText": "1マナ：1枚引く（1ターン1回）",
+        "cumulativeExp": 31985,
+        "expToNext": 6500
+      },
+      {
+        "leaderId": "traveler",
+        "name": "絵本の旅人",
+        "level": 28,
+        "maxHp": 38,
+        "passiveText": "戦闘開始時（マリガン後）にHPを5回復（上限は最大HP）",
+        "activeText": "1マナ：1枚引く（1ターン1回）",
+        "cumulativeExp": 38485,
+        "expToNext": 8000
+      },
+      {
+        "leaderId": "traveler",
+        "name": "絵本の旅人",
+        "level": 29,
+        "maxHp": 38,
+        "passiveText": "戦闘開始時（マリガン後）にHPを5回復（上限は最大HP）",
+        "activeText": "1マナ：1枚引く（1ターン1回）",
+        "cumulativeExp": 46485,
+        "expToNext": 10000
+      },
+      {
+        "leaderId": "traveler",
+        "name": "絵本の旅人",
+        "level": 30,
+        "maxHp": 38,
+        "passiveText": "戦闘開始時（マリガン後）にHPを5回復（上限は最大HP）",
+        "activeText": "1マナ：1枚引く（1ターン1回）",
+        "cumulativeExp": 56485,
+        "expToNext": null
+      }
+    ],
+    "doll-girl": [
+      {
+        "leaderId": "doll-girl",
+        "name": "忘れられた人形の少女",
+        "level": 1,
+        "maxHp": 28,
+        "passiveText": "戦闘開始時に小型人形1体を召喚。味方のデッキ由来ユニット破壊ごとに修理ゲージ+1（最大5、トークンは加算しない）",
+        "activeText": "修理ゲージ5消費：墓地からコスト3以下の味方ユニット1体を選び再召喚（1ターン1回、マナ消費なし）",
+        "cumulativeExp": 0,
+        "expToNext": 20
+      },
+      {
+        "leaderId": "doll-girl",
+        "name": "忘れられた人形の少女",
+        "level": 2,
+        "maxHp": 29,
+        "passiveText": "戦闘開始時に小型人形1体を召喚。味方のデッキ由来ユニット破壊ごとに修理ゲージ+1（最大5、トークンは加算しない）",
+        "activeText": "修理ゲージ5消費：墓地からコスト3以下の味方ユニット1体を選び再召喚（1ターン1回、マナ消費なし）",
+        "cumulativeExp": 20,
+        "expToNext": 25
+      },
+      {
+        "leaderId": "doll-girl",
+        "name": "忘れられた人形の少女",
+        "level": 3,
+        "maxHp": 29,
+        "passiveText": "戦闘開始時に小型人形1体を召喚。味方のデッキ由来ユニット破壊ごとに修理ゲージ+1（最大5、トークンは加算しない）",
+        "activeText": "修理ゲージ5消費：墓地からコスト3以下の味方ユニット1体を選び再召喚（1ターン1回、マナ消費なし）",
+        "cumulativeExp": 45,
+        "expToNext": 30
+      },
+      {
+        "leaderId": "doll-girl",
+        "name": "忘れられた人形の少女",
+        "level": 4,
+        "maxHp": 30,
+        "passiveText": "戦闘開始時に小型人形1体を召喚。味方のデッキ由来ユニット破壊ごとに修理ゲージ+1（最大5、トークンは加算しない）",
+        "activeText": "修理ゲージ5消費：墓地からコスト3以下の味方ユニット1体を選び再召喚（1ターン1回、マナ消費なし）",
+        "cumulativeExp": 75,
+        "expToNext": 35
+      },
+      {
+        "leaderId": "doll-girl",
+        "name": "忘れられた人形の少女",
+        "level": 5,
+        "maxHp": 30,
+        "passiveText": "戦闘開始時に小型人形1体を召喚。味方のデッキ由来ユニット破壊ごとに修理ゲージ+1（最大5、トークンは加算しない）",
+        "activeText": "修理ゲージ4消費：墓地からコスト3以下の味方ユニット1体を選び再召喚（1ターン1回、マナ消費なし）",
+        "cumulativeExp": 110,
+        "expToNext": 40
+      },
+      {
+        "leaderId": "doll-girl",
+        "name": "忘れられた人形の少女",
+        "level": 6,
+        "maxHp": 31,
+        "passiveText": "戦闘開始時に小型人形1体を召喚。味方のデッキ由来ユニット破壊ごとに修理ゲージ+1（最大5、トークンは加算しない）",
+        "activeText": "修理ゲージ4消費：墓地からコスト3以下の味方ユニット1体を選び再召喚（1ターン1回、マナ消費なし）",
+        "cumulativeExp": 150,
+        "expToNext": 50
+      },
+      {
+        "leaderId": "doll-girl",
+        "name": "忘れられた人形の少女",
+        "level": 7,
+        "maxHp": 31,
+        "passiveText": "戦闘開始時に小型人形1体を召喚。味方のデッキ由来ユニット破壊ごとに修理ゲージ+1（最大5、トークンは加算しない）",
+        "activeText": "修理ゲージ4消費：墓地からコスト3以下の味方ユニット1体を選び再召喚（1ターン1回、マナ消費なし）",
+        "cumulativeExp": 200,
+        "expToNext": 60
+      },
+      {
+        "leaderId": "doll-girl",
+        "name": "忘れられた人形の少女",
+        "level": 8,
+        "maxHp": 32,
+        "passiveText": "戦闘開始時に小型人形1体を召喚。味方のデッキ由来ユニット破壊ごとに修理ゲージ+1（最大5、トークンは加算しない）",
+        "activeText": "修理ゲージ4消費：墓地からコスト3以下の味方ユニット1体を選び再召喚（1ターン1回、マナ消費なし）",
+        "cumulativeExp": 260,
+        "expToNext": 80
+      },
+      {
+        "leaderId": "doll-girl",
+        "name": "忘れられた人形の少女",
+        "level": 9,
+        "maxHp": 33,
+        "passiveText": "戦闘開始時に小型人形1体を召喚。味方のデッキ由来ユニット破壊ごとに修理ゲージ+1（最大5、トークンは加算しない）",
+        "activeText": "修理ゲージ4消費：墓地からコスト3以下の味方ユニット1体を選び再召喚（1ターン1回、マナ消費なし）",
+        "cumulativeExp": 340,
+        "expToNext": 100
+      },
+      {
+        "leaderId": "doll-girl",
+        "name": "忘れられた人形の少女",
+        "level": 10,
+        "maxHp": 34,
+        "passiveText": "戦闘開始時に小型人形2体を召喚。味方のデッキ由来ユニット破壊ごとに修理ゲージ+1（最大5、トークンは加算しない）",
+        "activeText": "修理ゲージ4消費：墓地からコスト4以下の味方ユニット1体を選び再召喚（1ターン1回、マナ消費なし）",
+        "cumulativeExp": 440,
+        "expToNext": 250
+      },
+      {
+        "leaderId": "doll-girl",
+        "name": "忘れられた人形の少女",
+        "level": 11,
+        "maxHp": 34,
+        "passiveText": "戦闘開始時に小型人形2体を召喚。味方のデッキ由来ユニット破壊ごとに修理ゲージ+1（最大5、トークンは加算しない）",
+        "activeText": "修理ゲージ4消費：墓地からコスト4以下の味方ユニット1体を選び再召喚（1ターン1回、マナ消費なし）",
+        "cumulativeExp": 690,
+        "expToNext": 325
+      },
+      {
+        "leaderId": "doll-girl",
+        "name": "忘れられた人形の少女",
+        "level": 12,
+        "maxHp": 34,
+        "passiveText": "戦闘開始時に小型人形2体を召喚。味方のデッキ由来ユニット破壊ごとに修理ゲージ+1（最大5、トークンは加算しない）",
+        "activeText": "修理ゲージ4消費：墓地からコスト4以下の味方ユニット1体を選び再召喚（1ターン1回、マナ消費なし）",
+        "cumulativeExp": 1015,
+        "expToNext": 400
+      },
+      {
+        "leaderId": "doll-girl",
+        "name": "忘れられた人形の少女",
+        "level": 13,
+        "maxHp": 35,
+        "passiveText": "戦闘開始時に小型人形2体を召喚。味方のデッキ由来ユニット破壊ごとに修理ゲージ+1（最大5、トークンは加算しない）",
+        "activeText": "修理ゲージ4消費：墓地からコスト4以下の味方ユニット1体を選び再召喚（1ターン1回、マナ消費なし）",
+        "cumulativeExp": 1415,
+        "expToNext": 500
+      },
+      {
+        "leaderId": "doll-girl",
+        "name": "忘れられた人形の少女",
+        "level": 14,
+        "maxHp": 35,
+        "passiveText": "戦闘開始時に小型人形2体を召喚。味方のデッキ由来ユニット破壊ごとに修理ゲージ+1（最大5、トークンは加算しない）",
+        "activeText": "修理ゲージ4消費：墓地からコスト4以下の味方ユニット1体を選び再召喚（1ターン1回、マナ消費なし）",
+        "cumulativeExp": 1915,
+        "expToNext": 620
+      },
+      {
+        "leaderId": "doll-girl",
+        "name": "忘れられた人形の少女",
+        "level": 15,
+        "maxHp": 35,
+        "passiveText": "戦闘開始時に小型人形2体を召喚。味方のデッキ由来ユニット破壊ごとに修理ゲージ+1（最大5、トークンは加算しない）",
+        "activeText": "修理ゲージ4消費：墓地からコスト4以下の味方ユニット1体を選び再召喚（1ターン1回、マナ消費なし）",
+        "cumulativeExp": 2535,
+        "expToNext": 750
+      },
+      {
+        "leaderId": "doll-girl",
+        "name": "忘れられた人形の少女",
+        "level": 16,
+        "maxHp": 35,
+        "passiveText": "戦闘開始時に小型人形2体を召喚。味方のデッキ由来ユニット破壊ごとに修理ゲージ+1（最大5、トークンは加算しない）",
+        "activeText": "修理ゲージ4消費：墓地からコスト4以下の味方ユニット1体を選び再召喚（1ターン1回、マナ消費なし）",
+        "cumulativeExp": 3285,
+        "expToNext": 900
+      },
+      {
+        "leaderId": "doll-girl",
+        "name": "忘れられた人形の少女",
+        "level": 17,
+        "maxHp": 36,
+        "passiveText": "戦闘開始時に小型人形2体を召喚。味方のデッキ由来ユニット破壊ごとに修理ゲージ+1（最大5、トークンは加算しない）",
+        "activeText": "修理ゲージ4消費：墓地からコスト4以下の味方ユニット1体を選び再召喚（1ターン1回、マナ消費なし）",
+        "cumulativeExp": 4185,
+        "expToNext": 1100
+      },
+      {
+        "leaderId": "doll-girl",
+        "name": "忘れられた人形の少女",
+        "level": 18,
+        "maxHp": 36,
+        "passiveText": "戦闘開始時に小型人形2体を召喚。味方のデッキ由来ユニット破壊ごとに修理ゲージ+1（最大5、トークンは加算しない）",
+        "activeText": "修理ゲージ4消費：墓地からコスト4以下の味方ユニット1体を選び再召喚（1ターン1回、マナ消費なし）",
+        "cumulativeExp": 5285,
+        "expToNext": 1300
+      },
+      {
+        "leaderId": "doll-girl",
+        "name": "忘れられた人形の少女",
+        "level": 19,
+        "maxHp": 36,
+        "passiveText": "戦闘開始時に小型人形2体を召喚。味方のデッキ由来ユニット破壊ごとに修理ゲージ+1（最大5、トークンは加算しない）",
+        "activeText": "修理ゲージ4消費：墓地からコスト4以下の味方ユニット1体を選び再召喚（1ターン1回、マナ消費なし）",
+        "cumulativeExp": 6585,
+        "expToNext": 1600
+      },
+      {
+        "leaderId": "doll-girl",
+        "name": "忘れられた人形の少女",
+        "level": 20,
+        "maxHp": 36,
+        "passiveText": "戦闘開始時に小型人形2体を召喚。味方のデッキ由来ユニット破壊ごとに修理ゲージ+1（最大5、トークンは加算しない）",
+        "activeText": "修理ゲージ4消費：墓地からコスト4以下の味方ユニット1体を選び再召喚（1ターン1回、マナ消費なし）",
+        "cumulativeExp": 8185,
+        "expToNext": 2000
+      },
+      {
+        "leaderId": "doll-girl",
+        "name": "忘れられた人形の少女",
+        "level": 21,
+        "maxHp": 36,
+        "passiveText": "戦闘開始時に小型人形2体を召喚。味方のデッキ由来ユニット破壊ごとに修理ゲージ+1（最大5、トークンは加算しない）",
+        "activeText": "修理ゲージ4消費：墓地からコスト4以下の味方ユニット1体を選び再召喚（1ターン1回、マナ消費なし）",
+        "cumulativeExp": 10185,
+        "expToNext": 2300
+      },
+      {
+        "leaderId": "doll-girl",
+        "name": "忘れられた人形の少女",
+        "level": 22,
+        "maxHp": 36,
+        "passiveText": "戦闘開始時に小型人形2体を召喚。味方のデッキ由来ユニット破壊ごとに修理ゲージ+1（最大5、トークンは加算しない）",
+        "activeText": "修理ゲージ4消費：墓地からコスト4以下の味方ユニット1体を選び再召喚（1ターン1回、マナ消費なし）",
+        "cumulativeExp": 12485,
+        "expToNext": 2700
+      },
+      {
+        "leaderId": "doll-girl",
+        "name": "忘れられた人形の少女",
+        "level": 23,
+        "maxHp": 36,
+        "passiveText": "戦闘開始時に小型人形2体を召喚。味方のデッキ由来ユニット破壊ごとに修理ゲージ+1（最大5、トークンは加算しない）",
+        "activeText": "修理ゲージ4消費：墓地からコスト4以下の味方ユニット1体を選び再召喚（1ターン1回、マナ消費なし）",
+        "cumulativeExp": 15185,
+        "expToNext": 3000
+      },
+      {
+        "leaderId": "doll-girl",
+        "name": "忘れられた人形の少女",
+        "level": 24,
+        "maxHp": 36,
+        "passiveText": "戦闘開始時に小型人形2体を召喚。味方のデッキ由来ユニット破壊ごとに修理ゲージ+1（最大5、トークンは加算しない）",
+        "activeText": "修理ゲージ4消費：墓地からコスト4以下の味方ユニット1体を選び再召喚（1ターン1回、マナ消費なし）",
+        "cumulativeExp": 18185,
+        "expToNext": 3800
+      },
+      {
+        "leaderId": "doll-girl",
+        "name": "忘れられた人形の少女",
+        "level": 25,
+        "maxHp": 36,
+        "passiveText": "戦闘開始時に小型人形2体を召喚。味方のデッキ由来ユニット破壊ごとに修理ゲージ+1（最大5、トークンは加算しない）",
+        "activeText": "修理ゲージ4消費：墓地からコスト5以下の味方ユニット1体を選び再召喚（1ターン1回、マナ消費なし）",
+        "cumulativeExp": 21985,
+        "expToNext": 4500
+      },
+      {
+        "leaderId": "doll-girl",
+        "name": "忘れられた人形の少女",
+        "level": 26,
+        "maxHp": 36,
+        "passiveText": "戦闘開始時に小型人形2体を召喚。味方のデッキ由来ユニット破壊ごとに修理ゲージ+1（最大5、トークンは加算しない）",
+        "activeText": "修理ゲージ4消費：墓地からコスト5以下の味方ユニット1体を選び再召喚（1ターン1回、マナ消費なし）",
+        "cumulativeExp": 26485,
+        "expToNext": 5500
+      },
+      {
+        "leaderId": "doll-girl",
+        "name": "忘れられた人形の少女",
+        "level": 27,
+        "maxHp": 36,
+        "passiveText": "戦闘開始時に小型人形2体を召喚。味方のデッキ由来ユニット破壊ごとに修理ゲージ+1（最大5、トークンは加算しない）",
+        "activeText": "修理ゲージ4消費：墓地からコスト5以下の味方ユニット1体を選び再召喚（1ターン1回、マナ消費なし）",
+        "cumulativeExp": 31985,
+        "expToNext": 6500
+      },
+      {
+        "leaderId": "doll-girl",
+        "name": "忘れられた人形の少女",
+        "level": 28,
+        "maxHp": 36,
+        "passiveText": "戦闘開始時に小型人形2体を召喚。味方のデッキ由来ユニット破壊ごとに修理ゲージ+1（最大5、トークンは加算しない）",
+        "activeText": "修理ゲージ4消費：墓地からコスト5以下の味方ユニット1体を選び再召喚（1ターン1回、マナ消費なし）",
+        "cumulativeExp": 38485,
+        "expToNext": 8000
+      },
+      {
+        "leaderId": "doll-girl",
+        "name": "忘れられた人形の少女",
+        "level": 29,
+        "maxHp": 36,
+        "passiveText": "戦闘開始時に小型人形2体を召喚。味方のデッキ由来ユニット破壊ごとに修理ゲージ+1（最大5、トークンは加算しない）",
+        "activeText": "修理ゲージ4消費：墓地からコスト5以下の味方ユニット1体を選び再召喚（1ターン1回、マナ消費なし）",
+        "cumulativeExp": 46485,
+        "expToNext": 10000
+      },
+      {
+        "leaderId": "doll-girl",
+        "name": "忘れられた人形の少女",
+        "level": 30,
+        "maxHp": 36,
+        "passiveText": "戦闘開始時に小型人形2体を召喚。味方のデッキ由来ユニット破壊ごとに修理ゲージ+1（最大5、トークンは加算しない）",
+        "activeText": "修理ゲージ4消費：墓地からコスト5以下の味方ユニット1体を選び再召喚（1ターン1回、マナ消費なし）",
+        "cumulativeExp": 56485,
+        "expToNext": null
+      }
+    ]
+  },
+  "leaderExpToNext": [
+    20,
+    25,
+    30,
+    35,
+    40,
+    50,
+    60,
+    80,
+    100,
+    250,
+    325,
+    400,
+    500,
+    620,
+    750,
+    900,
+    1100,
+    1300,
+    1600,
+    2000,
+    2300,
+    2700,
+    3000,
+    3800,
+    4500,
+    5500,
+    6500,
+    8000,
+    10000
+  ],
+  "leaderCumulativeExp": [
+    0,
+    20,
+    45,
+    75,
+    110,
+    150,
+    200,
+    260,
+    340,
+    440,
+    690,
+    1015,
+    1415,
+    1915,
+    2535,
+    3285,
+    4185,
+    5285,
+    6585,
+    8185,
+    10185,
+    12485,
+    15185,
+    18185,
+    21985,
+    26485,
+    31985,
+    38485,
+    46485,
+    56485
+  ],
+  "rewards": {
+    "battle": {
+      "normal": {
+        "fragments": 4,
+        "memory": 0,
+        "exp": 20
+      },
+      "elite": {
+        "fragments": 12,
+        "memory": 1,
+        "exp": 40
+      },
+      "midboss": {
+        "fragments": 20,
+        "memory": 2,
+        "exp": 60
+      },
+      "finalboss": {
+        "fragments": 30,
+        "memory": 3,
+        "exp": 100
+      }
+    },
+    "chest": {
+      "fragments": 8,
+      "memory": 1
+    },
+    "clearBonus": {
+      "fragments": 20,
+      "memory": 2,
+      "exp": 30
+    },
+    "conditionRewards": [
+      {
+        "id": "toy-normal-clear-5",
+        "name": "おもちゃの国 Normal 5回攻略",
+        "description": "国固有SRカード「からくり騎士」を1枚獲得（仮案）",
+        "condition": {
+          "type": "countryClears",
+          "country": "toy",
+          "difficulty": "normal",
+          "count": 5
+        },
+        "reward": {
+          "cardId": "toy_u06"
+        }
+      },
+      {
+        "id": "elite-wins-10",
+        "name": "強敵累計10勝",
+        "description": "絵本の欠片100・記憶の欠片3を獲得（仮案）",
+        "condition": {
+          "type": "eliteWins",
+          "count": 10
+        },
+        "reward": {
+          "fragments": 100,
+          "memory": 3
+        }
+      }
+    ]
+  }
+}

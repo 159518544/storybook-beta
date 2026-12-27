@@ -1,0 +1,35 @@
+# Phase 59: 開発用ソース管理のための除外設定（案）
+# 公開実体は main の index.html / dev.html / assets/（配布ビルド）。
+# 開発用ソース（src/ tests/ scripts/ docs/）はGit管理対象とする想定。
+# 注意: この .gitignore は開発ツリー／develop向け。mainへの公開反映は
+# 公開ヘルパー（Contents API）で行い、公開用クローンで git add . しないこと。
+# 既に追跡済みの公開assetsは .gitignore の影響を受けないが、新規公開素材を
+# ローカルgitで追加する場合は明示パス指定（git add -f）が必要になる。
+
+# 配布ビルド生成物（scripts/build-dist.mjs で再生成）
+dist/
+.tmp-dist-out/
+
+# 検証・提出物
+screenshots/
+results/
+*.zip
+
+# 素材原本（容量が大きいため通常のGitには含めない。
+# マニフェスト assets/asset_manifest.json のみ管理対象）
+assets/**
+!assets/asset_manifest.json
+
+# ローカル環境
+node_modules/
+.DS_Store
+*.log
+
+# 認証情報（絶対に含めない）
+.env
+.env.*
+*credential*
+*secret*
+*.pem
+*.key
+id_rsa*
