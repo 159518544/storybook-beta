@@ -7653,7 +7653,7 @@ const COUNTRIES = [
   // 未提示のため playable:false（準備中・未解放表示）とし、通常出発・
   // オート・回想は開始できない。検証版では宵華と妖怪カードのみ試せる。
   { countryId: 'youkai', name: '妖怪の国（仮）', playable: false,
-    rank: 1, slot: 4, assetId: 'world.locked', unlockState: 'locked',
+    rank: 1, slot: 4, assetId: 'world.youkai', unlockState: 'locked', // Phase97 国アイコン接続
     unlockRequires: null,
     unlockText: '解放条件は未確定です（準備中）',
     difficulties: ['normal', 'hard', 'expert', 'lunatic'],
@@ -8337,8 +8337,9 @@ const YOUKAI_CONSTELLATION_POSITIONS = [
 const CONSTELLATION_DEFS = {
   youkai: {
     countryId: 'youkai',
-    name: '妖怪の国マップ（仮称）',
-    silhouetteAssetId: null, // 星座シルエット未提供
+    // Phase 99 星座素材を差し込み。星座名は未提示のため仮称
+    name: '九尾座（仮称）',
+    silhouetteAssetId: 'constellation.youkai',
     backgroundAssetId: 'bg.toy-country', // 専用背景未提供のため仮対応
     positions: YOUKAI_CONSTELLATION_POSITIONS,
     structure: [3, 3, 1, 3, 1],
@@ -8445,7 +8446,7 @@ const MOONSHADOW_NODE_FACILITY = {
 // Phase 76 深海マス施設（ユーザー提供施設シート。施設名は仮称。
 // 上段=通常戦闘・強敵・イベント・中ボス、下段=宝箱・休憩・店舗と解釈。
 // 店舗は現行マス種別に無いため将来用として素材登録のみ。
-// 最終ボス施設は未提供のため既存流用を維持）
+// 最終ボス施設はPhase 97で「海底王宮」専用素材へ差し替え）
 const DEEPSEA_NODE_FACILITY = {
   battle: { assetId: 'map.facility.deep-battle', name: '真珠の守護台（仮称）', label: '通常戦' },
   elite: { assetId: 'map.facility.deep-elite', name: '深淵の監視台（仮称）', label: '強敵' },
@@ -8453,7 +8454,7 @@ const DEEPSEA_NODE_FACILITY = {
   chest: { assetId: 'map.facility.deep-chest', name: '深海の宝箱（仮称）', label: '宝箱' },
   rest: { assetId: 'map.facility.deep-rest', name: '珊瑚の休息庭（仮称）', label: '休憩' },
   midboss: { assetId: 'map.facility.deep-midboss', name: '深海峡谷', label: '中ボス' },
-  finalboss: { assetId: 'map.facility.castle', name: '海底王宮', label: '最終ボス' },
+  finalboss: { assetId: 'map.facility.deep-finalboss', name: '海底王宮', label: '最終ボス' }, // Phase97
   arrival: { assetId: 'icon.train', name: '到着駅', label: '到着駅' },
 };
 // Phase 92 妖怪マス施設（ユーザー提供シート7点・施設名は仮称）
@@ -12032,9 +12033,9 @@ const CARD_ART = {
   deep_gur01: { file: 'assets/units/deep_gur01.webp', status: 'provisional', icon: '🐙', plannedFile: 'assets/cards/art/deep_gur01.webp', plannedStandeeFile: 'assets/units/deep_gur01.webp' },
   deep_gur02: { file: 'assets/units/deep_gur02.webp', status: 'provisional', icon: '🦑', plannedFile: 'assets/cards/art/deep_gur02.webp', plannedStandeeFile: 'assets/units/deep_gur02.webp' },
   deep_gur03: { file: null, status: 'provisional', icon: '🐠', plannedFile: 'planned/cards/art/deep_gur03.png', plannedStandeeFile: 'planned/units/deep_gur03.png' },
-  // Phase 83 深海限定第2弾6種。カード絵は基調色・構図に基づく仮素材
-  // （CARD_UI_ASSETS.art へ登録、正式画像は後程提供・同名差し替え）。
-  // 盤面立ち絵は未提供のため仮アイコンのまま（カード絵を流用しない）。
+  // Phase 83 深海限定第2弾6種。カード絵・盤面立ち絵ともユーザー提供
+  // 画像を登録済み（provisional。Phase 98で盤面立ち絵が仮アイコン
+  // ではないことを再確認。カード絵と立ち絵は分離管理）。
   deep_gsr04: { file: 'assets/units/deep_gsr04.webp', status: 'provisional', icon: '🐚', plannedFile: 'assets/cards/art/deep_gsr04.webp', plannedStandeeFile: 'assets/units/deep_gsr04.webp' },
   deep_gsr05: { file: 'assets/units/deep_gsr05.webp', status: 'provisional', icon: '🛡️', plannedFile: 'assets/cards/art/deep_gsr05.webp', plannedStandeeFile: 'assets/units/deep_gsr05.webp' },
   deep_gsr06: { file: 'assets/units/deep_gsr06.webp', status: 'provisional', icon: '🦈', plannedFile: 'assets/cards/art/deep_gsr06.webp', plannedStandeeFile: 'assets/units/deep_gsr06.webp' },
@@ -12043,9 +12044,10 @@ const CARD_ART = {
   deep_gur06: { file: 'assets/units/deep_gur06.webp', status: 'provisional', icon: '🌸', plannedFile: 'assets/cards/art/deep_gur06.webp', plannedStandeeFile: 'assets/units/deep_gur06.webp' },
   deep_t01: { file: 'assets/units/deep_t01.webp', status: 'provisional', icon: '🪸', plannedFile: 'assets/cards/art/deep_t01.webp', plannedStandeeFile: 'assets/units/deep_t01.webp' },
   deep_t02: { file: 'assets/units/deep_t02.webp', status: 'provisional', icon: '🫧', plannedFile: 'assets/cards/art/deep_t02.webp', plannedStandeeFile: 'assets/units/deep_t02.webp' },
-  // Phase 72 深淵の眷属（カード絵・盤面立ち絵完成）／深淵の触腕（イラスト未制作・仮アイコン）
+  // Phase 72 深淵の眷属（カード絵・盤面立ち絵完成）／
+  // Phase 98 深淵の触腕（透過立ち絵を登録。カード絵は未提供）
   deep_t03: { file: 'assets/units/deep_t03.webp', status: 'provisional', icon: '🦑', plannedFile: 'assets/cards/art/deep_t03.webp', plannedStandeeFile: 'assets/units/deep_t03.webp' },
-  deep_t04: { file: null, status: 'provisional', icon: '🐙', plannedFile: 'planned/cards/art/deep_t04.png', plannedStandeeFile: 'planned/units/deep_t04.png' },  // Phase 87 妖怪カード24種＋トークン9種。カード絵・盤面立ち絵は
+  deep_t04: { file: 'assets/units/deep_t04.webp', status: 'provisional', icon: '🐙', plannedFile: 'planned/cards/art/deep_t04.png', plannedStandeeFile: 'assets/units/deep_t04.webp' },  // Phase 87 妖怪カード24種＋トークン9種。カード絵・盤面立ち絵は
   // 夜祭りモチーフの仮素材（provisional）で、正式画像は同名ファイル
   // 差し替えで置き換える。スペルは盤面に出ないため仮アイコン。
   yoi_n01: { file: 'assets/units/youkai/yoi_n01.webp', status: 'provisional', icon: '🦊', plannedFile: 'assets/cards/youkai/yoi_n01.webp', plannedStandeeFile: 'assets/units/youkai/yoi_n01.webp' },
@@ -12249,8 +12251,9 @@ const YOUKAI_UI_ASSETS = {
     status: 'provisional', label: '三尾', icon: '🦊' },
   'youkai.nine-tail': { file: 'assets/youkai-ui/nine_tail.webp',
     status: 'provisional', label: '九尾', icon: '🦊' },
-  'world.youkai-island': { file: null, status: 'pending',
-    label: '妖怪の国（仮）の浮遊島（未制作）', icon: '🏮' },
+  'world.youkai-island': { file: 'assets/world-select/world_youkai.webp',
+    status: 'provisional', label: '妖怪の国（仮）の浮遊島', icon: '🏮',
+    sha256: '492f214c0c9278c9b6c3da3e4d16287252ced277de363f861115599d9352cc19' },
   'gacha.youkai-limited-banner': { file: null, status: 'pending',
     label: '妖怪の国限定召喚バナー（仮・未開催）', icon: '🦊' },
 };
@@ -12885,18 +12888,21 @@ const WORLD_SELECT_ASSETS = {
   'world.locked': worldSelectAsset('assets/world-select/world_locked.webp',
     '未解放の国の浮遊島', '世界選択・未解放の国',
     'ea48c6a0e38bbd19bbf73e2c80d6f4133c518bb30de0abdc8f04c101f9615020'),
-  // Phase 21 魔法の国浮遊島（provisional。Phase 26で通常出発可能）
-  'world.moonshadow': { file: null, status: 'pending',
-    label: '月影の国の浮遊島（仮）',
-    use: '世界選択・月影の国（魔法の国Normalクリアで解放・暫定）' },
+  // Phase 97 月影の国アイコン（三日月・薔薇の城、provisional）
+  'world.moonshadow': { file: 'assets/world-select/world_moonshadow.webp',
+    status: 'provisional', label: '月影の国の浮遊島',
+    use: '世界選択・月影の国（魔法の国Normalクリアで解放・暫定）',
+    sha256: '9885c743a34a43847d05143ed62e85df671bff690e09292d81489a1609b31fbc' },
   // Phase 76 深海の国イラスト（海底王宮の浮島、provisional）
   'world.deepsea': { file: 'assets/world-select/world_deepsea.webp',
     status: 'provisional', label: '深海の国の浮遊島',
     use: '世界選択・深海の国',
     sha256: 'e1b9a9a1918177e0e9221d7e5b80575d24acd37d5fb800f9a93f306d3d9f3f25' },
-  'world.youkai': { file: null, status: 'pending',
-    label: '妖怪の国（仮）の浮遊島（未制作）',
-    use: '世界選択・妖怪の国（仮）（準備中）' },
+  // Phase 97 妖怪の国アイコン（鳥居・神社の浮遊島、provisional）
+  'world.youkai': { file: 'assets/world-select/world_youkai.webp',
+    status: 'provisional', label: '妖怪の国（仮）の浮遊島',
+    use: '世界選択・妖怪の国（仮）（準備中）',
+    sha256: '492f214c0c9278c9b6c3da3e4d16287252ced277de363f861115599d9352cc19' },
   'world.magic': { file: 'assets/world-select/world_magic.webp',
     status: 'provisional', label: '魔法の国の浮遊島',
     use: '世界選択・魔法の国（おもちゃの国Normalクリアで解放）',
@@ -13044,11 +13050,18 @@ const CONSTELLATION_ASSETS = {
   // Phase 76 深海の国マップ素材（provisional。原本シートは
   // assets/cards/reference/phase76_*_source_20261228.png に保持。
   // 施設シート下段は宝箱・休憩・店舗と解釈し、店舗は現行マス種別に
-  // 無いため将来用として登録のみ。最終ボス施設は未提供で現行流用）
+  // 無いため将来用として登録のみ。最終ボス施設はPhase 97で差し替え）
   'constellation.deepsea': constellationAsset(
     'assets/constellation/deepsea_mermaid_constellation.webp',
     '人魚座（仮称）シルエット', '深海の国マップ全体の巨大な半透明装飾',
     'f41ad2a94995cf5998a00ebd6f137665dd13fae8617c13383f649d7952700bca', 'provisional'),
+  // Phase 99 妖怪の国星座（provisional。星座名は未提示のため仮称。
+  // 原本は assets/cards/reference/
+  // phase99_youkai_constellation_source_20261229.png）
+  'constellation.youkai': constellationAsset(
+    'assets/constellation/youkai_kyubi_constellation.webp',
+    '九尾座（仮称）シルエット', '妖怪の国マップ全体の巨大な半透明装飾',
+    '3eeb61071e6fb4314eec30bc6694694d2acc3fb70ed1c492115887c326d54083', 'provisional'),
   'map.facility.deep-battle': constellationAsset(
     'assets/constellation/facility_deep_battle.webp',
     '真珠の守護台（仮称）', '深海の国 通常戦マス',
@@ -13077,6 +13090,13 @@ const CONSTELLATION_ASSETS = {
     'assets/constellation/facility_deep_shop.webp',
     '深海の市場（仮称）', '深海の国 店舗（将来用・未接続）マス',
     'cd5f84b7e50c2e1df4292aa2f044a12dec867f9c39951794d135f957f045a7d6', 'provisional'),
+  // Phase 97 深海最終ボス施設「海底王宮」（provisional。Phase 76で
+  // 未提供だった既存流用を終了。原本は
+  // assets/world-select/reference/phase97_deepsea_palace_source_20261229.png）
+  'map.facility.deep-finalboss': constellationAsset(
+    'assets/constellation/facility_deep_finalboss.webp',
+    '海底王宮', '深海の国 最終ボスマス',
+    'c20e4882e0c9a218748c3e989c4031db79c34143d8a208491a5ea20aa9e68e33', 'provisional'),
   // Phase 92 妖怪の国マップ素材（provisional。原本シートは
   // assets/cards/reference/phase92_youkai_facility_sheet_source_20261229.png に保持）
   'map.facility.youkai-battle': constellationAsset(
@@ -13219,11 +13239,18 @@ const LIBRARY_ASSETS = {
     '人魚座（仮称）', '深海の国絵本・星の足跡の星座表示',
     'f41ad2a94995cf5998a00ebd6f137665dd13fae8617c13383f649d7952700bca',
     'provisional'),
-  'book.youkai': { file: null, status: 'provisional',
-    label: '妖怪の国の絵本表紙（仮・未制作）',
-    use: '妖怪の国の絵本・図鑑アイコン' },
-  'constellation.youkai-library': { file: null, status: 'provisional',
-    label: '妖怪の国 星座（仮・未制作）', use: '妖怪絵本・星の足跡' },
+  // Phase 99 妖怪の国の絵本表紙・星座（provisional。ユーザー提供2点を
+  // 透過余白トリミングのみ。原本は assets/cards/reference/
+  // phase99_youkai_*_source_20261229.png。星座名は未提示のため仮称）
+  'book.youkai': libraryAsset('assets/library/book_youkai.webp',
+    '妖怪の国の絵本表紙', '妖怪の国の絵本・図鑑アイコン',
+    '6ef872dd5bdc530597d61dfd641e5dacd1e19ede611fcfb1ca456bb88b0f573b',
+    'provisional'),
+  'constellation.youkai-library': libraryAsset(
+    'assets/constellation/youkai_kyubi_constellation.webp',
+    '九尾座（仮称）', '妖怪の国絵本・星の足跡の星座表示',
+    '3eeb61071e6fb4314eec30bc6694694d2acc3fb70ed1c492115887c326d54083',
+    'provisional'),
   'book.locked': libraryAsset('assets/library/book_locked.webp',
     '未解放絵本表紙', '未制作・未解放国の絵本',
     'ed6843746d57c31056390f30b7dcd6987844839e75fc5a0a4a3154f7454133b3'),
@@ -13760,10 +13787,12 @@ const LIBRARY_BOOKS = [
     feature: '潜水・浮上・捕食・共生' },
   // Phase 87 妖怪の国の絵本（仮称）。解放条件未提示のため通常版では
   // 未解放表示とし、検証版では宵華解放に連動して確認できる。
+  // Phase 99 表紙・星座素材を差し込み（星座名は未提示のため仮称）。
   { bookId: 'youkai', countryId: 'youkai', faction: 'youkai',
-    name: '妖怪の国の絵本（仮）', coverAssetId: 'book.locked',
+    name: '妖怪の国の絵本（仮）', coverAssetId: 'book.youkai',
     completeCoverAssetId: null,
     locked: false, unlockCountryId: 'youkai',
+    constellationAssetId: 'constellation.youkai-library',
     description: '妖怪が暮らす和風幻想世界。終わらない夜祭りと九尾の妖力を巡る記憶が綴じられている（仮称・準備中）。',
     feature: '幻影・妖術・幻現・妖力・段階進化' },
   { bookId: 'locked', countryId: null, faction: null,
@@ -42819,7 +42848,7 @@ let savePanelOpen = false; // セーブJSONは駅画面下へ追加表示せず�
 // Closed Beta 0.1: タイトル画面と保存メタ情報
 let pendingResume = null, hasExistingSave = false, titleConfirm = null;
 let devModeConfirmOpen = false; // Phase 13 検証モード確認（リンクのみ、検証ロジックなし）
-const BUILD_PHASE_LABEL = 'Phase 96';
+const BUILD_PHASE_LABEL = 'Phase 99';
 let lastSavedAt = null, playSecondsBase = 0;
 // Phase 26 国解放判定（魔法の国はおもちゃNormalクリア後解放）
 const countryUnlockOf = country => country?.playable
@@ -46468,7 +46497,9 @@ function libraryReaderEl(status, st, book) {
         : book.countryId === 'deepsea'
         ? ['map.facility.deep-battle', 'map.facility.deep-event',
            'map.facility.deep-rest', 'map.facility.deep-midboss']
-        : book.countryId === 'youkai' ? []
+        : book.countryId === 'youkai'
+        ? ['map.facility.youkai-battle', 'map.facility.youkai-event',
+           'map.facility.youkai-rest', 'map.facility.youkai-midboss']
         : ['map.facility.town', 'map.facility.shop',
            'map.facility.garden', 'map.facility.castle'];
       for (const fid of facIds) {
@@ -46628,12 +46659,7 @@ function libraryReaderEl(status, st, book) {
     });
     right.append(selector);
   } else if (st.chapter === 'stars') {
-    if (book.countryId === 'youkai') {
-      left.append(el('p', 'library-page-text',
-        '妖怪の国の星座は未制作です。'));
-      right.append(el('p', 'library-page-text meta',
-        '正式名・施設・ルートが未提示のため、星の足跡は準備中です。'));
-    } else if (!book.countryId) {
+    if (!book.countryId) {
       left.append(el('p', 'library-page-text',
         'この絵本に対応する星座は未制作です。'));
       right.append(el('p', 'library-page-text meta',
