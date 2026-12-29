@@ -3148,6 +3148,10 @@ button,input,select,textarea{font-family:var(--sb-font-sans)}
   .deck59-method-desc{font-size:1.05cqw}
   .card.sb-card.deck59-panel-cover{width:6.4cqw}
   .deck59-leader .deck-leader-ability{font-size:1.1cqw}
+  /* Phase 96: 衣装変更ボタン追加分をスマホ横でも収める */
+  .deck59-leader .deck53-portrait{height:30%}
+  .deck-leader-change-btn,.deck-outfit-change-btn{
+    padding:.55cqh .6cqw;font-size:1.25cqw}
 }
 /* Phase 05.9 追補: リーダー/法則ボタンも共通配色へ、スマホ横で右パネル収納 */
 .deck-leader-btn,.deck-law-btn{background:var(--sb-navy);color:var(--sb-ink);
@@ -5088,10 +5092,12 @@ button,input,select,textarea{font-family:var(--sb-font-sans)}
 
 /* Phase 94 デッキ編成室: リーダー/世界法則 共通選択モーダル */
 .deck94-head{justify-content:flex-end}
-.deck-leader-change-btn,.deck-law-change-btn{width:100%;padding:.9cqh .8cqw;
+.deck-leader-change-btn,.deck-law-change-btn,.deck-outfit-change-btn{
+  width:100%;padding:.9cqh .8cqw;flex:none;
   background:var(--sb-navy);color:var(--sb-ink);border:1px solid var(--sb-gold-soft);
   border-radius:10px;font-size:1.08cqw;font-weight:700;cursor:pointer}
-.deck-leader-change-btn:hover,.deck-law-change-btn:hover{border-color:#fff}
+.deck-leader-change-btn:hover,.deck-law-change-btn:hover,
+.deck-outfit-change-btn:hover{border-color:#fff}
 .deck94-law-title{font-size:.95cqw;color:var(--sb-ink-dim);text-align:center}
 .deck94-law-equipped-row{display:flex;align-items:center;justify-content:center;
   gap:.6cqw;margin:.4cqh 0}
@@ -5115,6 +5121,7 @@ button,input,select,textarea{font-family:var(--sb-font-sans)}
   background:rgba(16,12,38,.9);color:var(--sb-ink);font-size:.95cqw}
 .deck-select-filters input{flex:1;min-width:0}
 .deck-select-grid{display:grid;grid-template-columns:repeat(4,1fr);
+  grid-auto-rows:max-content;align-content:start;
   gap:.8cqh .8cqw;overflow-y:auto;min-height:0;padding:.3cqh .2cqw}
 .deck-select-item{display:flex;flex-direction:column;align-items:center;
   gap:.35cqh;padding:.8cqh .4cqw;background:var(--sb-navy);color:var(--sb-ink);
@@ -5130,6 +5137,15 @@ button,input,select,textarea{font-family:var(--sb-font-sans)}
 .deck-select-face-none{display:flex;align-items:center;justify-content:center;
   background:rgba(40,36,80,.9);font-size:2.4cqw}
 .deck-select-law-icon{width:5.5cqw;height:5.5cqw}
+/* Phase 96 衣装選択: 全身イラスト＋未解放の鍵マーク */
+.deck-select-icon-wrap{position:relative;display:flex;align-items:center;
+  justify-content:center}
+.deck-select-outfit-img{width:6.5cqw;height:7cqw;object-fit:contain;
+  object-position:bottom center;border-radius:10px}
+.deck-select-lock{position:absolute;right:-.4cqw;top:-.4cqw;
+  font-size:1.5cqw;line-height:1;padding:.35cqh .45cqw;border-radius:999px;
+  background:rgba(12,10,32,.85);border:1px solid var(--sb-gold-soft);
+  filter:none}
 .deck-select-law-none{display:flex;align-items:center;justify-content:center;
   width:5.5cqw;height:5.5cqw;font-size:2.2cqw;color:var(--sb-ink-dim)}
 .deck-select-item-name{font-size:1.02cqw;font-weight:700;text-align:center;
@@ -5153,6 +5169,8 @@ button,input,select,textarea{font-family:var(--sb-font-sans)}
   .deck-select-grid{grid-template-columns:repeat(2,1fr)}
   .deck-select-face{width:11cqw;height:11cqw}
   .deck-select-law-icon,.deck-select-law-none{width:10cqw;height:10cqw}
+  .deck-select-outfit-img{width:11cqw;height:13.5cqw}
+  .deck-select-lock{font-size:2.6cqw}
   .deck-select-title{font-size:2.6cqw}
   .deck-select-item-name{font-size:1.9cqw}
   .deck-select-item-sub,.deck-select-item-badge{font-size:1.6cqw}
@@ -42801,7 +42819,7 @@ let savePanelOpen = false; // セーブJSONは駅画面下へ追加表示せず�
 // Closed Beta 0.1: タイトル画面と保存メタ情報
 let pendingResume = null, hasExistingSave = false, titleConfirm = null;
 let devModeConfirmOpen = false; // Phase 13 検証モード確認（リンクのみ、検証ロジックなし）
-const BUILD_PHASE_LABEL = 'Phase 95';
+const BUILD_PHASE_LABEL = 'Phase 96';
 let lastSavedAt = null, playSecondsBase = 0;
 // Phase 26 国解放判定（魔法の国はおもちゃNormalクリア後解放）
 const countryUnlockOf = country => country?.playable
@@ -42911,7 +42929,7 @@ function trackResources(before, source) {
 }
 let guideOpen = false, reportOpen = false, lawGuideView = null;
 let lawGuideDeckId = null, lawPanelSelectedId = null; // Phase 86
-let deckSelectModal = null; // Phase 94 {kind:'leader'|'law', candidateId, deckId}
+let deckSelectModal = null; // Phase 94/96 {kind:'leader'|'law'|'outfit', candidateId, deckId}
 function trackEvent(name, eventParams = {}, dedupeKey = null) {
   if (['autotest','fast','debug','scenario'].some(k => params.has(k))) return false;
   return analytics.track(name, eventParams, dedupeKey);
@@ -49751,6 +49769,66 @@ function lawSelectDetail(deck, lawId) {
 }
 
 
+// Phase 96 デッキ編成室: リーダー衣装選択（共通選択モーダル流用）。
+// 衣装一覧は OUTFITS マスターから自動生成する。未解放衣装は暗転＋
+// 鍵マークで表示し、通常版では確定不可（解放条件は詳細で確認可能）。
+// 検証版では Phase 45 方式で未解放衣装も試着・着せ替え可能とし、
+// 解放済み扱いにはしない。
+function outfitSelectItems(leaderId) {
+  const currentId = profile.selectedOutfit?.[leaderId];
+  return OUTFITS.filter(o => o.leaderId === leaderId).map(outfit => {
+    const owned = !!profile.unlockedOutfits?.includes(outfit.outfitId);
+    const usable = owned || lockedOutfitPreview;
+    const wrap = el('span', 'deck-select-icon-wrap');
+    const file = outfitAssetFile(outfit.outfitId);
+    if (file) {
+      const img = imgEl(file, 'deck-select-outfit-img', outfit.name);
+      img.dataset.testid = 'deck-select-outfit-img';
+      img.dataset.outfitId = outfit.outfitId;
+      wrap.append(img);
+    } else wrap.append(el('span',
+      'deck-select-face deck-select-face-none', '？'));
+    if (!owned) {
+      const lock = el('span', 'deck-select-lock', '🔒');
+      lock.dataset.testid = 'deck-outfit-lock';
+      lock.dataset.outfitId = outfit.outfitId;
+      wrap.append(lock);
+    }
+    return {
+      id: outfit.outfitId, testid: 'deck-outfit-select',
+      dataKey: 'outfitId',
+      label: outfit.name,
+      sublabel: owned ? '解放済み'
+        : usable ? '🔒 未解放（検証用）' : '🔒 未解放',
+      badge: outfit.outfitId === currentId ? '◆ 着用中' : '',
+      current: outfit.outfitId === currentId, unlocked: owned,
+      countryId: LEADER_COUNTRY_ID[leaderId] ?? null,
+      searchText: `${outfit.name} ${outfit.outfitId} ` +
+        `${outfit.unlockText || ''}`,
+      icon: wrap,
+    };
+  });
+}
+
+function outfitSelectDetail(leaderId, outfitId) {
+  const frag = document.createDocumentFragment();
+  const outfit = OUTFITS.find(o => o.outfitId === outfitId &&
+    o.leaderId === leaderId);
+  if (!outfit) return frag;
+  const owned = !!profile.unlockedOutfits?.includes(outfit.outfitId);
+  const current = profile.selectedOutfit?.[leaderId] === outfit.outfitId;
+  frag.append(el('div', 'deck-select-detail-name',
+    `${outfit.name}` + (current ? '　◆ 着用中'
+      : owned ? '（解放済み）'
+      : lockedOutfitPreview ? '（未解放・検証用に着せ替え可能）'
+      : '（未解放）')));
+  frag.append(el('div', 'deck-select-detail-unlock',
+    `解放条件：${outfit.unlockText || outfit.lockedReason || '未確定'}`));
+  frag.append(el('div', 'deck-select-detail-text',
+    '衣装は性能に影響しません。編成室・休憩室・戦闘等の表示に反映されます。'));
+  return frag;
+}
+
 function deckManaBars(analysisData) {
   const wrap = el('div', 'deck-mana-bars');
   const max = Math.max(1, ...analysisData.manaCurve.map(b => b.count));
@@ -50149,6 +50227,7 @@ function renderCarriage(root) {
         leaderName(leaderId));
       img.dataset.testid = 'deck-leader-portrait';
       img.dataset.leaderId = leaderId;
+      img.dataset.outfitId = profile.selectedOutfit?.[leaderId] || '';
       leaderPanel.append(img);
     }
     const leaderLevel = leaderLevelOf(profile, leaderId);
@@ -50164,7 +50243,15 @@ function renderCarriage(root) {
       deckSelectModal = { kind: 'leader', candidateId: leaderId };
       render();
     }, 'deck-leader-change-btn');
-    leaderPanel.append(leaderInfo, leaderChangeBtn);
+    // Phase 96: リーダー変更の下に衣装変更を追加（現在のリーダーの
+    // 衣装一覧を共通選択モーダルで表示する）。
+    const outfitChangeBtn = btn('リーダー衣装変更 ▼', 'deck-outfit-change',
+      () => {
+        deckSelectModal = { kind: 'outfit',
+          candidateId: profile.selectedOutfit?.[leaderId] };
+        render();
+      }, 'deck-outfit-change-btn');
+    leaderPanel.append(leaderInfo, leaderChangeBtn, outfitChangeBtn);
     stage.append(leaderPanel);
 
     const grid = el('div', 'deck53-slot-grid deck59-grid');
@@ -50404,6 +50491,41 @@ function renderCarriage(root) {
           onClose: () => { deckSelectModal = null; render(); },
         }));
       }
+    } else if (deckSelectModal?.kind === 'outfit') {
+      const currentId = profile.selectedOutfit?.[leaderId];
+      const candidateId = deckSelectModal.candidateId || currentId;
+      const owned = !!profile.unlockedOutfits?.includes(candidateId);
+      const usable = owned || lockedOutfitPreview;
+      stage.append(selectionModalEl({
+        title: 'リーダー衣装選択', testid: 'outfit-select-modal',
+        items: outfitSelectItems(leaderId), candidateId,
+        detail: outfitSelectDetail(leaderId, candidateId),
+        confirmLabel: candidateId === currentId
+          ? '着用中' : 'この衣装に着替える',
+        confirmTestid: 'outfit-select-confirm',
+        confirmDisabled: !usable || candidateId === currentId,
+        onPick: id => {
+          deckSelectModal = { kind: 'outfit', candidateId: id };
+          render();
+        },
+        onConfirm: () => {
+          if (!usable || candidateId === currentId) return;
+          try {
+            const committed = commitSave('衣装変更', () =>
+              selectOutfit(profile, leaderId, candidateId,
+                saveValidationOpts));
+            if (!committed.ok) throw committed.error;
+            st.message =
+              `衣装を「${outfitNameOf(candidateId)}」にしました` +
+              '（性能は変わりません）。';
+          } catch (e) {
+            st.message = `着替えできません：${e.message}`;
+          }
+          deckSelectModal = null;
+          render();
+        },
+        onClose: () => { deckSelectModal = null; render(); },
+      }));
     }
 
     const footer = el('div', 'deck53-footer');
