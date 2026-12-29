@@ -1987,31 +1987,7 @@ body.battle-fullscreen #game{height:100dvh;display:flex;align-items:center;
   background:radial-gradient(circle,rgba(255,205,110,.42),rgba(255,180,80,0) 68%);
   mix-blend-mode:screen;pointer-events:none;
   animation:world-lantern 3.6s ease-in-out infinite}
-.rest-props{position:absolute;inset:0;pointer-events:none;z-index:4}
-.rest-prop{position:absolute;transform:translateX(-50%);
-  filter:drop-shadow(0 .8cqh .7cqh rgba(0,0,20,.55))}
-/* Phase 66 共通背景置物（クリック可能・ホバー金色縁取り＋機能名） */
-.rest-props{z-index:8}
-.rest-character-prop{position:absolute;transform:translateX(-50%);
-  background:transparent;border:0;padding:0;cursor:pointer;box-shadow:none;
-  pointer-events:auto;font-family:inherit}
-.rest-character-prop-img{display:block;width:100%;height:auto;pointer-events:none;
-  filter:drop-shadow(0 .8cqh .7cqh rgba(0,0,20,.55));transition:filter .15s}
-.rest-character-prop:hover .rest-character-prop-img,
-.rest-character-prop:focus-visible .rest-character-prop-img,
-.rest-character-prop.selected .rest-character-prop-img{
-  filter:drop-shadow(0 0 .55cqw rgba(255,205,80,.95))
-    drop-shadow(0 .8cqh .7cqh rgba(0,0,20,.55))}
-.rest-character-prop:focus-visible{outline:2px solid #ffd76a;outline-offset:2px;
-  border-radius:10px}
-.rest-character-prop-label{position:absolute;left:50%;bottom:100%;
-  transform:translate(-50%,-.4cqh);white-space:nowrap;pointer-events:none;
-  background:rgba(16,12,40,.88);color:#ffe9b0;border:1px solid rgba(255,215,106,.8);
-  border-radius:8px;padding:.35cqh .6cqw;font-size:.95cqw;font-weight:800;
-  opacity:0;transition:opacity .15s;z-index:2}
-.rest-character-prop:hover .rest-character-prop-label,
-.rest-character-prop:focus-visible .rest-character-prop-label,
-.rest-character-prop.selected .rest-character-prop-label{opacity:1}
+/* Phase 94: キャラクター固有置物の表示・操作CSSは廃止 */
 .rest-chest-btn{position:absolute;z-index:8;background:transparent;border:0;
   padding:0;cursor:pointer;box-shadow:none}
 .rest-chest-img{width:100%;display:block;pointer-events:none;
@@ -4747,9 +4723,6 @@ button,input,select,textarea{font-family:var(--sb-font-sans)}
 /* 詳細パネルの深海行 */
 .detail-deepsea{font-weight:700;color:#0f4c63}
 .detail-symbiosis-surviving{color:#0b6e8f}
-/* 休憩室: 実素材待ち置物はラベルのみ（壊れた画像を出さない） */
-.rest-character-prop.is-pending-art{min-height:44px;
- display:flex;align-items:flex-end;justify-content:center}
 @media (prefers-reduced-motion:reduce){
  .dive-ripple,.dive-bubble,.surface-splash,.surface-drop{animation:none}
 }
@@ -4761,10 +4734,6 @@ button,input,select,textarea{font-family:var(--sb-font-sans)}
 .unit-badge-img{width:calc(var(--px)*22);height:calc(var(--px)*22);object-fit:contain;vertical-align:-5px}
 .detail-deepsea-icon{width:20px;height:20px;object-fit:contain;vertical-align:-5px;margin-right:4px}
 
-/* Phase 80 ネリシア休憩室装飾（表示のみ・クリックを遮らない） */
-.rest-decoration{position:absolute;transform:translateX(-50%);
-  pointer-events:none;
-  filter:drop-shadow(0 .8cqh .7cqh rgba(0,0,20,.55))}
 /* Phase 80 贈り物クエスト未解放表示 */
 .quest-item.locked{opacity:.65}
 .quest-locked{color:#ffd76a;font-weight:700;margin:.4em 0}
@@ -5116,6 +5085,84 @@ button,input,select,textarea{font-family:var(--sb-font-sans)}
 @media (prefers-reduced-motion:reduce){
  .fx-youkai-vanish-ghost{animation:none;opacity:0}
 }
+
+/* Phase 94 デッキ編成室: リーダー/世界法則 共通選択モーダル */
+.deck94-head{justify-content:flex-end}
+.deck-leader-change-btn,.deck-law-change-btn{width:100%;padding:.9cqh .8cqw;
+  background:var(--sb-navy);color:var(--sb-ink);border:1px solid var(--sb-gold-soft);
+  border-radius:10px;font-size:1.08cqw;font-weight:700;cursor:pointer}
+.deck-leader-change-btn:hover,.deck-law-change-btn:hover{border-color:#fff}
+.deck94-law-title{font-size:.95cqw;color:var(--sb-ink-dim);text-align:center}
+.deck94-law-equipped-row{display:flex;align-items:center;justify-content:center;
+  gap:.6cqw;margin:.4cqh 0}
+.deck94-law-icon{width:3.2cqw;height:3.2cqw}
+.deck-select-backdrop{position:absolute;inset:0;z-index:60;display:flex;
+  align-items:center;justify-content:center;background:rgba(8,8,28,.72)}
+.deck-select-panel{width:min(88%,62cqw);max-height:94%;display:flex;
+  flex-direction:column;gap:.8cqh;padding:1.4cqh 1.4cqw;box-sizing:border-box;
+  background:rgba(20,22,48,.97);border:1px solid var(--sb-gold-soft);
+  border-radius:14px;color:var(--sb-ink);
+  box-shadow:0 0 2cqw rgba(0,0,0,.6)}
+.deck-select-head{display:flex;align-items:center;justify-content:space-between}
+.deck-select-title{font-family:var(--sb-font-serif);font-size:1.5cqw;
+  font-weight:700;color:#ffe9b0}
+.deck-select-close{background:transparent;border:1px solid var(--sb-gold-soft);
+  color:var(--sb-ink);border-radius:8px;width:2.4cqw;height:2.4cqw;
+  font-size:1.3cqw;cursor:pointer;line-height:1}
+.deck-select-filters{display:flex;gap:.6cqw}
+.deck-select-filters input,.deck-select-filters select{padding:.5cqh .6cqw;
+  border-radius:8px;border:1px solid var(--sb-gold-soft);
+  background:rgba(16,12,38,.9);color:var(--sb-ink);font-size:.95cqw}
+.deck-select-filters input{flex:1;min-width:0}
+.deck-select-grid{display:grid;grid-template-columns:repeat(4,1fr);
+  gap:.8cqh .8cqw;overflow-y:auto;min-height:0;padding:.3cqh .2cqw}
+.deck-select-item{display:flex;flex-direction:column;align-items:center;
+  gap:.35cqh;padding:.8cqh .4cqw;background:var(--sb-navy);color:var(--sb-ink);
+  border:1px solid var(--sb-gold-soft);border-radius:12px;cursor:pointer;
+  font-family:inherit}
+.deck-select-item:hover{border-color:#fff}
+.deck-select-item.candidate{border:2px solid #ffd76a;
+  box-shadow:0 0 1cqw rgba(255,215,110,.75),inset 0 0 .6cqw rgba(255,215,110,.35)}
+.deck-select-item.current{outline:1px solid rgba(255,255,255,.65);outline-offset:-4px}
+.deck-select-item.locked{opacity:.5;filter:grayscale(.7)}
+.deck-select-face{width:6.5cqw;height:6.5cqw;object-fit:cover;
+  object-position:top center;border-radius:10px}
+.deck-select-face-none{display:flex;align-items:center;justify-content:center;
+  background:rgba(40,36,80,.9);font-size:2.4cqw}
+.deck-select-law-icon{width:5.5cqw;height:5.5cqw}
+.deck-select-law-none{display:flex;align-items:center;justify-content:center;
+  width:5.5cqw;height:5.5cqw;font-size:2.2cqw;color:var(--sb-ink-dim)}
+.deck-select-item-name{font-size:1.02cqw;font-weight:700;text-align:center;
+  line-height:1.3}
+.deck-select-item-sub{font-size:.88cqw;color:var(--sb-ink-dim)}
+.deck-select-item-badge{font-size:.88cqw;font-weight:800;color:#ffd76a}
+.deck-select-detail{border:1px solid rgba(216,184,120,.45);border-radius:10px;
+  padding:.7cqh .9cqw;background:rgba(16,14,40,.75)}
+.deck-select-detail-name{font-weight:800;color:#ffe9b0;font-size:1.05cqw}
+.deck-select-detail-text{font-size:.95cqw;line-height:1.5;color:var(--sb-ink)}
+.deck-select-detail-unlock{font-size:.92cqw;color:#ffd7a8}
+.deck-select-actions{display:flex;justify-content:flex-end;gap:.8cqw}
+.deck-select-cancel,.deck-select-confirm{padding:.8cqh 1.6cqw;border-radius:10px;
+  font-size:1.05cqw;font-weight:700;cursor:pointer}
+.deck-select-cancel{background:var(--sb-navy);color:var(--sb-ink);
+  border:1px solid var(--sb-gold-soft)}
+.deck-select-confirm{background:var(--sb-gold);color:#241a08;border:1px solid #ffe9b0}
+.deck-select-confirm:disabled{opacity:.45;cursor:not-allowed}
+@media (max-width:900px),(orientation:portrait){
+  .deck-select-panel{width:96%;max-height:97%}
+  .deck-select-grid{grid-template-columns:repeat(2,1fr)}
+  .deck-select-face{width:11cqw;height:11cqw}
+  .deck-select-law-icon,.deck-select-law-none{width:10cqw;height:10cqw}
+  .deck-select-title{font-size:2.6cqw}
+  .deck-select-item-name{font-size:1.9cqw}
+  .deck-select-item-sub,.deck-select-item-badge{font-size:1.6cqw}
+  .deck-select-detail-name{font-size:2cqw}
+  .deck-select-detail-text,.deck-select-detail-unlock{font-size:1.8cqw}
+  .deck-select-cancel,.deck-select-confirm{font-size:2cqw}
+  .deck-select-filters input,.deck-select-filters select{font-size:1.8cqw}
+  .deck-select-close{width:5cqw;height:5cqw;font-size:2.6cqw}
+}
+.deck59-panel-name,.deck59-panel-meta,.deck59-panel-badge,.deck94-law-box{flex:none}
 </style></head>
 <body><div id="app">
 <header><div><h1>🚂 境界列車と幻想の絵本</h1>
@@ -10937,14 +10984,15 @@ const ASSET_MANIFEST = {
       sha256: 'ea935521bffe40092e9f0ba8e339f98d5b53a11c1c40f7c236fd3a3a8f552115',
       source: 'Phase 22 ユーザー提供シート切り出し（provisional）' } },
   },
-  // Phase 22/86 世界法則アイコン（国家4種は既存素材流用、汎用2種は
-  // Phase 86提供シート切り出し。全てprovisionalで同ID差し替え可能）
+  // Phase 22/86/94 世界法則アイコン（終わらない遊び・海の摂理は
+  // Phase 94提供シート切り出しの専用素材、汎用2種はPhase 86シート。
+  // 終わらない遊び／海の摂理はPhase 94正式素材、他はprovisional）
   'world-law.endless-play': {
-    label: '世界法則「終わらない遊び」', status: 'provisional', fallback: 'normal',
-    variants: { normal: { file: 'assets/constellation/teddy_constellation.webp',
-      status: 'provisional',
-      sha256: '5bb067539c8c8b99b9b125e22a7f400610dfe22d7284e2b0b9ea7547103e3622',
-      source: 'Phase 86 既存テディ座素材を流用（provisional、専用素材で同ID差し替え）' } },
+    label: '世界法則「終わらない遊び」', status: 'approved', fallback: 'normal',
+    variants: { normal: { file: 'assets/world-laws/endless_play_v1.webp',
+      status: 'approved',
+      sha256: 'ee55c8418e0511d2a258a71aa625fb8f4b5b5c15d4418ed1c4afce0ed96d4a2f',
+      source: 'Phase 94 ユーザー提供シート左側切り出し（ぬいぐるみ・歯車・ぜんまい、正式素材。置き換え前のテディ座素材は保持）' } },
   },
   'world-law.endless-quest': {
     label: '世界法則「尽きない探求」', status: 'provisional', fallback: 'normal',
@@ -10961,12 +11009,12 @@ const ASSET_MANIFEST = {
       source: 'Phase 60 太陽と紅月の紋章を正式割当（provisional）' } },
   },
   'world-law.sea-providence': {
-    label: '世界法則「海の摂理」', status: 'provisional', fallback: 'normal',
+    label: '世界法則「海の摂理」', status: 'approved', fallback: 'normal',
     variants: { normal: {
-      file: 'assets/constellation/deepsea_mermaid_constellation.webp',
-      status: 'provisional',
-      sha256: 'f41ad2a94995cf5998a00ebd6f137665dd13fae8617c13383f649d7952700bca',
-      source: 'Phase 86 既存人魚座素材を流用（provisional、専用素材で同ID差し替え）' } },
+      file: 'assets/world-laws/sea_providence_v1.webp',
+      status: 'approved',
+      sha256: '245c7ebddd46551a8734f42ae44f17ad3491b3fd79979b3f4dac839232eb5027',
+      source: 'Phase 94 ユーザー提供シート右側切り出し（波・螺旋貝・真珠、正式素材。置き換え前の人魚座素材は保持）' } },
   },
   'world-law.ordinary-miracle': {
     label: '世界法則「平凡なる奇跡」', status: 'provisional', fallback: 'normal',
@@ -13881,31 +13929,12 @@ const REST_ROOM_FURNITURE = [
     points: '1380,190 1510,170 1545,240 1545,660 1400,660 1370,420', labelX: 1460, labelY: 155 },
 ];
 
-// リーダー固有小物（D案）。共通個室背景の別レイヤーに配置する装飾のみで、
-// 装備効果・戦闘性能は付与しない。将来の専用個室は roomId を追加して
-// 背景・小物セットを差し替える（今回は共通背景 'common' のみ）。
-const REST_ROOM_PROPS = {
-  traveler: [
-    { assetId: 'room.traveler.suitcase', label: '旅行鞄',
-      left: 31.5, bottom: 7.5, width: 10.5 },
-    { assetId: 'room.traveler.lantern', label: 'ランタン',
-      left: 64.5, bottom: 9, width: 5.2 },
-    { assetId: 'room.traveler.compass', label: '羅針盤',
-      left: 60.5, bottom: 5.5, width: 5.6 },
-    { assetId: 'room.traveler.journal', label: '旅行記',
-      left: 33.5, bottom: 16, width: 6.4 },
-  ],
-  'doll-girl': [
-    { assetId: 'room.doll.bear', label: 'クマのぬいぐるみ',
-      left: 31, bottom: 7, width: 9 },
-    { assetId: 'room.doll.doll', label: '小さな人形',
-      left: 63.5, bottom: 6.5, width: 8 },
-    { assetId: 'room.doll.toybox', label: '玩具箱',
-      left: 58.5, bottom: 17.5, width: 9.5 },
-    { assetId: 'room.doll.ribbon', label: '赤いリボン',
-      left: 23.5, bottom: 32, width: 6.2 },
-  ],
-};
+// Phase 94: キャラクター固有の置物（オブジェクト）機能は廃止した。
+// 全リーダー共通で旅人と同じ背景・見た目にする。置物素材ファイルと
+// マニフェスト登録は保持するが、表示・操作には使わない。
+// 旧セーブに置物関連データが残っていても参照しないためエラーにならない。
+// 互換のため export 自体は残し、中身は空にする。
+const REST_ROOM_PROPS = {};
 const REST_ROOM_ROOMS = [
   { roomId: 'common', backgroundAssetId: 'bg.traveler-room', label: '共通個室' },
 ];
@@ -13961,71 +13990,14 @@ const REST_ROOM_LEADER_ROOMS = {
   },
 };
 // Phase 66: 背景は共通の旅人背景を使用する（ユーザー指示）。
-// 専用部屋データ（REST_ROOM_LEADER_ROOMS）と背景素材は将来再利用のため
-// 保持するが、現行表示では使わない。キャラクター差は下記置物で表す。
+// 専用部屋データ（REST_ROOM_LEADER_ROOMS）と背景素材は保持するが、
+// 現行表示では使わない。Phase 94で置物も廃止し、全リーダーで
+// 旅人と同じ見た目の背景に統一した。
 const restRoomForLeader = () => null;
 
-// Phase 66 共通背景置物（左:ベッド周辺／中央:サイドテーブル／
-// 右:クローゼット周辺）。ベッド周辺=リーダー切替、中央=贈り物、
-// 右=衣装コレクションへ接続する。位置は共通背景1672x941に対する%。
-const characterProp = (slot, panel, assetId, label, left, bottom, width) =>
-  ({ slot, panel, assetId, label, left, bottom, width });
-const REST_ROOM_CHARACTER_PROPS = {
-  // Phase 68 置物位置修正: 背景家具の実位置へ合わせた。
-  // ベッド置物は枕元・マットレス上、贈り物置物は左手前机の天板右側
-  // （記憶の宝箱の隣）、衣装置物はクローゼット扉へ吊るす配置。
-  'doll-girl': [
-    characterProp('bed', 'leaders', 'room.prop.doll-bear',
-      'くまのぬいぐるみ（リーダー切替）', 23, 43, 7),
-    characterProp('table', 'gift', 'room.prop.doll-sewing-box',
-      '裁縫箱（贈り物）', 30, 19.5, 7.5),
-    characterProp('closet', 'costume', 'room.prop.doll-clock-ribbon',
-      '時計付き赤いリボン（衣装コレクション）', 71.5, 50, 6.5),
-  ],
-  'magic-girl': [
-    characterProp('bed', 'leaders', 'room.prop.magic-books',
-      '魔導書（リーダー切替）', 29, 42, 9),
-    characterProp('table', 'gift', 'room.prop.magic-armillary',
-      '翠玉の天球儀（贈り物）', 30, 19, 7),
-    characterProp('closet', 'costume', 'room.prop.magic-jade-ornament',
-      '翠玉の吊り飾り（衣装コレクション）', 71.5, 47, 4.5),
-  ],
-  roselia: [
-    characterProp('bed', 'leaders', 'room.prop.roselia-rose-cushion',
-      '薔薇のクッション（リーダー切替）', 22.5, 44, 9),
-    characterProp('table', 'gift', 'room.prop.roselia-rose-vase',
-      '紅白の薔薇の花瓶（贈り物）', 29.5, 19.5, 7.5),
-    characterProp('closet', 'costume', 'room.prop.roselia-moon-ornament',
-      '三日月の吊り飾り（衣装コレクション）', 71.5, 50, 6.5),
-  ],
-  // Phase 80 ネリシア装飾6種のうち3種を既存導線へ接続する
-  // （ベッド=貝殻のクッション、サイドテーブル=珊瑚の置物、
-  // クローゼット前=深海の宝箱）。残り3種は表示のみの装飾
-  // （REST_ROOM_DECORATIONS）。
-  nerisia: [
-    characterProp('bed', 'leaders', 'room.prop.nerisia-shell-cushion',
-      '貝殻のクッション（リーダー切替）', 22.5, 43, 9.5),
-    characterProp('table', 'gift', 'room.prop.nerisia-coral-ornament',
-      '珊瑚の置物（贈り物）', 30, 19.5, 8),
-    characterProp('closet', 'costume', 'room.prop.nerisia-treasure-chest',
-      '深海の宝箱（衣装コレクション）', 75, 5, 11.5),
-  ],
-};
-
-// Phase 80 表示のみの休憩室装飾（操作導線を持たず、クリックを
-// 遮らない）。リーダーごとに1件追加するだけで表示される。
-const roomDecoration = (assetId, label, left, bottom, width) =>
-  ({ assetId, label, left, bottom, width });
-const REST_ROOM_DECORATIONS = {
-  nerisia: [
-    roomDecoration('room.decor.nerisia-wave-carpet', '海波の絨毯',
-      50, 0.5, 27),
-    roomDecoration('room.decor.nerisia-aquarium', '観賞用水槽',
-      37, 4.5, 11.5),
-    roomDecoration('room.decor.nerisia-pearl-lamp', '真珠貝の照明',
-      63.5, 4.5, 6),
-  ],
-};
+// Phase 94: 共通背景置物・表示のみ装飾も廃止（上記 REST_ROOM_PROPS 参照）。
+const REST_ROOM_CHARACTER_PROPS = {};
+const REST_ROOM_DECORATIONS = {};
 
 // ---------------------------------------------------------------- 会話
 // 出現条件（トリガー）。pending キュー（profile.restRoom.pending）と
@@ -17653,6 +17625,12 @@ function battleTelemetryDetails(battle, seq) {
   return details ? { ...details } : {};
 }
 
+// Phase 94: 同一リーダー定義を両陣営へ渡しても陣営ごとに独立させる。
+// structuredClone は共有参照の同一性を保持するため、配列ごと複製すると
+// 同じオブジェクトが両陣営で共有され、片方の進化がもう片方へ波及する。
+// 陣営ごとに個別複製して参照を分離する。
+const cloneLeaders = leaders => leaders.map(l => structuredClone(l));
+
 class Battle {
   constructor(config = {}) {
     const {
@@ -17684,7 +17662,7 @@ class Battle {
     this.config = { seed, firstPlayer, shuffle, mulliganShuffle, dayNight: dayNightEnabled,
       decks: decks.map((d, i) => validateDeck(d, `deck${i}`,
         { deckSize: resolvedDeckSizes[i], maxCopies })),
-      leaders: structuredClone(leaders), deckSize: resolvedDeckSizes[0],
+      leaders: cloneLeaders(leaders), deckSize: resolvedDeckSizes[0],
       enemyDeckSize: resolvedDeckSizes[1], deckSizes: [...resolvedDeckSizes], maxCopies,
       boss: normalizeBoss(boss), law: normalizeLaw(law),
       lawDeckCardIds: normalizeLawDeckCardIds(lawDeckCardIds, decks[0]),
@@ -17719,7 +17697,7 @@ class Battle {
     this.rng = new PythonRandom(seed);
     this.seed = seed;
     this.firstPlayer = firstPlayer;
-    this.leaders = structuredClone(leaders);
+    this.leaders = cloneLeaders(leaders);
     this.maxHp = [0, 1].map(i => (maxHp?.[i] ?? this.leaders[i].maxHp));
     this.hp = [0, 1].map(i => (startHp?.[i] ?? this.maxHp[i]));
     for (let i = 0; i < 2; i++) {
@@ -18832,15 +18810,18 @@ class Battle {
     }
     return true;
   }
-  // 幻影の寿命減少・自然消滅（自分のターン終了時）。
-  // 召喚ターンは減少しない。自然消滅は同時判定し、消滅1体ごとに妖力+1、
+  // Phase 94: 幻影の寿命減少・自然消滅（自分のターン開始時）。
+  // 幻影Nは召喚後N回目の自分のターン開始時に自然消滅する
+  // （召喚ターンは数えず、相手ターンでも減少しない）。
+  // remaining は「あと何回目の自分のターン開始時に消滅するか」。
+  // 自然消滅は同時判定し、消滅1体ごとに妖力+1、
   // 朱灯の妖狐の反応（生存する朱灯1体ごと）を解決する。
   _expirePhantoms(side) {
     const due = [];
     for (const u of [...this.board[side]]) {
       if (!u.phantom) continue;
       if ((u.phantom.summonedTurn ?? u.summonedTurn) >= this.playerTurns)
-        continue; // 召喚ターンはカウント減少なし
+        continue; // 召喚したターン内では減少しない（次回以降の自ターン開始で減少）
       u.phantom.remaining -= 1;
       if (u.phantom.remaining <= 0) due.push(u);
       else
@@ -20769,6 +20750,14 @@ class Battle {
         .some(aura => aura.kind === 'seaCurrent'),
       announcements: this.announcements() });
     this._countNightTurn(p);
+    // Phase 94 幻影寿命: 自分のターン開始時に減少・自然消滅する。
+    // ドロー・詠唱・ターン開始時効果より前に解決し、消滅した幻影は
+    // このターン行動できない。妖力（消滅+1→ターン開始+1）の順で得る。
+    if (!initial && this.winner === null) {
+      this._expirePhantoms(p);
+      this._resolve();
+      if (this.winner !== null) return;
+    }
     // Phase 87 妖力: 自ターン開始+1（初ターン含む・上限10で切り捨て）
     this._gainYouki(p, YOUKAI_SYSTEM.youki.turnStartGain, 'turn-start',
       null);
@@ -21237,12 +21226,8 @@ class Battle {
       this._deepseaTurnEndPassive(side);
       this._resolve();
     }
-    // Phase 87 幻影寿命: onTurnEnd効果・リーダーパッシブの後に減少・
-    // 自然消滅を解決する（召喚ターンと相手ターンは減少しない）
-    if (this.winner === null) {
-      this._expirePhantoms(side);
-      this._resolve();
-    }
+    // Phase 94: 幻影寿命はターン終了時には減少しない
+    // （次の自分のターン開始時に _expirePhantoms で解決する）。
   }
   // ---------- legal actions ----------
   _targetUnits(side, targetKind, selfUid = null) {
@@ -24148,9 +24133,12 @@ class Battle {
         while (levels[side].length < zone[side].length)
           levels[side].push(this.cardLevels?.[side]?.[zone[side][levels[side].length]] ?? 1);
       }
+    const config = structuredClone(this.config);
+    // Phase 94: 共有参照が残っていても陣営ごとに分離して保存する
+    config.leaders = cloneLeaders(config.leaders);
     return { schema: STATE_SCHEMA, gameId: GAME_ID, version: GAME_VERSION, rulesVersion: RULES_VERSION,
-      config: structuredClone(this.config), seed: this.seed, firstPlayer: this.firstPlayer,
-      leaders: structuredClone(this.leaders), maxHp: [...this.maxHp], hp: [...this.hp],
+      config, seed: this.seed, firstPlayer: this.firstPlayer,
+      leaders: cloneLeaders(this.leaders), maxHp: [...this.maxHp], hp: [...this.hp],
       deck: this.deck.map(d => [...d]), hand: this.hand.map(h => [...h]),
       deckGenerated: this.deckGenerated.map(d => [...d]),
       pendingChoice: this.pendingChoice ? structuredClone(this.pendingChoice) : null,
@@ -24203,6 +24191,13 @@ class Battle {
     const pair = (v, name) => { if (!Array.isArray(v) || v.length !== 2) fail(`${name} must be an array of 2`); return v; };
     if (!isObj(data)) fail('state must be an object');
     data = structuredClone(data);
+    // Phase 94: 同一リーダー定義の共有（旧版で両陣営が同じオブジェクト
+    // だった状態）を陣営ごとに分離する。JSON経由では共有は残らないが、
+    // 直接オブジェクトを渡された場合も独立させる。
+    if (Array.isArray(data.leaders))
+      data.leaders = data.leaders.map(l => structuredClone(l));
+    if (Array.isArray(data.config?.leaders))
+      data.config.leaders = data.config.leaders.map(l => structuredClone(l));
     if (data.schema !== STATE_SCHEMA) fail(`bad state schema: ${data.schema}`);
     if (data.gameId !== GAME_ID) fail(`bad gameId: ${data.gameId}`);
     if (!SUPPORTED_GAME_VERSIONS.includes(data.version)) fail(`unsupported game version: ${data.version}`);
@@ -25329,6 +25324,34 @@ class Battle {
         }
       }
     }
+    // Phase 94 旧セーブ修復: 同一リーダー定義を両陣営で共有した旧版では、
+    // 片方の進化・変身がもう片方のリーダー定義（form/passive/actives）へ
+    // 波及し、陣営別の形態状態（youkai.form / deepsea.form）と食い違って
+    // 復元エラーになった。両陣営が同じ形態変化リーダーの場合に限り、
+    // 陣営別に正しく残っている形態状態を正としてリーダー定義を揃える。
+    // 片陣営だけの不一致は従来どおり改変として拒否する。
+    for (const [stateKey, leaderIds] of
+        [['youkai', ['yoika']], ['deepsea', ['nerisia', 'nerisia-final-boss']]]) {
+      const formsState = data[stateKey]?.form;
+      if (!Array.isArray(formsState)) continue;
+      if (!(data.leaders[0]?.leaderId === data.leaders[1]?.leaderId &&
+            leaderIds.includes(data.leaders[0]?.leaderId))) continue;
+      for (let sd = 0; sd < 2; sd++) {
+        const leader = data.leaders[sd];
+        const form = formsState[sd];
+        const def = leader.forms?.[form];
+        if (!def) continue;
+        if (leader.form !== form ||
+            (def.actives && JSON.stringify((leader.actives ?? [])
+              .map(a => a.skillId)) !==
+              JSON.stringify(def.actives.map(a => a.skillId)))) {
+          leader.form = form;
+          if (def.passive) leader.passive = structuredClone(def.passive);
+          if (def.actives) leader.actives = structuredClone(def.actives);
+          if (def.assetId) leader.assetId = def.assetId;
+        }
+      }
+    }
     // Phase 87 妖怪状態の検証（旧セーブ欠落は初期値補完、改変は拒否）
     if (data.youkai === undefined) {
       data.youkai = {
@@ -25401,6 +25424,10 @@ class Battle {
 
     const b = Object.create(Battle.prototype);
     Object.assign(b, structuredClone({ ...data, rngState: undefined }));
+    // Phase 94: config.leaders と leaders の間・陣営間の共有参照を分離
+    b.leaders = cloneLeaders(b.leaders);
+    if (Array.isArray(b.config?.leaders))
+      b.config.leaders = cloneLeaders(b.config.leaders);
     delete b.schema; delete b.gameId; delete b.version; delete b.rulesVersion;
     b.rng = new PythonRandom(0); b.rng.setState(data.rngState);
     b._chainActive = false; b._chainCount = 0;
@@ -34258,7 +34285,7 @@ function unitValue(u) {
     // Phase 87 幻影は寿命が短いほど割り引き、幻現・破壊防止は上乗せ。
     // 妖術フォロワーは媒介離脱リスク分を差し引く。
     (u.phantom ? -Math.max(0.7, (u.atk * 1.6 + Math.max(0, u.hp) * 1.1) *
-      (u.phantom.remaining <= 1 ? 0.38 : 0.22)) : 0) +
+      (u.phantom.remaining <= 1 ? 0.42 : 0.24)) : 0) +
     (u.manifested ? 0.45 : 0) + (u.destroyShield ? 1.25 : 0) +
     (u.youjutsu ? -0.55 : 0);
 }
@@ -35075,7 +35102,7 @@ function scoreAction(obs, action, style = 'balanced') {
       const form = obs.youkai?.form?.[obs.side ?? 0] ?? null;
       const formNo = { form1: 1, form2: 2, form3: 3 }[form] ?? 0;
       if (card.phantomTurns) {
-        s -= card.phantomTurns <= 1 ? 1.15 : 0.65; // 自然消滅までの短さ
+        s -= card.phantomTurns <= 1 ? 1.35 : 0.8; // Phase94: 幻影1は次の自ターン開始時に消滅し攻撃ターンを得られない
         if (self.leader === 'yoika') s += 0.5; // 幻影召喚で妖力+1
         if (form === 'form3') s += 1.35;
         else if (form === 'form1') s += 0.55;
@@ -37008,31 +37035,11 @@ function simTurnEnd(st) {
     }
   }
   simResolveDeaths(st);
-  // Phase 87 幻影寿命: 召喚ターンは減少なし。それ以外は自分の
-  // ターン終了時に減少し、0で自然消滅（妖力+1・朱灯反応）。
-  {
-    const expiring = [];
-    for (const u of [...st.board[0]]) {
-      if (!u.phantom || simSummonedThisTurn(st, u)) continue;
-      u.phantom.remaining -= 1;
-      if (u.phantom.remaining <= 0) expiring.push(u);
-    }
-    for (const u of expiring) {
-      if (!st.board[0].some(x => x.uid === u.uid)) continue;
-      simVanishUnit(st, 0, u);
-      simGainYouki(st, 0, 1);
-      for (const ally of [...st.board[0]])
-        for (const e of simCard(ally.cardId, ally.level).effects ?? [])
-          if (e.trigger === 'onPhantomExpire' &&
-              e.effect === 'damageRandomEnemy') {
-            const foes = st.board[1]
-              .filter(x => !simIsDead(st, 1, x))
-              .sort((a, b) => unitValue(b) - unitValue(a));
-            if (foes.length) foes[0].hp -= e.value ?? 2;
-          }
-      simResolveDeaths(st);
-    }
-  }
+  // Phase 94 幻影寿命: 自然消滅は自分のターン開始時であり、ターン終了時
+  // には減少・消滅しない。幻影は相手ターンを越えて残り（防壁等の役割を
+  // 果たし）、次の自分のターン開始時に消滅して妖力+1を得る。
+  // 探索範囲（自ターン内）では消滅させず、残り1幻影の将来妖力は
+  // evaluateSim 側で見込み価値として計上する。
   st.ended = true;
 }
 function simLegalActions(st) {
@@ -37112,16 +37119,16 @@ function simLegalActions(st) {
         const spaceAfter = 5 - st.board[0].length -
           (card.kind === 'unit' ? 1 : 0);
         if (yoiEffect.target === 'youjutsuMedium') {
-          if (card.kind === 'unit') {
-            actions.push({ type: 'play', handIndex, target: null });
-            if (spaceAfter > 0)
-              for (const u of candidates)
-                actions.push({ type: 'play', handIndex,
-                  target: { side: actualSideOf(0), uid: u.uid } });
-          } else if (spaceAfter > 0)
-            for (const u of candidates)
-              actions.push({ type: 'play', handIndex,
-                target: { side: actualSideOf(0), uid: u.uid } });
+          // Phase 94: 実戦闘と同じ必須条件。有効な媒介があり、召喚後に
+          // 妖術フォロワーを置く空きがある場合は媒介選択が必須で、
+          // 対象なし行動は生成しない。媒介なし／空きなしの場合のみ
+          // ユニットは対象なし召喚可（効果不発）、スペルは使用不可。
+          if (!candidates.length || spaceAfter <= 0) {
+            if (card.kind !== 'spell')
+              actions.push({ type: 'play', handIndex, target: null });
+          } else for (const u of candidates)
+            actions.push({ type: 'play', handIndex,
+              target: { side: actualSideOf(0), uid: u.uid } });
         } else {
           const maxPick = Math.min(yoiEffect.maxMediums ?? 2,
             candidates.length, Math.max(0, spaceAfter));
@@ -37593,7 +37600,7 @@ function simUnitValue(st, idx, u, w) {
   if (u.token) v *= u.cardId === 'toy_t03' ? 0.95 : 0.82;
   // Phase 87 幻影寿命・幻現・身代わり・妖術連動リスク
   if (u.phantom)
-    v -= Math.max(0.55, v * (u.phantom.remaining <= 1 ? 0.36 : 0.2));
+    v -= Math.max(0.55, v * (u.phantom.remaining <= 1 ? 0.4 : 0.22));
   if (u.manifested) v += 0.4;
   if (u.destroyShield) v += 1.15;
   if (u.youjutsu) v -= 0.5;
@@ -37822,6 +37829,20 @@ function evaluateSim(st, w) {
         s += sign * power * 0.42;
       s += sign * ({ form1: 0, form2: 2.2, form3: 4.6 }
         [st.youkai.form[idx]] ?? 0);
+      // Phase 94: 残り1幻影は次の自分のターン開始時に自然消滅して
+      // 妖力+1を得る見込み（上限で切り捨てられる分は計上しない）。
+      // 朱灯の妖狐がいれば自然消滅反応の見込みも小さく計上する。
+      const expiring = st.board[idx]
+        .filter(u => u.phantom && u.phantom.remaining <= 1).length;
+      if (expiring && power !== null && power !== undefined) {
+        const headroom = Math.max(0, 10 - power - 1); // ターン開始+1分を除く
+        s += sign * Math.min(expiring, headroom) * 0.38;
+        const hasAkari = st.board[idx].some(u =>
+          (simCard(u.cardId, u.level).effects ?? []).some(e =>
+            e.trigger === 'onPhantomExpire'));
+        if (hasAkari && st.board[1 - idx].length)
+          s += sign * Math.min(expiring, 2) * 0.55;
+      }
     }
   }
   {
@@ -39961,7 +39982,7 @@ const KEYWORD_DEFS = {
   growth: { label: '成長', meaning: '条件に応じて能力上昇', color: '#6aa87a',
     path: 'M3 17l6-6 4 4 7-8M15 7h5v5' },
   // Phase 87 妖怪キーワード
-  phantom: { label: '幻影', meaning: '召喚後、表示された回数目の自分のターン終了時に自然消滅する（墓地へは送られない）',
+  phantom: { label: '幻影', meaning: '召喚後、表示された回数目の自分のターン開始時に自然消滅する（墓地へは送られない）',
     color: '#8a6fd6', path: 'M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5zM17 3v4M15 5h4' },
   youjutsu: { label: '妖術', meaning: '味方フォロワーを媒介に召喚する。媒介が場を離れると妖術フォロワーも消滅する',
     color: '#c65d8f', path: 'M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2zM12 17v4' },
@@ -42416,6 +42437,7 @@ const WORLD_RANKS = __sb_exports["WORLD_RANKS"];
 const OUTFITS = __sb_exports["OUTFITS"];
 const MATERIAL_NAME = __sb_exports["MATERIAL_NAME"];
 const MEMORY_NAME = __sb_exports["MEMORY_NAME"];
+const PLAYER_LEADER_IDS = __sb_exports["PLAYER_LEADER_IDS"];
 const chooseAction = __sb_exports["chooseAction"];
 const AnimationManager = __sb_exports["AnimationManager"];
 const animationDefFor = __sb_exports["animationDefFor"];
@@ -42441,9 +42463,6 @@ const upgradeFxTier = __sb_exports["upgradeFxTier"];
 const upgradeDiff = __sb_exports["upgradeDiff"];
 const REST_ROOM_DEFS = __sb_exports["REST_ROOM_DEFS"];
 const REST_ROOM_FURNITURE = __sb_exports["REST_ROOM_FURNITURE"];
-const REST_ROOM_PROPS = __sb_exports["REST_ROOM_PROPS"];
-const REST_ROOM_CHARACTER_PROPS = __sb_exports["REST_ROOM_CHARACTER_PROPS"];
-const REST_ROOM_DECORATIONS = __sb_exports["REST_ROOM_DECORATIONS"];
 const restRoomForLeader = __sb_exports["restRoomForLeader"];
 const conversationsFor = __sb_exports["conversationsFor"];
 const TICKET_OFFICE_CONFIG = __sb_exports["TICKET_OFFICE_CONFIG"];
@@ -42475,7 +42494,7 @@ const buildTutorialBattleConfig = __sb_exports["buildTutorialBattleConfig"];
 const nextTutorialEnemyAction = __sb_exports["nextTutorialEnemyAction"];
 const applyTutorialGuardAdjustment = __sb_exports["applyTutorialGuardAdjustment"];
 const tutorialStepById = __sb_exports["tutorialStepById"];
-const { PythonRandom, hashSeedString, GAME_ID, GAME_VERSION, RULES_VERSION, SUPPORTED_GAME_VERSIONS, SUPPORTED_RULES_VERSIONS, STATE_SCHEMA, OBS_SCHEMA, ACTION_SCHEMA, SUPPORTED_OBS_SCHEMAS, SUPPORTED_ACTION_SCHEMAS, NEUTRAL_CARDS, TOY_CARDS, TOY_LIMITED_CARDS, NEUTRAL_LIMITED_CARDS, MAGIC_SYSTEM, MAGIC_LIMITED_CARD_IDS, MAGIC_TOKEN_CARDS, MOONSHADOW_SYSTEM, MOONSHADOW_CARDS, MOONSHADOW_LIMITED_CARDS, MOONSHADOW_LIMITED_CARD_IDS, MOONSHADOW_TOKEN_CARDS, DEEPSEA_SYSTEM, DEEPSEA_CARDS, DEEPSEA_LIMITED_CARDS, DEEPSEA_LIMITED_CARD_IDS, DEEPSEA_TOKEN_CARDS, YOUKAI_SYSTEM, YOUKAI_CARDS, YOUKAI_CARD_IDS, YOUKAI_TOKEN_CARDS, NEUTRAL_LIMITED_CARD_IDS, LIMITED_GACHA_CARD_IDS, isLimitedGachaCard, TOKEN_CARDS, CARD_TAGS, TAG_LABELS, COLLECTIBLE_CARDS, CARD_FACTION_LABELS, cardFactionDef, cardFactionSearchText, DRAW_POOL_CARDS, ENEMY_DECK, LEADERS, DOLL_GIRL_LEADER, ENEMY_LEADERS, MAGIC_LEADER, ROSELIA_ACTIVES, ROSELIA_PASSIVE, ROSELIA_LEADER, NERISIA_HUMAN_PASSIVE, NERISIA_MERMAID_PASSIVE, NERISIA_HUMAN_ACTIVES, NERISIA_MERMAID_ACTIVES, NERISIA_LEADER, NERISIA_BOSS_HUMAN_PASSIVE, NERISIA_BOSS_MERMAID_PASSIVE, NERISIA_BOSS_AWAKENED_PASSIVE, NERISIA_BOSS_HUMAN_ACTIVES, NERISIA_BOSS_MERMAID_ACTIVES, NERISIA_BOSS_AWAKENED_ACTIVES, NERISIA_FINAL_BOSS_LEADER, YOIKA_FORM1_PASSIVE, YOIKA_FORM2_PASSIVE, YOIKA_FORM3_PASSIVE, YOIKA_FORM1_ACTIVES, YOIKA_FORM2_ACTIVES, YOIKA_FORM3_ACTIVES, YOIKA_LEADER, LEADER_MAP, getLeader, LAWS, DECK_SIZE_CONFIG, ENEMY_DECK_SIZE, LIMITS, CARD_UPGRADE_COSTS, cardUpgradeTotalCost, cardTextFor, PERFORMANCE_LEVELS, performanceLevel, nextPerformanceLevel, cardGrowthTable, allCardGrowthTables, LEADER_EXP_TO_NEXT, LEADER_MAX_EXP, LEADER_CUMULATIVE_EXP, leaderLevelFromExp, MEMORY_FRAGMENT_EXP, leaderGrowthTable, PLAYER_LEADER_IDS, BATTLE_RESOURCE_REWARDS, CHEST_RESOURCE_REWARD, CLEAR_BONUS, FIRST_CLEAR_EXP_BONUS, HARD_REWARD_MULTIPLIER, EVENT_RESOURCE_REWARDS, CONDITION_REWARDS, isPlayableCountryDifficulty, outfitDef, SYNERGY_TAG_MAP, synergyTagsOfCard, synergyRolesOf, DECK_THEME_MAP, CONSTELLATION_WORLD, TOY_CONSTELLATION_POSITIONS, MAGIC_CONSTELLATION_POSITIONS, MOONSHADOW_CONSTELLATION_POSITIONS, DEEPSEA_CONSTELLATION_POSITIONS, YOUKAI_CONSTELLATION_POSITIONS, CONSTELLATION_DEFS, MAP_GENERATION_CONFIG, RANDOM_NODE_TYPES, MAGIC_NODE_FACILITY, MOONSHADOW_NODE_FACILITY, DEEPSEA_NODE_FACILITY, YOUKAI_NODE_FACILITY, NODE_STAR_ASSET, CONSTELLATION_REWARDS, ENEMIES, MAGIC_ENEMIES, MOONSHADOW_ENEMIES, MOONSHADOW_ENEMY_IDS, MOONSHADOW_NORMAL_ENEMY_IDS, MOONSHADOW_ELITE_ENEMY_IDS, MOONSHADOW_MIDBOSS_ENEMY_ID, MOONSHADOW_FINALBOSS_ENEMY_ID, DEEPSEA_ENEMIES, DEEPSEA_ENEMY_IDS, DEEPSEA_NORMAL_ENEMY_IDS, DEEPSEA_ELITE_ENEMY_IDS, DEEPSEA_MIDBOSS_ENEMY_ID, DEEPSEA_FINALBOSS_ENEMY_ID, YOUKAI_ENEMY_PREVIEWS, MAGIC_ENEMY_IDS, MAGIC_NORMAL_ENEMY_IDS, MAGIC_ELITE_ENEMY_IDS, MAGIC_MIDBOSS_ENEMY_ID, MAGIC_FINALBOSS_ENEMY_ID, ENEMY_MAP, NORMAL_ENEMY_IDS, ELITE_ENEMY_IDS, MIDBOSS_ENEMY_ID, FINALBOSS_ENEMY_ID, ENEMY_LEVEL5_PRIORITY, enemyDeckLevels, ENEMY_TACTICS, FUSION_ABILITY_TEXT, MAGIC_ROUTE_LAYERS, MAGIC_ROUTE_FIRST_LAYER_ENEMIES, MAGIC_ROUTE_SECOND_LAYER_ENEMIES, MAGIC_ROUTE_ELITE_ENEMIES, MAGIC_ROUTE_MIDBOSS_ID, MAGIC_ROUTE_FINALBOSS_ID, generateMagicRoute, enumerateMagicRoutes, validateMagicRoute, planMagicRoute, magicRouteBattleCount, MOONSHADOW_ROUTE_LAYERS, MOONSHADOW_ROUTE_FIRST_LAYER_ENEMIES, MOONSHADOW_ROUTE_SECOND_LAYER_ENEMIES, MOONSHADOW_ROUTE_ELITE_ENEMIES, MOONSHADOW_ROUTE_MIDBOSS_ID, MOONSHADOW_ROUTE_FINALBOSS_ID, generateMoonshadowRoute, enumerateMoonshadowRoutes, validateMoonshadowRoute, DEEPSEA_ROUTE_LAYERS, DEEPSEA_ROUTE_NORMAL_ENEMIES, DEEPSEA_ROUTE_FIRST_LAYER_ENEMIES, DEEPSEA_ROUTE_SECOND_LAYER_ENEMIES, DEEPSEA_ROUTE_ELITE_ENEMIES, DEEPSEA_ROUTE_MIDBOSS_ID, DEEPSEA_ROUTE_FINALBOSS_ID, generateDeepseaRoute, enumerateDeepseaRoutes, validateDeepseaRoute, CARD_POOL, LIMITED_CARD, LIMITED_CARD_ID, MIDBOSS_REWARD_CARD_ID, TOKEN_IDS, LIMITED_GACHA_CARDS, NEUTRAL_LIMITED_GACHA_CARDS, MAGIC_CARDS_META, MAGIC_MIDBOSS_REWARD_CARD, MAGIC_MIDBOSS_REWARD_CARD_ID, MAGIC_BOSS_REWARD_CARD, MAGIC_REWARD_POOL, MAGIC_LIMITED_GACHA_CARDS, MOONSHADOW_CARDS_META, MOONSHADOW_REWARD_POOL, MOONSHADOW_LIMITED_GACHA_CARDS, DEEPSEA_CARDS_META, DEEPSEA_LIMITED_GACHA_CARDS, DEEPSEA_REWARD_POOL, YOUKAI_CARDS_META, YOUKAI_CARD_IDS_META, CARD_META, COLLECTIBLE_CARD_IDS, INITIAL_UNLOCKED_CARDS, INITIAL_DECK, BETA02_MIGRATION_GRANT, LEGACY_PLAYER_DECK_SIZE, DUPLICATE_MATERIALS, REWARD_TABLE, CHEST_TABLE, PLAYER_LEADERS, WORLD_LAW_IDS, MOONSHADOW_LAW_ID, DEEPSEA_LAW_ID, ORDINARY_MIRACLE_LAW_ID, FORBIDDEN_KNOWLEDGE_LAW_ID, MAGIC_LAW_ID, DEEPSEA_LAW_SLOT, FINALBOSS_LAW_ID, FINALBOSS_LEADER_ID, BLESSING_MAP, CURSE_MAP, TEMP_BUFF_MAP, ALTERNATIVE_COINS, EVENT_MAP, EVENT_IDS, getEvent, ASSET_MANIFEST_VERSION, ASSET_MANIFEST, BATTLE_THEMES, MAGIC_BATTLE_BACKGROUNDS, MAGIC_BATTLE_FLOORS, magicBattleFloor, magicBattleBackgroundForFloor, DEEPSEA_BATTLE_BACKGROUNDS, DEEPSEA_BATTLE_FLOORS, deepseaBattleFloor, deepseaBattleBackgroundForFloor, MAGIC_CIRCLE_ASSET_IDS, WORLD_LAW_ASSET_IDS, WORLD_LAW_COMMON_ASSET_IDS, MOONSHADOW_UI_ASSETS, CARD_ART, MOONSHADOW_CARD_ART_SLOTS, moonshadowCardArtSlot, DEEPSEA_CARD_IDS, DEEPSEA_CARD_ART_SLOTS, deepseaCardArtSlot, DEEPSEA_UI_ASSETS, YOUKAI_CARD_ART_SLOTS, youkaiCardArtSlot, YOUKAI_UI_ASSETS, CARD_ALT_STANDEE_ASSETS, cardAltStandeeFile, CARD_UI_ASSETS, CARD_ALT_ART_ASSETS, CARD_ALT_FRAME_ASSETS, VFX_ASSETS, CUTIN_ASSETS, STATION_FX_ASSETS, stationFxFile, WORLD_SELECT_ASSETS, CONSTELLATION_ASSETS, WORKSHOP_ASSETS, LIBRARY_ASSETS, DECK_ROOM_ASSETS, REST_ROOM_ASSETS, TICKET_OFFICE_ASSETS, TICKET_POST_ASSETS, GACHA_BOOK_ASSETS, gachaBookFile, STORY_ASSETS, TUTORIAL_ASSETS, OUTFIT_ASSET_IDS, CHARACTER_ASSET_IDS, assetInventory, libraryBook, LIBRARY_STORIES, ALL_COLLECTION_TARGETS, COUNTRY_COLLECTION_REWARDS, TOTAL_COLLECTION_REWARDS, collectionStatusFor, totalCollectionStatus, REST_ROOM_ROOMS, REST_ROOM_LEADER_ROOMS, CONVERSATION_TRIGGERS, LEVEL_MILESTONES, CONVERSATIONS, CONVERSATION_MAP, QUEST_TICKETS, QUEST_TICKET_IDS, GIFT_QUEST_COMMON, QUESTS, QUEST_IDS, giftQuests, expandQuestEnemyDeck, validateQuestMasters, GACHA_MASTERS, GACHA_IDS, gachaMasterDef, gachaRatesTotal, ROUTES, SPECIAL_TICKET_IDS, specialTicketDef, SUMMON_RARITY_RATES, SUMMON_BANNER_IDS, summonBannerDef, CARD_OBTAIN_ROUTES, cardObtainRouteKind, SHOP_PERMANENT_PRODUCTS, SHOP_ROTATING_TEMPLATES, SHOP_ROTATING_SLOTS, SHOP_LIMITED_PRODUCTS, MEMORIAL_TICKETS, MEMORIAL_TICKET_IDS, skipDifficultyConfig, RARITY_ANIMATION, COMMON_ANIMATIONS, CARD_ANIMATION_DEFS, SPELL_VFX_DEFS, spellVfxDefFor, VFX_RECIPES, vfxRecipeFor, ANIMATION_MODES, animationDuration, CARD_EFFECT_OVERRIDES, SKILL_EFFECT_OVERRIDES, planEffectSteps, CUTIN_TIMELINE, CUTIN_SPEED_FACTORS, cutinDurationMs, CUTIN_LEADER_ALIASES, cutinDefForLeaderId, NERISIA_HUMAN_SKILL_IDS, NERISIA_MERMAID_SKILL_IDS, YOIKA_SKILL_FORMS, AFFECTION_CONFIG, AFFECTION_CHARACTERS, GIFT_PREFERENCES, GIFT_DROP_TABLE, FIRST_CLEAR_GIFT, bondRewardSlotsFor, BOND_REWARD_TYPES, OUTINGS, COLLECTION_TARGET_IDS_PHASE67, achievementDef, titleDef, altArtDef, COLLECTION_OUTFITS, DEFAULT_EFFECT_CHAIN_LIMIT, ENEMY_ABILITIES, ENEMY_AWAKENINGS, nextBattleConfig, emptyAffectionProgress, isAffectionTarget, affectionUnlocked, pointsForRank, cumulativePointsForRank, affectionRank, syncBondRewardOutfits, addAffection, claimBondReward, grantGift, grantGiftCommon, rollGiftDrops, rollGiftDrop, validateAffectionData, validateStoryProgress, emptyQuestStats, emptyTicketPostProgress, questStatsOf, recordQuestSettings, validateTicketPostData, storyRead, storyCgUnlocked, TUTORIAL_VERSION, TUTORIAL_MODES, TUTORIAL_STAGES, TUTORIAL_ENEMY_HP, TUTORIAL_DECK_ORDER, TUTORIAL_ENEMY_DECK, emptyTutorial, TUTORIAL_INITIAL_COINS, isProgressedProfile, validateTutorialData, TUTORIAL_STEPS, DIFFICULTY_IDS, difficultyDef, countryDef, difficultyDescription, emptyDifficultyCountryProgress, emptyDifficultyProgress, syncDifficultyProgress, difficultyCountryState, recordDifficultyFirstClear, ACHIEVEMENT_COUNTER_KEYS, derivedDepartures, derivedBattleWins, countryClearCount, derivedTotalClears, derivedSummonTotal, derivedUrSummoned, emptyAchievementProgress, emptyRecordStats, validateAchievementsData, devSetAchievementState, devResetAchievementRecords, PROFILE_VERSION, PHASE06_PROFILE_VERSION, BETA02_PROFILE_VERSION, BETA01_PROFILE_VERSION, PHASE033E_PROFILE_VERSION, RUN_VERSION, PHASE06_RUN_VERSION, PREV_PROFILE_VERSION, PHASE033C_PROFILE_VERSION, PHASE033B_PROFILE_VERSION, PHASE032_PROFILE_VERSION, PHASE03_PROFILE_VERSION, PREV_RUN_VERSION, LEGACY_PROFILE_VERSION, LEGACY_RUN_VERSION, CARD_OWNED_MAX, ownedCountOf, ensureOwnedCardCounts, emptyConstellationProgress, emptyLibraryProgress, emptyRestRoomProgress, queueConversation, emptyTicketOfficeProgress, generateRotatingProducts, ticketConditionSatisfied, syncMemorialTickets, isCountryUnlocked, isRouteUnlocked, consumeSpecialTicketForDeparture, refreshShopOnReturn, summonPoolCards, rollSummonRarity, drawSummonCard, summonUnlockStatus, ceilingExchangeCost, cardObtainRoutes, DECK_DISPLAY_MODES, DECK_NAME_MAX_LENGTH, deckCardCounts, expandDeckCards, normalizeDeckName, validateSavedDeckCards, syncProfileDeckMirror, validateDeckLawId, emptyLawUnlockRecords, ensureLawUnlockRecords, syncWorldLawUnlocks, lawUnlockStatus, unlockLawForCountryClear, recordGenericLawUnlock, validateCoverCardId, deckRoomStatus, emptySkipProgress, ensureSkipProgress, applySkipLegacyCompensation, emptyAutoProgress, normalizeLastDeparture, recordLastDeparture, ensureAutoProgress, emptyRunControl, battleControlClass, nodeResolvedManually, recordRunControlStats, ensureProfileFields, ensurePhase26Fields, constellationProgress, recordConstellationStar, syncLibraryCollection, recordLibraryEncounter, recordLibraryEvent, generateLegacyMap, validateLegacyMap, enumerateRoutes, generateMap, generateBossMap, isToyHardRun, validateConstellationMap, validateMap, planRoute, simulateRunPolicy, getNode, drawRewards, grantLeaderExp, syncRunDeckToSavedDeck, outfitUnlockConditionSatisfied, syncDifficultyRewardOutfits, applyBeta02Migration, migrateProfileData, migrateRunData, validateProfileRun, serializeProfile, deserializeProfile, serializeRun, deserializeRun, OLD_PROFILE_KEY, OLD_RUN_KEY, SAVE_SCHEMA_VERSION, SAVE_BACKUP_KEY, AUTO_DECK_WEIGHTS, AUTO_DECK_CURVE, AUTO_DECK_CONFIG, AI_DECK_EXCLUDED_CARD_IDS, autoDeckCandidates, buildAutoDeck, DECK_CODE_PREFIX, decodeDeckCode, validateDeckCodeImport, AI_STYLES, scoreAction, chooseActionLegacy, RuleAgent, buildSimState, simLegalActions, simApply, evaluateSim, searchBestAction, getLastSearchStats, chooseActionWithStats, createAutoBattleAgent, chooseMulligan, planAnimationSteps, createDisabledAnimationManager, STATION_FX_DEFS, slotLayoutOverlaps, fitCamera, focusCamera, clampCamera, facilityOverlaps, ensureVisibleCamera, maxAffordableLevel, RARITY_ORDER, cardRelationTags, LEADER_RELATIONS, autoCoverCardId, KEYWORD_ORDER, cardShortText, CARD_NAME_FONT_STEPS_CQW, cardNameWidth, nextLeaderGrowthLevel, leaderGrowthDiff, eligibleTriggers, KB_DIRECTIONS, spatialMove, nextInGroup, isTypingTarget, shouldActivate, kbKeyOf, GACHA_BOOK_RARITIES, GACHA_BOOK_KINDS, GACHA_BOOK_QUALITY_KEY, GACHA_BOOK_WAITING_IMAGE, GACHA_BOOK_VIDEO_FILES, gachaHighestRarity, chooseGachaPerformance, gachaVideoCandidates, gachaDefaultQuality, getActiveGachaSession, SAVE_STORE_KEYS, ANALYTICS_CONFIG, ANALYTICS_EVENTS, sanitizeParams, AUDIO_SETTINGS_KEY, AUDIO_DEFAULT_SETTINGS, BGM_TRACKS, SE_TRACKS, normalizeAudioSettings, loadAudioSettings, SAVE_STATES, SAVE_TRANSITIONS, UNRESOLVED_STATES, SAVE_KINDS, SaveTransitionError, SaveMachine, saveMachineFor, peekSaveMachine, allSaveMachines, clearPendingSave, commitInFlight, saveMachineState, pendingSave, hasUnresolvedSave, saveMachineHistory } = __sb_exports;
+const { PythonRandom, hashSeedString, GAME_ID, GAME_VERSION, RULES_VERSION, SUPPORTED_GAME_VERSIONS, SUPPORTED_RULES_VERSIONS, STATE_SCHEMA, OBS_SCHEMA, ACTION_SCHEMA, SUPPORTED_OBS_SCHEMAS, SUPPORTED_ACTION_SCHEMAS, NEUTRAL_CARDS, TOY_CARDS, TOY_LIMITED_CARDS, NEUTRAL_LIMITED_CARDS, MAGIC_SYSTEM, MAGIC_LIMITED_CARD_IDS, MAGIC_TOKEN_CARDS, MOONSHADOW_SYSTEM, MOONSHADOW_CARDS, MOONSHADOW_LIMITED_CARDS, MOONSHADOW_LIMITED_CARD_IDS, MOONSHADOW_TOKEN_CARDS, DEEPSEA_SYSTEM, DEEPSEA_CARDS, DEEPSEA_LIMITED_CARDS, DEEPSEA_LIMITED_CARD_IDS, DEEPSEA_TOKEN_CARDS, YOUKAI_SYSTEM, YOUKAI_CARDS, YOUKAI_CARD_IDS, YOUKAI_TOKEN_CARDS, NEUTRAL_LIMITED_CARD_IDS, LIMITED_GACHA_CARD_IDS, isLimitedGachaCard, TOKEN_CARDS, CARD_TAGS, TAG_LABELS, COLLECTIBLE_CARDS, CARD_FACTION_LABELS, cardFactionDef, cardFactionSearchText, DRAW_POOL_CARDS, ENEMY_DECK, LEADERS, DOLL_GIRL_LEADER, ENEMY_LEADERS, MAGIC_LEADER, ROSELIA_ACTIVES, ROSELIA_PASSIVE, ROSELIA_LEADER, NERISIA_HUMAN_PASSIVE, NERISIA_MERMAID_PASSIVE, NERISIA_HUMAN_ACTIVES, NERISIA_MERMAID_ACTIVES, NERISIA_LEADER, NERISIA_BOSS_HUMAN_PASSIVE, NERISIA_BOSS_MERMAID_PASSIVE, NERISIA_BOSS_AWAKENED_PASSIVE, NERISIA_BOSS_HUMAN_ACTIVES, NERISIA_BOSS_MERMAID_ACTIVES, NERISIA_BOSS_AWAKENED_ACTIVES, NERISIA_FINAL_BOSS_LEADER, YOIKA_FORM1_PASSIVE, YOIKA_FORM2_PASSIVE, YOIKA_FORM3_PASSIVE, YOIKA_FORM1_ACTIVES, YOIKA_FORM2_ACTIVES, YOIKA_FORM3_ACTIVES, YOIKA_LEADER, LEADER_MAP, getLeader, LAWS, DECK_SIZE_CONFIG, ENEMY_DECK_SIZE, LIMITS, CARD_UPGRADE_COSTS, cardUpgradeTotalCost, cardTextFor, PERFORMANCE_LEVELS, performanceLevel, nextPerformanceLevel, cardGrowthTable, allCardGrowthTables, LEADER_EXP_TO_NEXT, LEADER_MAX_EXP, LEADER_CUMULATIVE_EXP, leaderLevelFromExp, MEMORY_FRAGMENT_EXP, leaderGrowthTable, BATTLE_RESOURCE_REWARDS, CHEST_RESOURCE_REWARD, CLEAR_BONUS, FIRST_CLEAR_EXP_BONUS, HARD_REWARD_MULTIPLIER, EVENT_RESOURCE_REWARDS, CONDITION_REWARDS, isPlayableCountryDifficulty, outfitDef, SYNERGY_TAG_MAP, synergyTagsOfCard, synergyRolesOf, DECK_THEME_MAP, CONSTELLATION_WORLD, TOY_CONSTELLATION_POSITIONS, MAGIC_CONSTELLATION_POSITIONS, MOONSHADOW_CONSTELLATION_POSITIONS, DEEPSEA_CONSTELLATION_POSITIONS, YOUKAI_CONSTELLATION_POSITIONS, CONSTELLATION_DEFS, MAP_GENERATION_CONFIG, RANDOM_NODE_TYPES, MAGIC_NODE_FACILITY, MOONSHADOW_NODE_FACILITY, DEEPSEA_NODE_FACILITY, YOUKAI_NODE_FACILITY, NODE_STAR_ASSET, CONSTELLATION_REWARDS, ENEMIES, MAGIC_ENEMIES, MOONSHADOW_ENEMIES, MOONSHADOW_ENEMY_IDS, MOONSHADOW_NORMAL_ENEMY_IDS, MOONSHADOW_ELITE_ENEMY_IDS, MOONSHADOW_MIDBOSS_ENEMY_ID, MOONSHADOW_FINALBOSS_ENEMY_ID, DEEPSEA_ENEMIES, DEEPSEA_ENEMY_IDS, DEEPSEA_NORMAL_ENEMY_IDS, DEEPSEA_ELITE_ENEMY_IDS, DEEPSEA_MIDBOSS_ENEMY_ID, DEEPSEA_FINALBOSS_ENEMY_ID, YOUKAI_ENEMY_PREVIEWS, MAGIC_ENEMY_IDS, MAGIC_NORMAL_ENEMY_IDS, MAGIC_ELITE_ENEMY_IDS, MAGIC_MIDBOSS_ENEMY_ID, MAGIC_FINALBOSS_ENEMY_ID, ENEMY_MAP, NORMAL_ENEMY_IDS, ELITE_ENEMY_IDS, MIDBOSS_ENEMY_ID, FINALBOSS_ENEMY_ID, ENEMY_LEVEL5_PRIORITY, enemyDeckLevels, ENEMY_TACTICS, FUSION_ABILITY_TEXT, MAGIC_ROUTE_LAYERS, MAGIC_ROUTE_FIRST_LAYER_ENEMIES, MAGIC_ROUTE_SECOND_LAYER_ENEMIES, MAGIC_ROUTE_ELITE_ENEMIES, MAGIC_ROUTE_MIDBOSS_ID, MAGIC_ROUTE_FINALBOSS_ID, generateMagicRoute, enumerateMagicRoutes, validateMagicRoute, planMagicRoute, magicRouteBattleCount, MOONSHADOW_ROUTE_LAYERS, MOONSHADOW_ROUTE_FIRST_LAYER_ENEMIES, MOONSHADOW_ROUTE_SECOND_LAYER_ENEMIES, MOONSHADOW_ROUTE_ELITE_ENEMIES, MOONSHADOW_ROUTE_MIDBOSS_ID, MOONSHADOW_ROUTE_FINALBOSS_ID, generateMoonshadowRoute, enumerateMoonshadowRoutes, validateMoonshadowRoute, DEEPSEA_ROUTE_LAYERS, DEEPSEA_ROUTE_NORMAL_ENEMIES, DEEPSEA_ROUTE_FIRST_LAYER_ENEMIES, DEEPSEA_ROUTE_SECOND_LAYER_ENEMIES, DEEPSEA_ROUTE_ELITE_ENEMIES, DEEPSEA_ROUTE_MIDBOSS_ID, DEEPSEA_ROUTE_FINALBOSS_ID, generateDeepseaRoute, enumerateDeepseaRoutes, validateDeepseaRoute, CARD_POOL, LIMITED_CARD, LIMITED_CARD_ID, MIDBOSS_REWARD_CARD_ID, TOKEN_IDS, LIMITED_GACHA_CARDS, NEUTRAL_LIMITED_GACHA_CARDS, MAGIC_CARDS_META, MAGIC_MIDBOSS_REWARD_CARD, MAGIC_MIDBOSS_REWARD_CARD_ID, MAGIC_BOSS_REWARD_CARD, MAGIC_REWARD_POOL, MAGIC_LIMITED_GACHA_CARDS, MOONSHADOW_CARDS_META, MOONSHADOW_REWARD_POOL, MOONSHADOW_LIMITED_GACHA_CARDS, DEEPSEA_CARDS_META, DEEPSEA_LIMITED_GACHA_CARDS, DEEPSEA_REWARD_POOL, YOUKAI_CARDS_META, YOUKAI_CARD_IDS_META, CARD_META, COLLECTIBLE_CARD_IDS, INITIAL_UNLOCKED_CARDS, INITIAL_DECK, BETA02_MIGRATION_GRANT, LEGACY_PLAYER_DECK_SIZE, DUPLICATE_MATERIALS, REWARD_TABLE, CHEST_TABLE, PLAYER_LEADERS, WORLD_LAW_IDS, MOONSHADOW_LAW_ID, DEEPSEA_LAW_ID, ORDINARY_MIRACLE_LAW_ID, FORBIDDEN_KNOWLEDGE_LAW_ID, MAGIC_LAW_ID, DEEPSEA_LAW_SLOT, FINALBOSS_LAW_ID, FINALBOSS_LEADER_ID, BLESSING_MAP, CURSE_MAP, TEMP_BUFF_MAP, ALTERNATIVE_COINS, EVENT_MAP, EVENT_IDS, getEvent, ASSET_MANIFEST_VERSION, ASSET_MANIFEST, BATTLE_THEMES, MAGIC_BATTLE_BACKGROUNDS, MAGIC_BATTLE_FLOORS, magicBattleFloor, magicBattleBackgroundForFloor, DEEPSEA_BATTLE_BACKGROUNDS, DEEPSEA_BATTLE_FLOORS, deepseaBattleFloor, deepseaBattleBackgroundForFloor, MAGIC_CIRCLE_ASSET_IDS, WORLD_LAW_ASSET_IDS, WORLD_LAW_COMMON_ASSET_IDS, MOONSHADOW_UI_ASSETS, CARD_ART, MOONSHADOW_CARD_ART_SLOTS, moonshadowCardArtSlot, DEEPSEA_CARD_IDS, DEEPSEA_CARD_ART_SLOTS, deepseaCardArtSlot, DEEPSEA_UI_ASSETS, YOUKAI_CARD_ART_SLOTS, youkaiCardArtSlot, YOUKAI_UI_ASSETS, CARD_ALT_STANDEE_ASSETS, cardAltStandeeFile, CARD_UI_ASSETS, CARD_ALT_ART_ASSETS, CARD_ALT_FRAME_ASSETS, VFX_ASSETS, CUTIN_ASSETS, STATION_FX_ASSETS, stationFxFile, WORLD_SELECT_ASSETS, CONSTELLATION_ASSETS, WORKSHOP_ASSETS, LIBRARY_ASSETS, DECK_ROOM_ASSETS, REST_ROOM_ASSETS, TICKET_OFFICE_ASSETS, TICKET_POST_ASSETS, GACHA_BOOK_ASSETS, gachaBookFile, STORY_ASSETS, TUTORIAL_ASSETS, OUTFIT_ASSET_IDS, CHARACTER_ASSET_IDS, assetInventory, libraryBook, LIBRARY_STORIES, ALL_COLLECTION_TARGETS, COUNTRY_COLLECTION_REWARDS, TOTAL_COLLECTION_REWARDS, collectionStatusFor, totalCollectionStatus, REST_ROOM_PROPS, REST_ROOM_ROOMS, REST_ROOM_LEADER_ROOMS, REST_ROOM_CHARACTER_PROPS, REST_ROOM_DECORATIONS, CONVERSATION_TRIGGERS, LEVEL_MILESTONES, CONVERSATIONS, CONVERSATION_MAP, QUEST_TICKETS, QUEST_TICKET_IDS, GIFT_QUEST_COMMON, QUESTS, QUEST_IDS, giftQuests, expandQuestEnemyDeck, validateQuestMasters, GACHA_MASTERS, GACHA_IDS, gachaMasterDef, gachaRatesTotal, ROUTES, SPECIAL_TICKET_IDS, specialTicketDef, SUMMON_RARITY_RATES, SUMMON_BANNER_IDS, summonBannerDef, CARD_OBTAIN_ROUTES, cardObtainRouteKind, SHOP_PERMANENT_PRODUCTS, SHOP_ROTATING_TEMPLATES, SHOP_ROTATING_SLOTS, SHOP_LIMITED_PRODUCTS, MEMORIAL_TICKETS, MEMORIAL_TICKET_IDS, skipDifficultyConfig, RARITY_ANIMATION, COMMON_ANIMATIONS, CARD_ANIMATION_DEFS, SPELL_VFX_DEFS, spellVfxDefFor, VFX_RECIPES, vfxRecipeFor, ANIMATION_MODES, animationDuration, CARD_EFFECT_OVERRIDES, SKILL_EFFECT_OVERRIDES, planEffectSteps, CUTIN_TIMELINE, CUTIN_SPEED_FACTORS, cutinDurationMs, CUTIN_LEADER_ALIASES, cutinDefForLeaderId, NERISIA_HUMAN_SKILL_IDS, NERISIA_MERMAID_SKILL_IDS, YOIKA_SKILL_FORMS, AFFECTION_CONFIG, AFFECTION_CHARACTERS, GIFT_PREFERENCES, GIFT_DROP_TABLE, FIRST_CLEAR_GIFT, bondRewardSlotsFor, BOND_REWARD_TYPES, OUTINGS, COLLECTION_TARGET_IDS_PHASE67, achievementDef, titleDef, altArtDef, COLLECTION_OUTFITS, DEFAULT_EFFECT_CHAIN_LIMIT, ENEMY_ABILITIES, ENEMY_AWAKENINGS, nextBattleConfig, emptyAffectionProgress, isAffectionTarget, affectionUnlocked, pointsForRank, cumulativePointsForRank, affectionRank, syncBondRewardOutfits, addAffection, claimBondReward, grantGift, grantGiftCommon, rollGiftDrops, rollGiftDrop, validateAffectionData, validateStoryProgress, emptyQuestStats, emptyTicketPostProgress, questStatsOf, recordQuestSettings, validateTicketPostData, storyRead, storyCgUnlocked, TUTORIAL_VERSION, TUTORIAL_MODES, TUTORIAL_STAGES, TUTORIAL_ENEMY_HP, TUTORIAL_DECK_ORDER, TUTORIAL_ENEMY_DECK, emptyTutorial, TUTORIAL_INITIAL_COINS, isProgressedProfile, validateTutorialData, TUTORIAL_STEPS, DIFFICULTY_IDS, difficultyDef, countryDef, difficultyDescription, emptyDifficultyCountryProgress, emptyDifficultyProgress, syncDifficultyProgress, difficultyCountryState, recordDifficultyFirstClear, ACHIEVEMENT_COUNTER_KEYS, derivedDepartures, derivedBattleWins, countryClearCount, derivedTotalClears, derivedSummonTotal, derivedUrSummoned, emptyAchievementProgress, emptyRecordStats, validateAchievementsData, devSetAchievementState, devResetAchievementRecords, PROFILE_VERSION, PHASE06_PROFILE_VERSION, BETA02_PROFILE_VERSION, BETA01_PROFILE_VERSION, PHASE033E_PROFILE_VERSION, RUN_VERSION, PHASE06_RUN_VERSION, PREV_PROFILE_VERSION, PHASE033C_PROFILE_VERSION, PHASE033B_PROFILE_VERSION, PHASE032_PROFILE_VERSION, PHASE03_PROFILE_VERSION, PREV_RUN_VERSION, LEGACY_PROFILE_VERSION, LEGACY_RUN_VERSION, CARD_OWNED_MAX, ownedCountOf, ensureOwnedCardCounts, emptyConstellationProgress, emptyLibraryProgress, emptyRestRoomProgress, queueConversation, emptyTicketOfficeProgress, generateRotatingProducts, ticketConditionSatisfied, syncMemorialTickets, isCountryUnlocked, isRouteUnlocked, consumeSpecialTicketForDeparture, refreshShopOnReturn, summonPoolCards, rollSummonRarity, drawSummonCard, summonUnlockStatus, ceilingExchangeCost, cardObtainRoutes, DECK_DISPLAY_MODES, DECK_NAME_MAX_LENGTH, deckCardCounts, expandDeckCards, normalizeDeckName, validateSavedDeckCards, syncProfileDeckMirror, validateDeckLawId, emptyLawUnlockRecords, ensureLawUnlockRecords, syncWorldLawUnlocks, lawUnlockStatus, unlockLawForCountryClear, recordGenericLawUnlock, validateCoverCardId, deckRoomStatus, emptySkipProgress, ensureSkipProgress, applySkipLegacyCompensation, emptyAutoProgress, normalizeLastDeparture, recordLastDeparture, ensureAutoProgress, emptyRunControl, battleControlClass, nodeResolvedManually, recordRunControlStats, ensureProfileFields, ensurePhase26Fields, constellationProgress, recordConstellationStar, syncLibraryCollection, recordLibraryEncounter, recordLibraryEvent, generateLegacyMap, validateLegacyMap, enumerateRoutes, generateMap, generateBossMap, isToyHardRun, validateConstellationMap, validateMap, planRoute, simulateRunPolicy, getNode, drawRewards, grantLeaderExp, syncRunDeckToSavedDeck, outfitUnlockConditionSatisfied, syncDifficultyRewardOutfits, applyBeta02Migration, migrateProfileData, migrateRunData, validateProfileRun, serializeProfile, deserializeProfile, serializeRun, deserializeRun, OLD_PROFILE_KEY, OLD_RUN_KEY, SAVE_SCHEMA_VERSION, SAVE_BACKUP_KEY, AUTO_DECK_WEIGHTS, AUTO_DECK_CURVE, AUTO_DECK_CONFIG, AI_DECK_EXCLUDED_CARD_IDS, autoDeckCandidates, buildAutoDeck, DECK_CODE_PREFIX, decodeDeckCode, validateDeckCodeImport, AI_STYLES, scoreAction, chooseActionLegacy, RuleAgent, buildSimState, simLegalActions, simApply, evaluateSim, searchBestAction, getLastSearchStats, chooseActionWithStats, createAutoBattleAgent, chooseMulligan, planAnimationSteps, createDisabledAnimationManager, STATION_FX_DEFS, slotLayoutOverlaps, fitCamera, focusCamera, clampCamera, facilityOverlaps, ensureVisibleCamera, maxAffordableLevel, RARITY_ORDER, cardRelationTags, LEADER_RELATIONS, autoCoverCardId, KEYWORD_ORDER, cardShortText, CARD_NAME_FONT_STEPS_CQW, cardNameWidth, nextLeaderGrowthLevel, leaderGrowthDiff, eligibleTriggers, KB_DIRECTIONS, spatialMove, nextInGroup, isTypingTarget, shouldActivate, kbKeyOf, GACHA_BOOK_RARITIES, GACHA_BOOK_KINDS, GACHA_BOOK_QUALITY_KEY, GACHA_BOOK_WAITING_IMAGE, GACHA_BOOK_VIDEO_FILES, gachaHighestRarity, chooseGachaPerformance, gachaVideoCandidates, gachaDefaultQuality, getActiveGachaSession, SAVE_STORE_KEYS, ANALYTICS_CONFIG, ANALYTICS_EVENTS, sanitizeParams, AUDIO_SETTINGS_KEY, AUDIO_DEFAULT_SETTINGS, BGM_TRACKS, SE_TRACKS, normalizeAudioSettings, loadAudioSettings, SAVE_STATES, SAVE_TRANSITIONS, UNRESOLVED_STATES, SAVE_KINDS, SaveTransitionError, SaveMachine, saveMachineFor, peekSaveMachine, allSaveMachines, clearPendingSave, commitInFlight, saveMachineState, pendingSave, hasUnresolvedSave, saveMachineHistory } = __sb_exports;
 // 『境界列車と幻想の絵本』Phase 02 UI（境界駅／マップ／戦闘／イベント／休憩／報酬／結果）
 // engine/cards/run層は並行実装中のため、APIは名前厳守でimportし、
 // 引数の並び・フィールド名の揺れは下記アダプタ層（callByParams / 正規化ヘルパ）で吸収する。
@@ -42584,7 +42603,7 @@ let savePanelOpen = false; // セーブJSONは駅画面下へ追加表示せず�
 // Closed Beta 0.1: タイトル画面と保存メタ情報
 let pendingResume = null, hasExistingSave = false, titleConfirm = null;
 let devModeConfirmOpen = false; // Phase 13 検証モード確認（リンクのみ、検証ロジックなし）
-const BUILD_PHASE_LABEL = 'Phase 93';
+const BUILD_PHASE_LABEL = 'Phase 94';
 let lastSavedAt = null, playSecondsBase = 0;
 // Phase 26 国解放判定（魔法の国はおもちゃNormalクリア後解放）
 const countryUnlockOf = country => country?.playable
@@ -42709,6 +42728,7 @@ function trackResources(before, source) {
 }
 let guideOpen = false, reportOpen = false, lawGuideView = null;
 let lawGuideDeckId = null, lawPanelSelectedId = null; // Phase 86
+let deckSelectModal = null; // Phase 94 {kind:'leader'|'law', candidateId, deckId}
 function trackEvent(name, eventParams = {}, dedupeKey = null) {
   if (['autotest','fast','debug','scenario'].some(k => params.has(k))) return false;
   return analytics.track(name, eventParams, dedupeKey);
@@ -47164,9 +47184,10 @@ function bondDetailPanel(st, leaderId) {
   return panel;
 }
 // 小型交流メニュー（制作済みアイコン＋短い機能名）
-// Phase 65: 魔法少女・ロゼリアでも右側メニューを表示し、
-// 置物操作と併用できるようにする。思い出は対応コンテンツが
-// 未実装のリーダーでは置物と同じく鍵付き未解放表示とし、独断で開かない。
+// Phase 65: 魔法少女・ロゼリアでも右側メニューを表示する。
+// Phase 94: 置物廃止後も右側メニュー6項目が交流機能の導線。
+// 思い出は対応コンテンツが未実装のリーダーでは鍵付き未解放表示とし、
+// 独断で開かない。
 // Phase 68: お出かけ機能は不要のため右側メニューから削除し間隔を詰めた。
 function bondMenu(st, leaderId) {
   ensureAffection(profile);
@@ -48450,9 +48471,11 @@ function renderRestRoom(root) {
     stage.append(glow);
   }
 
-  // Phase 66: 共通背景（旅人背景）＋キャラクター置物3種。
-  // 左ベッド周辺=リーダー切替、中央サイドテーブル=贈り物、
-  // 右クローゼット周辺=衣装コレクション。右側メニューと併用できる。
+  // Phase 94: キャラクター固有の置物（オブジェクト）機能は廃止。
+  // 全リーダー共通で旅人と同じ背景・見た目にし、置物の表示と
+  // クリック操作は行わない。機能は右側メニュー6項目と共通家具
+  // （ベッド=リーダー切替／クローゼット=衣装／鏡=鑑賞／宝箱=育成）
+  // から到達できる。
   const openPanel = (panel) => {
     if (st.busy) return;
     st.panel = st.panel === panel ? null : panel;
@@ -48466,60 +48489,6 @@ function renderRestRoom(root) {
     }
     render();
   };
-  const propsLayer = el('div', 'rest-props');
-  propsLayer.dataset.testid = 'rest-props';
-  propsLayer.dataset.leaderId = leaderId;
-  // Phase 80 表示のみの装飾（ネリシア: 観賞用水槽・真珠貝の照明・
-  // 海波の絨毯）。操作導線を持たず、家具・置物のクリックを遮らない。
-  for (const decor of (REST_ROOM_DECORATIONS[leaderId] || [])) {
-    const file = restRoomFile(decor.assetId);
-    if (!file) continue;
-    const img = imgEl(file, 'rest-decoration', decor.label);
-    img.dataset.testid = 'rest-decoration';
-    img.dataset.assetId = decor.assetId;
-    img.title = decor.label;
-    Object.assign(img.style, { left: `${decor.left}%`,
-      bottom: `${decor.bottom}%`, width: `${decor.width}%` });
-    propsLayer.append(img);
-  }
-  const characterProps = REST_ROOM_CHARACTER_PROPS[leaderId] || [];
-  if (characterProps.length) {
-    for (const prop of characterProps) {
-      const b = el('button', 'rest-character-prop' +
-        (st.panel === prop.panel ? ' selected' : ''));
-      b.dataset.testid = `rest-character-prop-${prop.slot}`;
-      b.dataset.slot = prop.slot;
-      b.dataset.panel = prop.panel;
-      b.dataset.assetId = prop.assetId;
-      b.setAttribute('aria-label', prop.label);
-      b.setAttribute('aria-expanded', String(st.panel === prop.panel));
-      Object.assign(b.style, { left: `${prop.left}%`,
-        bottom: `${prop.bottom}%`, width: `${prop.width}%` });
-      // Phase 69: 実素材が無い置物（ネリシア等）は壊れた画像を出さず
-      // ラベルのみ表示する（404回避）
-      const propFile = restRoomFile(prop.assetId);
-      if (propFile) {
-        const img = imgEl(propFile, 'rest-character-prop-img', '');
-        img.dataset.testid = 'rest-prop';
-        img.dataset.assetId = prop.assetId;
-        b.append(img);
-      } else b.classList.add('is-pending-art');
-      b.append(el('span', 'rest-character-prop-label', prop.label));
-      b.addEventListener('click', () => openPanel(prop.panel));
-      propsLayer.append(b);
-    }
-  } else {
-    for (const prop of (REST_ROOM_PROPS[leaderId] || [])) {
-      const img = imgEl(restRoomFile(prop.assetId), 'rest-prop', prop.label);
-      img.dataset.testid = 'rest-prop';
-      img.dataset.assetId = prop.assetId;
-      img.title = prop.label;
-      Object.assign(img.style, { left: `${prop.left}%`,
-        bottom: `${prop.bottom}%`, width: `${prop.width}%` });
-      propsLayer.append(img);
-    }
-  }
-  stage.append(propsLayer);
 
   // 左手前机上の記憶の宝箱（育成入口。クリックで素材・報酬は得られない）
   const chestBtn = el('button', 'rest-chest-btn');
@@ -48665,7 +48634,8 @@ function renderRestRoom(root) {
     'rest-memory-icon', ''),
     el('span', '', `${MEMORY_NAME} ${profMemory()}`));
   status.append(memBox);
-  if (leaderRoom || characterProps.length) {
+  {
+    // Phase 94: 置物廃止後もリーダー切替へ確実に到達できるよう常時表示
     const switchBtn = btn('リーダー切替', 'rest-leader-switch', () => {
       if (st.busy) return;
       st.panel = st.panel === 'leaders' ? null : 'leaders';
@@ -49365,52 +49335,227 @@ function deckRoomSaveDraft() {
     return false;
   }
 }
-function lawRowEl(st, refreshMessage) {
-  // Phase 06.3: 共通装備ボタンは廃止。法則はデッキごとに装備し、
-  // ここは説明案内のみ（変更は右側詳細パネル）。
-  const lawRow = el('div', 'deck-law-row deck53-law');
-  lawRow.dataset.testid = 'deck-law-row';
-  const label = el('span', 'deck-law-label',
-    `世界法則　解放済み ${lawUnlockedCount()} / ${Object.keys(WORLD_LAWS).length}` +
-    '（デッキごとに装備、右側パネルで変更）');
-  label.dataset.testid = 'law-unlocked-count';
-  lawRow.append(label);
-  const guideBtn = btn('世界法則一覧', 'law-guide-open', () => {
-    lawGuideDeckId = null;
-    lawGuideView = lawPanelSelectedId ||
-      Object.keys(WORLD_LAWS).find(id => profUnlockedLaws().has(id)) ||
-      'endless-play';
-    render();
-  }, 'deck-law-btn');
-  lawRow.append(guideBtn);
-  return lawRow;
-}
-function leaderSwitchEl(st, refreshMessage) {
-  const wrap = el('div', 'deck-leader-switch deck53-leader-switch');
-  for (const entry of playerLeaderEntries()) {
-    const id = entry._id;
-    const unlocked = profUnlockedLeaders().has(id);
-    const b = btn(unlocked ? entry.name : `🔒 ${entry.name}`,
-      'deck-leader-select', () => {
-        if (id === st.leaderId) return;
-        if (!unlocked) {
-          st.message = 'このリーダーは未解放のため編成できません。';
-          refreshMessage(); return;
-        }
-        deckRoomGuard(() => {
-          const c = commitSave('リーダー変更', () =>
-            selectProfileLeader(profile, id));
-          if (!c.ok) { st.message = `保存できません：${c.error.message}`; render(); return; }
-          deckRoomSelectState(id);
-          render();
-        });
-      }, 'deck-leader-btn' + (id === st.leaderId ? ' selected' : '') +
-        (unlocked ? '' : ' locked'));
-    b.dataset.leaderId = id;
-    wrap.append(b);
+// Phase 94 デッキ編成室: 共通選択モーダル。
+// 候補はマスターデータから生成した items 配列で受け取るため、
+// リーダー・世界法則が30種以上へ増えても通常画面の表示領域は変わらず、
+// モーダル内部だけがスクロールする。検索・所属国・解放状態フィルターは
+// items の searchText / countryId / state から自動生成する。
+const LEADER_COUNTRY_ID = {
+  traveler: null, 'doll-girl': 'toy', 'magic-girl': 'magic',
+  roselia: 'moonshadow', nerisia: 'deepsea', yoika: 'youkai',
+};
+const LEADER_UNLOCK_TEXT = {
+  traveler: '初期リーダー',
+  'doll-girl': 'おもちゃの国 Normal初回攻略',
+  'magic-girl': '魔法の国 Normal初回完全手動クリア',
+  roselia: '月影の国 Normal初回攻略',
+  nerisia: '深海の国 Normal初回攻略',
+  yoika: '解放条件は未確定（準備中）',
+};
+const countryLabelOf = countryId =>
+  COUNTRIES.find(c => c.countryId === countryId)?.name ||
+  (countryId === 'youkai' ? '妖怪の国（仮称）' : '汎用');
+
+function selectionModalEl({ title, testid, items, candidateId, detail,
+  confirmLabel, confirmTestid, confirmDisabled, onPick, onConfirm, onClose }) {
+  const backdrop = el('div', 'deck-select-backdrop');
+  backdrop.dataset.testid = testid;
+  backdrop.setAttribute('role', 'dialog');
+  backdrop.setAttribute('aria-modal', 'true');
+  backdrop.setAttribute('aria-label', title);
+  // 背面操作防止: 背景クリックは閉じるだけで、背面のボタンへ伝播しない。
+  backdrop.addEventListener('click', ev => {
+    ev.stopPropagation();
+    if (ev.target === backdrop) onClose();
+  });
+  const panel = el('div', 'deck-select-panel');
+  const head = el('div', 'deck-select-head');
+  head.append(el('div', 'deck-select-title', title),
+    btn('×', 'deck-select-close', onClose, 'deck-select-close'));
+  panel.append(head);
+
+  // フィルター（検索・所属国・解放状態）。候補データから選択肢を生成する。
+  const filters = el('div', 'deck-select-filters');
+  const search = document.createElement('input');
+  search.type = 'search';
+  search.placeholder = '名前で検索';
+  search.dataset.testid = 'deck-select-search';
+  search.setAttribute('aria-label', '候補を検索');
+  const countrySel = document.createElement('select');
+  countrySel.dataset.testid = 'deck-select-filter-country';
+  countrySel.setAttribute('aria-label', '所属国フィルター');
+  const countryIds = [...new Set(items.map(i => i.countryId ?? null))];
+  for (const [value, label] of [['all', '全国'],
+    ...countryIds.map(id => [id ?? 'general', countryLabelOf(id)])]) {
+    const o = document.createElement('option');
+    o.value = value; o.textContent = label;
+    countrySel.append(o);
   }
-  return wrap;
+  const stateSel = document.createElement('select');
+  stateSel.dataset.testid = 'deck-select-filter-state';
+  stateSel.setAttribute('aria-label', '解放状態フィルター');
+  for (const [value, label] of [['all', '全状態'],
+    ['unlocked', '解放済み'], ['locked', '未解放']]) {
+    const o = document.createElement('option');
+    o.value = value; o.textContent = label;
+    stateSel.append(o);
+  }
+  filters.append(search, countrySel, stateSel);
+  panel.append(filters);
+
+  const grid = el('div', 'deck-select-grid');
+  grid.dataset.testid = 'deck-select-grid';
+  for (const item of items) {
+    const isCandidate = item.id === candidateId;
+    const b = btn('', item.testid, () => onPick(item.id),
+      'deck-select-item' + (isCandidate ? ' candidate' : '') +
+      (item.current ? ' current' : '') +
+      (item.unlocked ? '' : ' locked'));
+    b.dataset.itemId = item.id ?? '';
+    if (item.dataKey) b.dataset[item.dataKey] = item.id ?? '';
+    b.dataset.unlocked = String(!!item.unlocked);
+    b.dataset.current = String(!!item.current);
+    b.dataset.countryId = item.countryId ?? 'general';
+    b.dataset.searchText = item.searchText || item.label;
+    b.setAttribute('aria-pressed', String(isCandidate));
+    if (item.icon) b.append(item.icon);
+    b.append(el('span', 'deck-select-item-name', item.label));
+    if (item.sublabel)
+      b.append(el('span', 'deck-select-item-sub', item.sublabel));
+    if (item.badge)
+      b.append(el('span', 'deck-select-item-badge', item.badge));
+    grid.append(b);
+  }
+  const applyFilters = () => {
+    const q = search.value.trim().toLowerCase();
+    for (const node of grid.children) {
+      const hitSearch = !q ||
+        node.dataset.searchText.toLowerCase().includes(q);
+      const hitCountry = countrySel.value === 'all' ||
+        node.dataset.countryId === countrySel.value;
+      const hitState = stateSel.value === 'all' ||
+        (stateSel.value === 'unlocked') ===
+          (node.dataset.unlocked === 'true');
+      node.hidden = !(hitSearch && hitCountry && hitState);
+    }
+  };
+  search.addEventListener('input', applyFilters);
+  countrySel.addEventListener('change', applyFilters);
+  stateSel.addEventListener('change', applyFilters);
+  panel.append(grid);
+
+  if (detail) {
+    const detailBox = el('div', 'deck-select-detail');
+    detailBox.dataset.testid = 'deck-select-detail';
+    detailBox.append(detail);
+    panel.append(detailBox);
+  }
+  const actions = el('div', 'deck-select-actions');
+  const confirmBtn = btn(confirmLabel, confirmTestid, onConfirm,
+    'deck-select-confirm primary');
+  confirmBtn.disabled = !!confirmDisabled;
+  actions.append(btn('キャンセル', 'deck-select-cancel', onClose,
+    'deck-select-cancel'), confirmBtn);
+  panel.append(actions);
+  backdrop.append(panel);
+  return backdrop;
 }
+
+function leaderSelectItems(currentLeaderId) {
+  const unlocked = profUnlockedLeaders();
+  return PLAYER_LEADER_IDS.map(id => {
+    const entry = leaderEntries().find(l => l._id === id) || { _id: id };
+    const level = leaderLevelOf(profile, id);
+    const isUnlocked = unlocked.has(id);
+    const portrait = portraitFor({ leaderId: id, name: entry.name });
+    let icon;
+    if (portrait) {
+      icon = imgEl(portrait, 'deck-select-face', entry.name || id);
+      icon.dataset.testid = 'deck-select-face';
+      icon.dataset.leaderId = id;
+    } else icon = el('span', 'deck-select-face deck-select-face-none', '？');
+    return {
+      id, testid: 'deck-leader-select', dataKey: 'leaderId',
+      label: entry.name || leaderName(id),
+      sublabel: isUnlocked ? `Lv${level}` : '🔒 未解放',
+      badge: id === currentLeaderId ? '◆ 使用中' : '',
+      current: id === currentLeaderId, unlocked: isUnlocked,
+      countryId: entry.countryId ?? LEADER_COUNTRY_ID[id] ?? null,
+      searchText: `${entry.name || ''} ${id}`,
+      icon,
+    };
+  });
+}
+
+function leaderSelectDetail(leaderId) {
+  const frag = document.createDocumentFragment();
+  const unlocked = profUnlockedLeaders().has(leaderId);
+  const level = leaderLevelOf(profile, leaderId);
+  const def = resolveLeader(leaderId, level);
+  frag.append(el('div', 'deck-select-detail-name',
+    `${leaderName(leaderId)}${unlocked ? ` Lv${level}` : '（未解放）'}`));
+  frag.append(el('div', 'deck-select-detail-text',
+    `最大HP ${def.maxHp}／${def.passive?.text || ''}`));
+  if (def.active?.text)
+    frag.append(el('div', 'deck-select-detail-text', def.active.text));
+  if (!unlocked)
+    frag.append(el('div', 'deck-select-detail-unlock',
+      `解放条件：${LEADER_UNLOCK_TEXT[leaderId] || '解放条件は未確定（準備中）'}`));
+  return frag;
+}
+
+function lawSelectItems(deck) {
+  const unlocked = profUnlockedLaws();
+  const none = {
+    id: null, testid: 'law-select-item', dataKey: 'lawId',
+    label: '未装備', sublabel: '世界法則なし',
+    badge: !deck?.lawId ? '◆ 装備中' : '',
+    current: !deck?.lawId, unlocked: true, countryId: null,
+    searchText: '未装備 なし',
+    icon: el('span', 'deck-select-law-none', '―'),
+  };
+  const laws = Object.values(WORLD_LAWS).map(law => {
+    const isUnlocked = unlocked.has(law.lawId);
+    const equipped = deck?.lawId === law.lawId;
+    return {
+      id: law.lawId, testid: 'law-select-item', dataKey: 'lawId',
+      label: law.name,
+      sublabel: equipped ? '◆ 装備中'
+        : isUnlocked ? '解放済み' : '🔒 未解放',
+      badge: '',
+      current: equipped, unlocked: isUnlocked,
+      countryId: law.countryId ?? null,
+      searchText: `${law.name} ${law.lawId} ${law.source || ''}`,
+      icon: lawIconEl(law, 'deck-select-law-icon'),
+    };
+  });
+  return [none, ...laws];
+}
+
+function lawSelectDetail(deck, lawId) {
+  const frag = document.createDocumentFragment();
+  if (!lawId) {
+    frag.append(el('div', 'deck-select-detail-name', '未装備'),
+      el('div', 'deck-select-detail-text',
+        '世界法則を装備せずに出発します。'));
+    return frag;
+  }
+  const law = lawDef(lawId);
+  if (!law) return frag;
+  const unlocked = profUnlockedLaws().has(lawId);
+  frag.append(el('div', 'deck-select-detail-name',
+    `${law.name}（${lawCategoryLabel(law)}）` +
+    (deck?.lawId === lawId ? '　◆ 装備中' : '')));
+  frag.append(el('div', 'deck-select-detail-text', law.text));
+  frag.append(el('div', 'deck-select-detail-unlock',
+    `解放条件：${law.unlockText || law.source || ''}` +
+    (unlocked ? '（解放済み）' : '（未解放）')));
+  if (lawId === 'ordinary-miracle' && deck)
+    frag.append(el('div', 'deck-select-detail-text',
+      miracleStatusText(deck.cards)));
+  return frag;
+}
+
 
 function deckManaBars(analysisData) {
   const wrap = el('div', 'deck-mana-bars');
@@ -49794,8 +49939,7 @@ function renderCarriage(root) {
     const selectedId = profile.deckRoom.selectedDeckIdByLeader[leaderId];
     if (!(st.selectSlot >= 0 && st.selectSlot < DECK_SLOTS_PER_LEADER))
       st.selectSlot = Math.max(0, decks.findIndex(d => d.deckId === selectedId));
-    const header = el('div', 'deck53-select-head deck59-head');
-    header.append(lawRowEl(st, refreshMessage));
+    const header = el('div', 'deck53-select-head deck59-head deck94-head');
     const savedCount = el('div', 'deck53-saved-count',
       `保存 ${decks.length} / ${DECK_SLOTS_PER_LEADER}`);
     savedCount.dataset.testid = 'deck-saved-count';
@@ -49822,7 +49966,11 @@ function renderCarriage(root) {
       el('div', 'deck-leader-ability',
         `最大HP ${leaderDef.maxHp}／${leaderDef.passive?.text || ''}`),
       el('div', 'deck-leader-ability', leaderDef.active?.text || ''));
-    leaderPanel.append(leaderInfo, leaderSwitchEl(st, refreshMessage));
+    const leaderChangeBtn = btn('リーダー変更 ▼', 'deck-leader-change', () => {
+      deckSelectModal = { kind: 'leader', candidateId: leaderId };
+      render();
+    }, 'deck-leader-change-btn');
+    leaderPanel.append(leaderInfo, leaderChangeBtn);
     stage.append(leaderPanel);
 
     const grid = el('div', 'deck53-slot-grid deck59-grid');
@@ -49902,110 +50050,30 @@ function renderCarriage(root) {
         badge.dataset.testid = 'deck-panel-in-use';
         panel.append(badge);
       }
-      const lawBox = el('div', 'deck59-law-box');
+      const lawBox = el('div', 'deck59-law-box deck94-law-box');
       lawBox.dataset.testid = 'deck-panel-law';
-      const lawHead = el('div', 'deck59-law-head');
-      const lawTitle = el('span', 'deck59-law-current',
-        `世界法則　解放済み ${lawUnlockedCount()} / ${Object.keys(WORLD_LAWS).length}`);
-      lawTitle.dataset.testid = 'law-unlocked-count';
-      lawHead.append(lawTitle, btn('一覧・詳細', 'law-guide-open-deck', () => {
-        lawGuideDeckId = focusDeck.deckId;
-        lawGuideView = lawPanelSelectedId || focusDeck.lawId || 'endless-play';
-        render();
-      }, 'deck59-law-detail-btn'));
-      lawBox.append(lawHead);
-      lawBox.append(el('div', 'deck59-law-equipped',
-        focusDeck.lawId ? `◆ 装備中：${lawName(focusDeck.lawId)}`
-          : '装備法則：未装備'));
+      lawBox.append(el('div', 'deck94-law-title', '現在の世界法則'));
+      const equippedLaw = focusDeck.lawId ? lawDef(focusDeck.lawId) : null;
+      const equippedRow = el('div', 'deck94-law-equipped-row');
+      if (equippedLaw) equippedRow.append(lawIconEl(equippedLaw,
+        'deck94-law-icon'));
+      const equippedName = el('span', 'deck59-law-equipped',
+        equippedLaw ? equippedLaw.name : '未装備');
+      equippedName.dataset.testid = 'deck-law-equipped-name';
+      equippedName.dataset.lawId = focusDeck.lawId || '';
+      equippedRow.append(equippedName);
+      lawBox.append(equippedRow);
       if (focusDeck.lawId === 'ordinary-miracle') {
         const warn = el('div', 'deck59-law-miracle',
           miracleStatusText(focusDeck.cards));
         warn.dataset.testid = 'deck-miracle-status';
         lawBox.append(warn);
       }
-      const equipLaw = (lawId, unlocked = true) => {
-        if (!unlocked) {
-          st.message = 'この法則は未解放のため装備できません。';
-          refreshMessage(); return;
-        }
-        try {
-          const committed = commitSave('世界法則装備', () =>
-            setSavedDeckLaw(profile, focusDeck.deckId, lawId));
-          if (!committed.ok) throw committed.error;
-          st.message = lawId
-            ? `「${focusDeck.name}」に「${lawName(lawId)}」を装備しました。`
-            : `「${focusDeck.name}」の法則装備を外しました。`;
-        } catch (e) { st.message = `装備できません：${e.message}`; }
+      lawBox.append(btn('世界法則を変更 ▼', 'deck-law-change', () => {
+        deckSelectModal = { kind: 'law', deckId: focusDeck.deckId,
+          candidateId: focusDeck.lawId ?? null };
         render();
-      };
-      const lawList = el('div', 'deck59-law-list');
-      lawList.dataset.testid = 'deck-law-list';
-      const selectedLawId = lawDef(lawPanelSelectedId)
-        ? lawPanelSelectedId : (focusDeck.lawId || 'endless-play');
-      for (const law of Object.values(WORLD_LAWS)) {
-        const unlocked = profUnlockedLaws().has(law.lawId);
-        const equipped = focusDeck.lawId === law.lawId;
-        const row = el('div', 'deck59-law-row' +
-          (selectedLawId === law.lawId ? ' selected' : '') +
-          (equipped ? ' equipped' : '') + (unlocked ? '' : ' locked'));
-        row.dataset.testid = 'deck-law-row-item';
-        row.dataset.lawId = law.lawId;
-        row.dataset.unlocked = String(unlocked);
-        row.dataset.equipped = String(equipped);
-        row.style.setProperty('--law-color', law.color || '#d8b878');
-        const detailBtn = btn('', 'law-detail-open', () => {
-          lawPanelSelectedId = law.lawId; render();
-        }, 'deck59-law-detail');
-        detailBtn.dataset.lawId = law.lawId;
-        detailBtn.append(lawIconEl(law, 'deck59-law-icon'));
-        const texts = el('span', 'deck59-law-row-texts');
-        texts.append(
-          el('span', 'deck59-law-row-name',
-            law.name),
-          el('span', 'deck59-law-row-state',
-            equipped ? '◆ 装備中' : unlocked ? '解放済み' : '🔒 未解放'));
-        detailBtn.append(texts);
-        const equipBtn = btn(equipped ? '装備中' : '装備',
-          'deck-law-equip', () => equipLaw(law.lawId, unlocked),
-          'deck59-law-btn' + (equipped ? ' selected' : '') +
-            (unlocked ? '' : ' locked'));
-        equipBtn.dataset.lawId = law.lawId;
-        equipBtn.dataset.deckId = focusDeck.deckId;
-        equipBtn.dataset.unlocked = String(unlocked);
-        equipBtn.dataset.equipped = String(equipped);
-        equipBtn.title = unlocked ? law.text
-          : `解放条件：${law.unlockText || law.source || ''}`;
-        row.append(detailBtn, equipBtn);
-        lawList.append(row);
-      }
-      lawBox.append(lawList);
-      const selectedLaw = lawDef(selectedLawId);
-      if (selectedLaw) {
-        const detail = el('div', 'deck59-law-detail-box');
-        detail.dataset.testid = 'deck-law-detail';
-        detail.dataset.lawId = selectedLaw.lawId;
-        detail.append(
-          el('div', 'deck59-law-detail-name',
-            `${selectedLaw.name}（${lawCategoryLabel(selectedLaw)}）`),
-          el('div', 'deck59-law-text', selectedLaw.text),
-          el('div', 'deck59-law-unlock',
-            `解放条件：${selectedLaw.unlockText || selectedLaw.source || ''}` +
-            (profUnlockedLaws().has(selectedLaw.lawId)
-              ? '（解放済み）' : '（未解放）')));
-        if (selectedLaw.lawId === 'ordinary-miracle') {
-          const m = el('div', 'deck59-law-miracle',
-            miracleStatusText(focusDeck.cards));
-          m.dataset.testid = 'deck-miracle-status';
-          detail.append(m);
-        }
-        lawBox.append(detail);
-      }
-      const unequipBtn = btn('装備解除（未装備）', 'deck-law-equip',
-        () => equipLaw(null), 'deck59-law-btn deck59-law-unequip' +
-          (!focusDeck.lawId ? ' selected' : ''));
-      unequipBtn.dataset.lawId = '';
-      unequipBtn.dataset.deckId = focusDeck.deckId;
-      lawBox.append(unequipBtn);
+      }, 'deck-law-change-btn'));
       panel.append(lawBox);
       const item = (testid, label, onClick, cls = '') =>
         btn(label, testid, onClick, 'deck59-op ' + cls);
@@ -50076,6 +50144,73 @@ function renderCarriage(root) {
         '保存を確定するまで空き枠には書き込まれません。'));
     }
     stage.append(panel);
+
+    // Phase 94 選択モーダル（候補選択だけでは確定せず、確定操作でのみ保存）
+    if (deckSelectModal?.kind === 'leader') {
+      const candidateId = deckSelectModal.candidateId || leaderId;
+      const candidateUnlocked = profUnlockedLeaders().has(candidateId);
+      stage.append(selectionModalEl({
+        title: 'リーダー選択', testid: 'leader-select-modal',
+        items: leaderSelectItems(leaderId), candidateId,
+        detail: leaderSelectDetail(candidateId),
+        confirmLabel: candidateId === leaderId ? '選択中' : 'このリーダーにする',
+        confirmTestid: 'leader-select-confirm',
+        confirmDisabled: !candidateUnlocked || candidateId === leaderId,
+        onPick: id => {
+          deckSelectModal = { kind: 'leader', candidateId: id };
+          render();
+        },
+        onConfirm: () => {
+          if (!candidateUnlocked || candidateId === leaderId) return;
+          deckRoomGuard(() => {
+            const c = commitSave('リーダー変更', () =>
+              selectProfileLeader(profile, candidateId));
+            if (!c.ok) {
+              st.message = `保存できません：${c.error.message}`;
+              deckSelectModal = null; render(); return;
+            }
+            deckSelectModal = null;
+            deckRoomSelectState(candidateId);
+            render();
+          });
+        },
+        onClose: () => { deckSelectModal = null; render(); },
+      }));
+    } else if (deckSelectModal?.kind === 'law') {
+      const deck = getSavedDeck(profile, deckSelectModal.deckId);
+      if (!deck) deckSelectModal = null;
+      else {
+        const candidateId = deckSelectModal.candidateId ?? null;
+        const candidateUnlocked = !candidateId ||
+          profUnlockedLaws().has(candidateId);
+        stage.append(selectionModalEl({
+          title: '世界法則選択', testid: 'law-select-modal',
+          items: lawSelectItems(deck), candidateId,
+          detail: lawSelectDetail(deck, candidateId),
+          confirmLabel: '装備確定', confirmTestid: 'law-equip-confirm',
+          confirmDisabled: !candidateUnlocked,
+          onPick: id => {
+            deckSelectModal = { kind: 'law', deckId: deck.deckId,
+              candidateId: id };
+            render();
+          },
+          onConfirm: () => {
+            if (!candidateUnlocked) return;
+            try {
+              const committed = commitSave('世界法則装備', () =>
+                setSavedDeckLaw(profile, deck.deckId, candidateId));
+              if (!committed.ok) throw committed.error;
+              st.message = candidateId
+                ? `「${deck.name}」に「${lawName(candidateId)}」を装備しました。`
+                : `「${deck.name}」の法則装備を外しました。`;
+            } catch (e) { st.message = `装備できません：${e.message}`; }
+            deckSelectModal = null;
+            render();
+          },
+          onClose: () => { deckSelectModal = null; render(); },
+        }));
+      }
+    }
 
     const footer = el('div', 'deck53-footer');
     footer.append(
@@ -53726,11 +53861,13 @@ function fmtEvent(ev) {
     case 'leader_evolution':
       return `🦊 ${who}が${ev.toFormName || ev.formName || '次の形態'}へ進化した！`;
     case 'youki_gain':
+      // Phase 94: エンジンのイベントは youki/maxYouki フィールド
+      // （旧表示は power/maxPower を参照して undefined になっていた）
       return ev.amount > 0
-        ? `${who}の妖力が+${ev.amount}（${ev.power}/${ev.maxPower}）。`
-        : `${who}の妖力は最大（${ev.power}/${ev.maxPower}）。`;
+        ? `${who}の妖力が+${ev.amount}（${ev.youki}/${ev.maxYouki}）。`
+        : `${who}の妖力は最大（${ev.youki}/${ev.maxYouki}）。`;
     case 'youki_spend':
-      return `${who}は妖力を${ev.amount}消費した（残り${ev.power}/${ev.maxPower}）。`;
+      return `${who}は妖力を${ev.amount}消費した（残り${ev.youki}/${ev.maxYouki}）。`;
     case 'phantom_expired':
       return `「${nm(ev.cardId)}」の幻影は自然に消滅した（破壊ではない）。`;
     case 'phantom_countdown':
@@ -54045,7 +54182,7 @@ function boardEl(side) {
       : b === '共生で生存'
         ? 'HP0以下でも共生相手が生存しているため盤面に残る'
       : /^幻影\d+$/.test(b)
-        ? `幻影：あと${u.phantom?.remaining ?? ''}回目の自分のターン終了時に自然消滅（墓地へ送られない）`
+        ? `幻影：あと${u.phantom?.remaining ?? ''}回目の自分のターン開始時に自然消滅（墓地へ送られない）`
       : b === '妖術' && youjutsuMedium
         ? `妖術：媒介「${cardName(youjutsuMedium.cardId)}」が場を離れると消滅する`
       : b === '妖術媒介'
@@ -54789,7 +54926,7 @@ function fillDetail(box) {
           'detail-youkai-icon', '幻影'),
           el('span', '', `幻影：残り${du.phantom.remaining}ターン。` +
             'あと' + du.phantom.remaining +
-            '回目の自分のターン終了時に自然消滅し、墓地へ送られません。'));
+            '回目の自分のターン開始時に自然消滅し、墓地へ送られません。'));
         line.dataset.testid = 'detail-phantom';
         info.append(line);
       }
@@ -54898,7 +55035,7 @@ function fillDetail(box) {
   // Phase 87 キーワード説明（カード文・効果種別から自動表示）
   {
     const youkaiTerms = [
-      ['幻影', '幻影N：召喚後N回目の自分のターン終了時に自然消滅する。墓地へ送られず、自然消滅は破壊ではない。'],
+      ['幻影', '幻影N：召喚後N回目の自分のターン開始時に自然消滅する。墓地へ送られず、自然消滅は破壊ではない。'],
       ['妖術', '妖術：味方フォロワーを媒介に妖術フォロワーを召喚する。媒介が場を離れると対応する妖術フォロワーも消滅する。'],
       ['幻現', '幻現：幻影を通常フォロワーにする。幻影属性と寿命が解除される。'],
       ['妖力', '妖力：宵華専用ゲージ（初期0・最大10）。自ターン開始・幻影召喚・幻影自然消滅・妖術召喚・幻現で+1。'],
