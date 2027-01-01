@@ -44302,7 +44302,7 @@ let savePanelOpen = false; // セーブJSONは駅画面下へ追加表示せず�
 // Closed Beta 0.1: タイトル画面と保存メタ情報
 let pendingResume = null, hasExistingSave = false, titleConfirm = null;
 let devModeConfirmOpen = false; // Phase 13 検証モード確認（リンクのみ、検証ロジックなし）
-const BUILD_PHASE_LABEL = 'Phase 104';
+const BUILD_PHASE_LABEL = 'Phase 105';
 let lastSavedAt = null, playSecondsBase = 0;
 // Phase 26 国解放判定（魔法の国はおもちゃNormalクリア後解放）
 const countryUnlockOf = country => country?.playable
@@ -44939,7 +44939,11 @@ function commitSave(reason, applyFn, opts = {}) {
       profile = before.profile; run = before.run;
       returnedFlag = before.returnedFlag;
       if (before.battleState) {
-        try { battle = Battle.deserialize(before.battleState); } catch { /* 維持 */ }
+        try {
+          battle = Battle.deserialize(before.battleState);
+          // Phase 105: 復元済みイベントのカットインを再再生しない
+          cutinSeen = battle.publicEvents?.length || 0;
+        } catch { /* 維持 */ }
       }
     },
   });
@@ -45032,6 +45036,9 @@ function restoreBattleCheckpoint(cp) {
   analyticsEventSeen = battle.publicEvents?.length || 0;
   if (analytics.enabled) battleClock = clockStart('battle', run.seed + ':' + node.id, true);
   fxSeen = battle.publicEvents?.length || 0;
+  // Phase 105: 保存済み公開イベントは演出済みとして扱い、
+  // 再読み込み後の最初の行動で過去のカットインを再再生しない
+  cutinSeen = battle.publicEvents?.length || 0;
   animationManager.reset(battleGeneration); detailCard = null;
   bossIntroExpanded = null; lastUnitRects = new Map();
   screen = 'battle';
@@ -54072,6 +54079,7 @@ function resumeTutorial() {
           logSeen = 0; logLines.length = 0; circleGlowSeen = [-1, -1];
           analyticsEventSeen = battle.publicEvents?.length || 0;
           fxSeen = battle.publicEvents?.length || 0;
+          cutinSeen = battle.publicEvents?.length || 0;
           animationManager.reset(battleGeneration);
           screen = 'battle';
           if (battle.phase === 'finished' || battle.winner !== null)
